@@ -34,9 +34,11 @@ including start and stop calls on different driver instances.
 The interface is synchronous: the calling thread blocks on a Kit binary
 semaphore while interrupts perform the transfer. Call it from thread context
 after Kit scheduling has been enabled. Configure both I2C IRQ priorities to
-permit calling the Kit `BSemaphore::su_signal()` method from an ISR. The HAL
-itself can spend additional time checking a busy bus when a transfer is
-initiated. A `noStop` transfer retains the bus until the
+permit calling the Kit `BSemaphore::su_signal()` method from an ISR. The event
+and error IRQs **must** have the same preemption priority so that their
+handlers never nest; neither the driver's callbacks nor the ST HAL I2C IRQ
+handlers are re-entrant. The HAL itself can spend additional time checking a
+busy bus when a transfer is initiated. A `noStop` transfer retains the bus until the
 next transfer or `stop()`; baud-rate changes are rejected while it is retained.
 Only arbitration loss and timeout are retried, and never for a transfer that
 continues a bus retained by a `noStop` transfer. A timeout may require HAL

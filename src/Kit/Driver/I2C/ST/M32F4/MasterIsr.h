@@ -50,8 +50,11 @@ namespace M32F4 {
     them to the HAL IRQ handlers. Callback registration is automatic.
     Transactions must run in thread context after Kit scheduling has been
     enabled.  The I2C interrupt priorities must permit calling the Kit
-    BSemaphore su_signal() method from the ISR.  The driver waits on a Kit
-    binary semaphore for completion.
+    BSemaphore su_signal() method from the ISR.  The I2C event and error
+    interrupts MUST have the same preemption priority, i.e. their handlers
+    must not nest, because neither the driver's callbacks nor the ST HAL I2C
+    IRQ handlers are re-entrant.  The driver waits on a Kit binary semaphore
+    for completion.
  */
 class MasterIsrBase : public IMaster
 {
