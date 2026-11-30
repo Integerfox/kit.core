@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-16 22:55:42</td>
+            <td class="headerValue">2026-11-30 18:28:32</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">87.5&nbsp;%</td>
@@ -625,32 +625,32 @@
 <span id="L563"><span class="lineNum">     563</span>                 :             :                                                                                                                                                                   : _names_match_nocase( stringizedName, referenceName, index + 1 );</span>
 <span id="L564"><span class="lineNum">     564</span>                 :             : }</span>
 <span id="L565"><span class="lineNum">     565</span>                 :             : </span>
-<span id="L566"><span class="lineNum">     566</span>                 :<span class="tlaGNC">         308 : inline void _trim_names( const char* const* raw_names,</span></span>
+<span id="L566"><span class="lineNum">     566</span>                 :<span class="tlaGNC">         314 : inline void _trim_names( const char* const* raw_names,</span></span>
 <span id="L567"><span class="lineNum">     567</span>                 :             :                          const char**       trimmed_names,</span>
 <span id="L568"><span class="lineNum">     568</span>                 :             :                          char*              storage,</span>
 <span id="L569"><span class="lineNum">     569</span>                 :             :                          std::size_t        count )</span>
 <span id="L570"><span class="lineNum">     570</span>                 :             : {</span>
-<span id="L571"><span class="lineNum">     571</span>                 :<span class="tlaGNC">         308 :     std::size_t offset = 0;</span></span>
+<span id="L571"><span class="lineNum">     571</span>                 :<span class="tlaGNC">         314 :     std::size_t offset = 0;</span></span>
 <span id="L572"><span class="lineNum">     572</span>                 :             : </span>
-<span id="L573"><span class="lineNum">     573</span>         [<span class="tlaGBC" title="Branch 0 was taken 1148 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 308 times"> + </span>]:<span class="tlaGNC">        1456 :     for ( std::size_t index = 0; index &lt; count; ++index )</span></span>
+<span id="L573"><span class="lineNum">     573</span>         [<span class="tlaGBC" title="Branch 0 was taken 1170 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 314 times"> + </span>]:<span class="tlaGNC">        1484 :     for ( std::size_t index = 0; index &lt; count; ++index )</span></span>
 <span id="L574"><span class="lineNum">     574</span>                 :             :     {</span>
-<span id="L575"><span class="lineNum">     575</span>                 :<span class="tlaGNC">        1148 :         trimmed_names[index] = storage + offset;</span></span>
+<span id="L575"><span class="lineNum">     575</span>                 :<span class="tlaGNC">        1170 :         trimmed_names[index] = storage + offset;</span></span>
 <span id="L576"><span class="lineNum">     576</span>                 :             : </span>
 <span id="L577"><span class="lineNum">     577</span>                 :             :         std::size_t trimmed_length =</span>
-<span id="L578"><span class="lineNum">     578</span>                 :<span class="tlaGNC">        1148 :             std::strcspn( raw_names[index], _name_enders );</span></span>
-<span id="L579"><span class="lineNum">     579</span>                 :<span class="tlaGNC">        1148 :         storage[offset + trimmed_length] = '\0';</span></span>
+<span id="L578"><span class="lineNum">     578</span>                 :<span class="tlaGNC">        1170 :             std::strcspn( raw_names[index], _name_enders );</span></span>
+<span id="L579"><span class="lineNum">     579</span>                 :<span class="tlaGNC">        1170 :         storage[offset + trimmed_length] = '\0';</span></span>
 <span id="L580"><span class="lineNum">     580</span>                 :             : </span>
-<span id="L581"><span class="lineNum">     581</span>                 :<span class="tlaGNC">        1148 :         std::size_t raw_length  = std::strlen( raw_names[index] );</span></span>
-<span id="L582"><span class="lineNum">     582</span>                 :<span class="tlaGNC">        1148 :         offset                 += raw_length + 1;</span></span>
+<span id="L581"><span class="lineNum">     581</span>                 :<span class="tlaGNC">        1170 :         std::size_t raw_length  = std::strlen( raw_names[index] );</span></span>
+<span id="L582"><span class="lineNum">     582</span>                 :<span class="tlaGNC">        1170 :         offset                 += raw_length + 1;</span></span>
 <span id="L583"><span class="lineNum">     583</span>                 :             :     }</span>
-<span id="L584"><span class="lineNum">     584</span>                 :<span class="tlaGNC">         308 : }</span></span>
+<span id="L584"><span class="lineNum">     584</span>                 :<span class="tlaGNC">         314 : }</span></span>
 <span id="L585"><span class="lineNum">     585</span>                 :             : </span>
 <span id="L586"><span class="lineNum">     586</span>                 :             : </span>
 <span id="L587"><span class="lineNum">     587</span>                 :             : // Eager initialization.</span>
 <span id="L588"><span class="lineNum">     588</span>                 :             : template &lt;typename Enum&gt;</span>
 <span id="L589"><span class="lineNum">     589</span>                 :             : struct _initialize_at_program_start</span>
 <span id="L590"><span class="lineNum">     590</span>                 :             : {</span>
-<span id="L591"><span class="lineNum">     591</span>                 :<span class="tlaGNC">        1279 :     _initialize_at_program_start() { Enum::initialize(); }</span></span>
+<span id="L591"><span class="lineNum">     591</span>                 :<span class="tlaGNC">        1300 :     _initialize_at_program_start() { Enum::initialize(); }</span></span>
 <span id="L592"><span class="lineNum">     592</span>                 :             : };</span>
 <span id="L593"><span class="lineNum">     593</span>                 :             : </span>
 <span id="L594"><span class="lineNum">     594</span>                 :             : }  // namespace better_enums</span>

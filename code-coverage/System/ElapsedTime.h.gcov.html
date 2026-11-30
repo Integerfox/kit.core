@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-16 22:55:42</td>
+            <td class="headerValue">2026-11-30 18:28:32</td>
             <td></td>
           </tr>
                   <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
@@ -119,20 +119,20 @@
 <span id="L61"><span class="lineNum">      61</span>              :         (i.e. a call to milliseconds(). The calculation properly handles the</span>
 <span id="L62"><span class="lineNum">      62</span>              :         scenario of when the has been 'roll over' between the two times.</span>
 <span id="L63"><span class="lineNum">      63</span>              :      */</span>
-<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">     1509729 :     static uint32_t deltaMilliseconds( uint32_t startTime, uint32_t endTime = milliseconds() ) noexcept</span></span>
+<span id="L64"><span class="lineNum">      64</span> <span class="tlaGNC">     3105704 :     static uint32_t deltaMilliseconds( uint32_t startTime, uint32_t endTime = milliseconds() ) noexcept</span></span>
 <span id="L65"><span class="lineNum">      65</span>              :     {</span>
-<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">     1509729 :         return endTime - startTime;</span></span>
+<span id="L66"><span class="lineNum">      66</span> <span class="tlaGNC">     3105704 :         return endTime - startTime;</span></span>
 <span id="L67"><span class="lineNum">      67</span>              :     }</span>
 <span id="L68"><span class="lineNum">      68</span>              : </span>
 <span id="L69"><span class="lineNum">      69</span>              :     /** This method returns true if the specified amount of time has elapsed</span>
 <span id="L70"><span class="lineNum">      70</span>              :         since the 'timeMarker'.  The calculation properly handles the scenario</span>
 <span id="L71"><span class="lineNum">      71</span>              :         of when the has been 'roll over' between the 'timeMarker' and NOW.</span>
 <span id="L72"><span class="lineNum">      72</span>              :      */</span>
-<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">     1440477 :     static bool expiredMilliseconds( uint32_t timeMarker,</span></span>
+<span id="L73"><span class="lineNum">      73</span> <span class="tlaGNC">     3036367 :     static bool expiredMilliseconds( uint32_t timeMarker,</span></span>
 <span id="L74"><span class="lineNum">      74</span>              :                                      uint32_t duration,</span>
 <span id="L75"><span class="lineNum">      75</span>              :                                      uint32_t currentTime = milliseconds() ) noexcept</span>
 <span id="L76"><span class="lineNum">      76</span>              :     {</span>
-<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">     1440477 :         return deltaMilliseconds( timeMarker, currentTime ) &gt;= duration;</span></span>
+<span id="L77"><span class="lineNum">      77</span> <span class="tlaGNC">     3036367 :         return deltaMilliseconds( timeMarker, currentTime ) &gt;= duration;</span></span>
 <span id="L78"><span class="lineNum">      78</span>              :     }</span>
 <span id="L79"><span class="lineNum">      79</span>              : </span>
 <span id="L80"><span class="lineNum">      80</span>              : public:</span>
@@ -200,20 +200,20 @@
 <span id="L142"><span class="lineNum">     142</span>              :         (i.e. a call to milliseconds(). The calculation properly handles the</span>
 <span id="L143"><span class="lineNum">     143</span>              :         scenario of when the has been 'roll over' between the two times.</span>
 <span id="L144"><span class="lineNum">     144</span>              :      */</span>
-<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">        1179 :     static uint64_t deltaMillisecondsEx( uint64_t startTime, uint64_t endTime = millisecondsEx() ) noexcept</span></span>
+<span id="L145"><span class="lineNum">     145</span> <span class="tlaGNC">        1186 :     static uint64_t deltaMillisecondsEx( uint64_t startTime, uint64_t endTime = millisecondsEx() ) noexcept</span></span>
 <span id="L146"><span class="lineNum">     146</span>              :     {</span>
-<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">        1179 :         return endTime - startTime;</span></span>
+<span id="L147"><span class="lineNum">     147</span> <span class="tlaGNC">        1186 :         return endTime - startTime;</span></span>
 <span id="L148"><span class="lineNum">     148</span>              :     }</span>
 <span id="L149"><span class="lineNum">     149</span>              : </span>
 <span id="L150"><span class="lineNum">     150</span>              :     /** This method returns true if the specified amount of time has elapsed</span>
 <span id="L151"><span class="lineNum">     151</span>              :         since the 'timeMarker'.  The calculation properly handles the scenario</span>
 <span id="L152"><span class="lineNum">     152</span>              :         of when the has been 'roll over' between the 'timeMarker' and NOW.</span>
 <span id="L153"><span class="lineNum">     153</span>              :      */</span>
-<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">        1179 :     static bool expiredMillisecondsEx( uint64_t timeMarker,</span></span>
+<span id="L154"><span class="lineNum">     154</span> <span class="tlaGNC">        1186 :     static bool expiredMillisecondsEx( uint64_t timeMarker,</span></span>
 <span id="L155"><span class="lineNum">     155</span>              :                                        uint64_t duration,</span>
 <span id="L156"><span class="lineNum">     156</span>              :                                        uint64_t currentTime = millisecondsEx() ) noexcept</span>
 <span id="L157"><span class="lineNum">     157</span>              :     {</span>
-<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">        1179 :         return deltaMillisecondsEx( timeMarker, currentTime ) &gt;= duration;</span></span>
+<span id="L158"><span class="lineNum">     158</span> <span class="tlaGNC">        1186 :         return deltaMillisecondsEx( timeMarker, currentTime ) &gt;= duration;</span></span>
 <span id="L159"><span class="lineNum">     159</span>              :     }</span>
 <span id="L160"><span class="lineNum">     160</span>              : </span>
 <span id="L161"><span class="lineNum">     161</span>              : public:</span>

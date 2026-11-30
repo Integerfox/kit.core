@@ -1,0 +1,443 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - .coverage.info - Driver/I2C/ST/M32F4/MasterIsr.cpp</title>
+  <link rel="stylesheet" type="text/css" href="../../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory Driver/I2C/ST/M32F4">Driver/I2C/ST/M32F4</a> - MasterIsr.cpp</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">.coverage.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">98.7&nbsp;%</td>
+            <td class="headerCovTableEntry">151</td>
+            <td class="headerCovTableEntry">149</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td></td>
+            <td class="headerItem">Branches:</td>
+            <td class="headerCovTableEntryHi">92.5&nbsp;%</td>
+            <td class="headerCovTableEntry">160</td>
+            <td class="headerCovTableEntry">148</td>
+          </tr>
+                  <tr><td><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">             Branch data     Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>                 :             : /*------------------------------------------------------------------------------</span>
+<span id="L2"><span class="lineNum">       2</span>                 :             :  * Copyright Integer Fox Authors</span>
+<span id="L3"><span class="lineNum">       3</span>                 :             :  *</span>
+<span id="L4"><span class="lineNum">       4</span>                 :             :  * Distributed under the BSD 3 Clause License. See the license agreement at:</span>
+<span id="L5"><span class="lineNum">       5</span>                 :             :  * https://github.com/Integerfox/kit.core/blob/main/LICENSE</span>
+<span id="L6"><span class="lineNum">       6</span>                 :             :  *</span>
+<span id="L7"><span class="lineNum">       7</span>                 :             :  * Redistributions of the source code must retain the above copyright notice.</span>
+<span id="L8"><span class="lineNum">       8</span>                 :             :  *----------------------------------------------------------------------------*/</span>
+<span id="L9"><span class="lineNum">       9</span>                 :             : /** @file */</span>
+<span id="L10"><span class="lineNum">      10</span>                 :             : </span>
+<span id="L11"><span class="lineNum">      11</span>                 :             : </span>
+<span id="L12"><span class="lineNum">      12</span>                 :             : #include &quot;MasterIsr.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>                 :             : #include &quot;Kit/System/Assert.h&quot;</span>
+<span id="L14"><span class="lineNum">      14</span>                 :             : </span>
+<span id="L15"><span class="lineNum">      15</span>                 :             : ///</span>
+<span id="L16"><span class="lineNum">      16</span>                 :             : //------------------------------------------------------------------------------</span>
+<span id="L17"><span class="lineNum">      17</span>                 :             : namespace Kit {</span>
+<span id="L18"><span class="lineNum">      18</span>                 :             : namespace Driver {</span>
+<span id="L19"><span class="lineNum">      19</span>                 :             : namespace I2C {</span>
+<span id="L20"><span class="lineNum">      20</span>                 :             : namespace ST {</span>
+<span id="L21"><span class="lineNum">      21</span>                 :             : namespace M32F4 {</span>
+<span id="L22"><span class="lineNum">      22</span>                 :             : </span>
+<span id="L23"><span class="lineNum">      23</span>                 :             : </span>
+<span id="L24"><span class="lineNum">      24</span>                 :             : //////////////////////////////////////////////////////////////////////////////</span>
+<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">          25 : MasterIsrBase::MasterIsrBase( I2C_HandleTypeDef* i2cHandle, uint32_t timeoutMs, pI2C_CallbackTypeDef txCallback, pI2C_CallbackTypeDef rxCallback, pI2C_CallbackTypeDef errorCallback ) noexcept</span></span>
+<span id="L26"><span class="lineNum">      26</span>                 :<span class="tlaGNC">          25 :     : m_i2cHandle( i2cHandle )</span></span>
+<span id="L27"><span class="lineNum">      27</span>                 :<span class="tlaGNC">          25 :     , m_txCallback( txCallback )</span></span>
+<span id="L28"><span class="lineNum">      28</span>                 :<span class="tlaGNC">          25 :     , m_rxCallback( rxCallback )</span></span>
+<span id="L29"><span class="lineNum">      29</span>                 :<span class="tlaGNC">          25 :     , m_errorCallback( errorCallback )</span></span>
+<span id="L30"><span class="lineNum">      30</span>                 :<span class="tlaGNC">          25 :     , m_rxData( nullptr )</span></span>
+<span id="L31"><span class="lineNum">      31</span>                 :<span class="tlaGNC">          25 :     , m_timeoutMs( timeoutMs )</span></span>
+<span id="L32"><span class="lineNum">      32</span>                 :<span class="tlaGNC">          25 :     , m_result( eERROR )</span></span>
+<span id="L33"><span class="lineNum">      33</span>                 :<span class="tlaGNC">          25 :     , m_rxSize( 0 )</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">          25 :     , m_address( 0 )</span></span>
+<span id="L35"><span class="lineNum">      35</span>                 :<span class="tlaGNC">          25 :     , m_txSize( 0 )</span></span>
+<span id="L36"><span class="lineNum">      36</span>                 :<span class="tlaGNC">          25 :     , m_started( false )</span></span>
+<span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaGNC">          25 :     , m_busHeld( false )</span></span>
+<span id="L38"><span class="lineNum">      38</span>                 :<span class="tlaGNC">          25 :     , m_pending( false )</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">          50 :     , m_readPhase( false )</span></span>
+<span id="L40"><span class="lineNum">      40</span>                 :             : {</span>
+<span id="L41"><span class="lineNum">      41</span>                 :             :     // The CubeMX-initialized handle must outlive the driver.</span>
+<span id="L42"><span class="lineNum">      42</span>                 :             :     KIT_SYSTEM_ASSERT( i2cHandle != nullptr );</span>
+<span id="L43"><span class="lineNum">      43</span>                 :<span class="tlaGNC">          25 : }</span></span>
+<span id="L44"><span class="lineNum">      44</span>                 :             : </span>
+<span id="L45"><span class="lineNum">      45</span>                 :<span class="tlaGNC">          28 : bool MasterIsrBase::start( void* ) noexcept</span></span>
+<span id="L46"><span class="lineNum">      46</span>                 :             : {</span>
+<span id="L47"><span class="lineNum">      47</span>                 :             :     // Only install callbacks on an initialized, idle HAL handle.</span>
+<span id="L48"><span class="lineNum">      48</span>                 :<span class="tlaGNC">          28 :     m_started = HAL_I2C_GetState( m_i2cHandle ) == HAL_I2C_STATE_READY;</span></span>
+<span id="L49"><span class="lineNum">      49</span>         [<span class="tlaGBC" title="Branch 0 was taken 28 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">          28 :     if ( m_started )</span></span>
+<span id="L50"><span class="lineNum">      50</span>                 :             :     {</span>
+<span id="L51"><span class="lineNum">      51</span>                 :<span class="tlaGNC">          28 :         m_started = registerCallbacks();</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :             :     }</span>
+<span id="L53"><span class="lineNum">      53</span>                 :<span class="tlaGNC">          28 :     return m_started;</span></span>
+<span id="L54"><span class="lineNum">      54</span>                 :             : }</span>
+<span id="L55"><span class="lineNum">      55</span>                 :             : </span>
+<span id="L56"><span class="lineNum">      56</span>                 :<span class="tlaGNC">          26 : void MasterIsrBase::stop() noexcept</span></span>
+<span id="L57"><span class="lineNum">      57</span>                 :             : {</span>
+<span id="L58"><span class="lineNum">      58</span>                 :             :     // Release a retained bus before removing the HAL callbacks.</span>
+<span id="L59"><span class="lineNum">      59</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 24 times"> + </span>]:<span class="tlaGNC">          26 :     if ( m_busHeld )</span></span>
+<span id="L60"><span class="lineNum">      60</span>                 :             :     {</span>
+<span id="L61"><span class="lineNum">      61</span>                 :<span class="tlaGNC">           2 :         recover();</span></span>
+<span id="L62"><span class="lineNum">      62</span>                 :             :     }</span>
+<span id="L63"><span class="lineNum">      63</span>                 :<span class="tlaGNC">          26 :     unregisterCallbacks();</span></span>
+<span id="L64"><span class="lineNum">      64</span>                 :<span class="tlaGNC">          26 :     m_started = false;</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :<span class="tlaGNC">          26 : }</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :             : </span>
+<span id="L67"><span class="lineNum">      67</span>                 :<span class="tlaGNC">          29 : bool MasterIsrBase::registerCallbacks() noexcept</span></span>
+<span id="L68"><span class="lineNum">      68</span>                 :             : {</span>
+<span id="L69"><span class="lineNum">      69</span>                 :             :     // Roll back earlier registrations if any later registration fails.</span>
+<span id="L70"><span class="lineNum">      70</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 28 times"> + </span>]:<span class="tlaGNC">          29 :     if ( HAL_I2C_RegisterCallback( m_i2cHandle, HAL_I2C_MASTER_TX_COMPLETE_CB_ID, m_txCallback ) != HAL_OK )</span></span>
+<span id="L71"><span class="lineNum">      71</span>                 :             :     {</span>
+<span id="L72"><span class="lineNum">      72</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L73"><span class="lineNum">      73</span>                 :             :     }</span>
+<span id="L74"><span class="lineNum">      74</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 27 times"> + </span>]:<span class="tlaGNC">          28 :     if ( HAL_I2C_RegisterCallback( m_i2cHandle, HAL_I2C_MASTER_RX_COMPLETE_CB_ID, m_rxCallback ) != HAL_OK )</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :             :     {</span>
+<span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaGNC">           1 :         HAL_I2C_UnRegisterCallback( m_i2cHandle, HAL_I2C_MASTER_TX_COMPLETE_CB_ID );</span></span>
+<span id="L77"><span class="lineNum">      77</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L78"><span class="lineNum">      78</span>                 :             :     }</span>
+<span id="L79"><span class="lineNum">      79</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 26 times"> + </span>]:<span class="tlaGNC">          27 :     if ( HAL_I2C_RegisterCallback( m_i2cHandle, HAL_I2C_ERROR_CB_ID, m_errorCallback ) != HAL_OK )</span></span>
+<span id="L80"><span class="lineNum">      80</span>                 :             :     {</span>
+<span id="L81"><span class="lineNum">      81</span>                 :<span class="tlaGNC">           1 :         HAL_I2C_UnRegisterCallback( m_i2cHandle, HAL_I2C_MASTER_RX_COMPLETE_CB_ID );</span></span>
+<span id="L82"><span class="lineNum">      82</span>                 :<span class="tlaGNC">           1 :         HAL_I2C_UnRegisterCallback( m_i2cHandle, HAL_I2C_MASTER_TX_COMPLETE_CB_ID );</span></span>
+<span id="L83"><span class="lineNum">      83</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L84"><span class="lineNum">      84</span>                 :             :     }</span>
+<span id="L85"><span class="lineNum">      85</span>                 :<span class="tlaGNC">          26 :     return true;</span></span>
+<span id="L86"><span class="lineNum">      86</span>                 :             : }</span>
+<span id="L87"><span class="lineNum">      87</span>                 :             : </span>
+<span id="L88"><span class="lineNum">      88</span>                 :<span class="tlaGNC">          26 : void MasterIsrBase::unregisterCallbacks() noexcept</span></span>
+<span id="L89"><span class="lineNum">      89</span>                 :             : {</span>
+<span id="L90"><span class="lineNum">      90</span>                 :             :     // HAL restores its default callbacks for this handle.</span>
+<span id="L91"><span class="lineNum">      91</span>                 :<span class="tlaGNC">          26 :     HAL_I2C_UnRegisterCallback( m_i2cHandle, HAL_I2C_MASTER_TX_COMPLETE_CB_ID );</span></span>
+<span id="L92"><span class="lineNum">      92</span>                 :<span class="tlaGNC">          26 :     HAL_I2C_UnRegisterCallback( m_i2cHandle, HAL_I2C_MASTER_RX_COMPLETE_CB_ID );</span></span>
+<span id="L93"><span class="lineNum">      93</span>                 :<span class="tlaGNC">          26 :     HAL_I2C_UnRegisterCallback( m_i2cHandle, HAL_I2C_ERROR_CB_ID );</span></span>
+<span id="L94"><span class="lineNum">      94</span>                 :<span class="tlaGNC">          26 : }</span></span>
+<span id="L95"><span class="lineNum">      95</span>                 :             : </span>
+<span id="L96"><span class="lineNum">      96</span>                 :<span class="tlaGNC">          16 : IMaster::Result_T MasterIsrBase::writeToDevice( uint8_t address, uint16_t size, const void* data, bool noStop, uint8_t retries ) noexcept</span></span>
+<span id="L97"><span class="lineNum">      97</span>                 :             : {</span>
+<span id="L98"><span class="lineNum">      98</span>                 :             :     // A write-only transfer has no receive phase.</span>
+<span id="L99"><span class="lineNum">      99</span>                 :<span class="tlaGNC">          16 :     return transfer( address, size, data, 0, nullptr, noStop, retries );</span></span>
+<span id="L100"><span class="lineNum">     100</span>                 :             : }</span>
+<span id="L101"><span class="lineNum">     101</span>                 :             : </span>
+<span id="L102"><span class="lineNum">     102</span>                 :<span class="tlaGNC">          14 : IMaster::Result_T MasterIsrBase::readFromDevice( uint8_t address, uint16_t size, void* data, bool noStop, uint8_t retries ) noexcept</span></span>
+<span id="L103"><span class="lineNum">     103</span>                 :             : {</span>
+<span id="L104"><span class="lineNum">     104</span>                 :             :     // A read-only transfer has no transmit phase.</span>
+<span id="L105"><span class="lineNum">     105</span>                 :<span class="tlaGNC">          14 :     return transfer( address, 0, nullptr, size, data, noStop, retries );</span></span>
+<span id="L106"><span class="lineNum">     106</span>                 :             : }</span>
+<span id="L107"><span class="lineNum">     107</span>                 :             : </span>
+<span id="L108"><span class="lineNum">     108</span>                 :<span class="tlaGNC">          13 : IMaster::Result_T MasterIsrBase::writeToReadFromDevice( uint8_t address, uint16_t txSize, const void* txData, uint16_t rxSize, void* rxData, uint8_t retries ) noexcept</span></span>
+<span id="L109"><span class="lineNum">     109</span>                 :             : {</span>
+<span id="L110"><span class="lineNum">     110</span>                 :             :     // A combined transaction requires both phases and ends with a stop.</span>
+<span id="L111"><span class="lineNum">     111</span>   [<span class="tlaGBC" title="Branch 0 was taken 11 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 10 times"> + </span>]:<span class="tlaGNC">          13 :     if ( txSize == 0 || rxSize == 0 )</span></span>
+<span id="L112"><span class="lineNum">     112</span>                 :             :     {</span>
+<span id="L113"><span class="lineNum">     113</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           3 :         return m_started ? eERROR : eNOT_STARTED;</span></span>
+<span id="L114"><span class="lineNum">     114</span>                 :             :     }</span>
+<span id="L115"><span class="lineNum">     115</span>                 :<span class="tlaGNC">          10 :     return transfer( address, txSize, txData, rxSize, rxData, false, retries );</span></span>
+<span id="L116"><span class="lineNum">     116</span>                 :             : }</span>
+<span id="L117"><span class="lineNum">     117</span>                 :             : </span>
+<span id="L118"><span class="lineNum">     118</span>                 :<span class="tlaGNC">          40 : IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, const void* txData, uint16_t rxSize, void* rxData, bool noStop, uint8_t retries ) noexcept</span></span>
+<span id="L119"><span class="lineNum">     119</span>                 :             : {</span>
+<span id="L120"><span class="lineNum">     120</span>                 :             :     // Reject invalid requests before passing buffers or addresses to HAL.</span>
+<span id="L121"><span class="lineNum">     121</span>         [<span class="tlaGBC" title="Branch 0 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 37 times"> + </span>]:<span class="tlaGNC">          40 :     if ( !m_started )</span></span>
+<span id="L122"><span class="lineNum">     122</span>                 :             :     {</span>
+<span id="L123"><span class="lineNum">     123</span>                 :<span class="tlaGNC">           3 :         return eNOT_STARTED;</span></span>
+<span id="L124"><span class="lineNum">     124</span>                 :             :     }</span>
+<span id="L125"><span class="lineNum">     125</span>   [<span class="tlaGBC" title="Branch 0 was taken 36 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 14 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 22 times"> + </span>]:<span class="tlaGNC">          37 :     if ( address &gt; 0x7f ||</span></span>
+<span id="L126"><span class="lineNum">     126</span>   [<span class="tlaGBC" title="Branch 0 was taken 13 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 22 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 13 times"> + </span> :<span class="tlaGNC">          36 :          ( txSize == 0 &amp;&amp; rxSize == 0 ) || ( txSize &amp;&amp; !txData ) || ( rxSize &amp;&amp; !rxData ) )</span></span>
+<span class="lineNum">        </span> <span class="tlaGBC" title="Branch 4 was taken 22 times"> + </span><span class="tlaUNC" title="Branch 5 was not taken"> - </span><span class="tlaGBC" title="Branch 6 was taken 23 times"> + </span><span class="tlaGBC" title="Branch 7 was taken 12 times"> + </span><span class="tlaUNC" title="Branch 8 was not taken"> - </span> 
+<span class="lineNum">        </span>             <span class="tlaGBC" title="Branch 9 was taken 23 times"> + </span>]
+<span id="L127"><span class="lineNum">     127</span>                 :             :     {</span>
+<span id="L128"><span class="lineNum">     128</span>                 :<span class="tlaGNC">           2 :         return eERROR;</span></span>
+<span id="L129"><span class="lineNum">     129</span>                 :             :     }</span>
+<span id="L130"><span class="lineNum">     130</span>                 :             : </span>
+<span id="L131"><span class="lineNum">     131</span>                 :             :     // HAL expects the address shifted left and retains the buffers until completion.</span>
+<span id="L132"><span class="lineNum">     132</span>                 :<span class="tlaGNC">          35 :     m_address = static_cast&lt;uint16_t&gt;( address ) &lt;&lt; 1;</span></span>
+<span id="L133"><span class="lineNum">     133</span>                 :<span class="tlaGNC">          35 :     m_rxData  = static_cast&lt;uint8_t*&gt;( rxData );</span></span>
+<span id="L134"><span class="lineNum">     134</span>                 :<span class="tlaGNC">          35 :     m_rxSize  = rxSize;</span></span>
+<span id="L135"><span class="lineNum">     135</span>                 :<span class="tlaGNC">          35 :     m_txSize  = txSize;</span></span>
+<span id="L136"><span class="lineNum">     136</span>                 :             : </span>
+<span id="L137"><span class="lineNum">     137</span>                 :             :     // Recovery releases a retained bus, so a retry would lose the prior no-stop context.</span>
+<span id="L138"><span class="lineNum">     138</span>                 :<span class="tlaGNC">          35 :     bool continuesHeldBus = m_busHeld;</span></span>
+<span id="L139"><span class="lineNum">     139</span>                 :             : </span>
+<span id="L140"><span class="lineNum">     140</span>         [<span class="tlaGBC" title="Branch 0 was taken 40 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">          40 :     for ( unsigned attempt = 0; attempt &lt;= retries; ++attempt )</span></span>
+<span id="L141"><span class="lineNum">     141</span>                 :             :     {</span>
+<span id="L142"><span class="lineNum">     142</span>                 :<span class="tlaGNC">          40 :         m_readPhase = txSize == 0;</span></span>
+<span id="L143"><span class="lineNum">     143</span>                 :<span class="tlaGNC">          40 :         m_result    = eERROR;</span></span>
+<span id="L144"><span class="lineNum">     144</span>                 :<span class="tlaGNC">          40 :         m_pending   = true;</span></span>
+<span id="L145"><span class="lineNum">     145</span>                 :             : </span>
+<span id="L146"><span class="lineNum">     146</span>                 :             :         // HAL can return HAL_BUSY without updating ErrorCode, so clear any stale error first.</span>
+<span id="L147"><span class="lineNum">     147</span>                 :<span class="tlaGNC">          40 :         m_i2cHandle-&gt;ErrorCode = HAL_I2C_ERROR_NONE;</span></span>
+<span id="L148"><span class="lineNum">     148</span>                 :             : </span>
+<span id="L149"><span class="lineNum">     149</span>                 :             :         // A retained bus needs OTHER to force a repeated start; combined transfers retain it for the read phase.</span>
+<span id="L150"><span class="lineNum">     150</span>   [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 38 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span> :<span class="tlaGNC">          40 :         uint32_t          options = m_busHeld ? ( noStop || ( txSize &amp;&amp; rxSize ) ? I2C_OTHER_FRAME : I2C_OTHER_AND_LAST_FRAME )</span></span>
+<span class="lineNum">        </span>    <span class="tlaGBC" title="Branch 4 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 5 was taken 1 time"> + </span><span class="tlaUNC" title="Branch 6 was not taken"> - </span><span class="tlaGBC" title="Branch 7 was taken 1 time"> + </span>]
+<span id="L151"><span class="lineNum">     151</span>   [<span class="tlaGBC" title="Branch 0 was taken 34 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 19 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 15 times"> + </span> :<span class="tlaGNC">          40 :                                               : ( noStop || ( txSize &amp;&amp; rxSize ) ? I2C_FIRST_FRAME : I2C_FIRST_AND_LAST_FRAME );</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 12 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 7 times"> + </span>]
+<span id="L152"><span class="lineNum">     152</span>                 :             :         HAL_StatusTypeDef status  = txSize</span>
+<span id="L153"><span class="lineNum">     153</span>         [<span class="tlaGBC" title="Branch 0 was taken 24 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 16 times"> + </span>]:<span class="tlaGNC">          40 :                                         ? HAL_I2C_Master_Seq_Transmit_IT( m_i2cHandle, m_address, const_cast&lt;uint8_t*&gt;( static_cast&lt;const uint8_t*&gt;( txData ) ), m_txSize, options )</span></span>
+<span id="L154"><span class="lineNum">     154</span>                 :<span class="tlaGNC">          16 :                                         : HAL_I2C_Master_Seq_Receive_IT( m_i2cHandle, m_address, m_rxData, m_rxSize, options );</span></span>
+<span id="L155"><span class="lineNum">     155</span>                 :             : </span>
+<span id="L156"><span class="lineNum">     156</span>                 :             :         // A failed HAL start has no completion callback to wait for.</span>
+<span id="L157"><span class="lineNum">     157</span>         [<span class="tlaGBC" title="Branch 0 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 37 times"> + </span>]:<span class="tlaGNC">          40 :         if ( status != HAL_OK )</span></span>
+<span id="L158"><span class="lineNum">     158</span>                 :             :         {</span>
+<span id="L159"><span class="lineNum">     159</span>                 :<span class="tlaGNC">           3 :             m_pending      = false;</span></span>
+<span id="L160"><span class="lineNum">     160</span>                 :<span class="tlaGNC">           3 :             uint32_t error = HAL_I2C_GetError( m_i2cHandle );</span></span>
+<span id="L161"><span class="lineNum">     161</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:<span class="tlaGNC">           3 :             m_result       = ( error &amp; HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT : eERROR;</span></span>
+<span id="L162"><span class="lineNum">     162</span>                 :             :         }</span>
+<span id="L163"><span class="lineNum">     163</span>                 :             :         else</span>
+<span id="L164"><span class="lineNum">     164</span>                 :             :         {</span>
+<span id="L165"><span class="lineNum">     165</span>                 :             :             bool completed;</span>
+<span id="L166"><span class="lineNum">     166</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 36 times"> + </span>]:<span class="tlaGNC">          37 :             if ( m_timeoutMs == UINT32_MAX )</span></span>
+<span id="L167"><span class="lineNum">     167</span>                 :             :             {</span>
+<span id="L168"><span class="lineNum">     168</span>                 :<span class="tlaGNC">           1 :                 m_completion.wait();</span></span>
+<span id="L169"><span class="lineNum">     169</span>                 :<span class="tlaGNC">           1 :                 completed = true;</span></span>
+<span id="L170"><span class="lineNum">     170</span>                 :             :             }</span>
+<span id="L171"><span class="lineNum">     171</span>                 :             :             else</span>
+<span id="L172"><span class="lineNum">     172</span>                 :             :             {</span>
+<span id="L173"><span class="lineNum">     173</span>                 :<span class="tlaGNC">          36 :                 completed = m_completion.timedWait( m_timeoutMs );</span></span>
+<span id="L174"><span class="lineNum">     174</span>                 :             :             }</span>
+<span id="L175"><span class="lineNum">     175</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 30 times"> + </span>]:<span class="tlaGNC">          37 :             if ( !completed )</span></span>
+<span id="L176"><span class="lineNum">     176</span>                 :             :             {</span>
+<span id="L177"><span class="lineNum">     177</span>                 :             :                 // Claim the pending transfer before disabling its interrupts and recovering.</span>
+<span id="L178"><span class="lineNum">     178</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">           7 :                 if ( m_pending.exchange( false ) )</span></span>
+<span id="L179"><span class="lineNum">     179</span>                 :             :                 {</span>
+<span id="L180"><span class="lineNum">     180</span>                 :<span class="tlaGNC">           7 :                     m_result = eTIMEOUT;</span></span>
+<span id="L181"><span class="lineNum">     181</span>                 :             :                     __HAL_I2C_DISABLE_IT( m_i2cHandle, I2C_IT_EVT | I2C_IT_BUF | I2C_IT_ERR );</span>
+<span id="L182"><span class="lineNum">     182</span>                 :<span class="tlaGNC">           7 :                     recover();</span></span>
+<span id="L183"><span class="lineNum">     183</span>                 :             :                 }</span>
+<span id="L184"><span class="lineNum">     184</span>                 :             :                 else</span>
+<span id="L185"><span class="lineNum">     185</span>                 :             :                 {</span>
+<span id="L186"><span class="lineNum">     186</span>                 :             :                     // The callback claimed the transfer first; consume its imminent signal.</span>
+<span id="L187"><span class="lineNum">     187</span>                 :<span class="tlaUNC">           0 :                     m_completion.wait();</span></span>
+<span id="L188"><span class="lineNum">     188</span>                 :             :                 }</span>
+<span id="L189"><span class="lineNum">     189</span>                 :             :             }</span>
+<span id="L190"><span class="lineNum">     190</span>                 :             :         }</span>
+<span id="L191"><span class="lineNum">     191</span>                 :             : </span>
+<span id="L192"><span class="lineNum">     192</span>                 :             :         // A completed callback published the result before signaling the semaphore.</span>
+<span id="L193"><span class="lineNum">     193</span>                 :<span class="tlaGNC">          40 :         Result_T result = m_result;</span></span>
+<span id="L194"><span class="lineNum">     194</span>         [<span class="tlaGBC" title="Branch 0 was taken 21 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 19 times"> + </span>]:<span class="tlaGNC">          40 :         if ( result == eSUCCESS )</span></span>
+<span id="L195"><span class="lineNum">     195</span>                 :             :         {</span>
+<span id="L196"><span class="lineNum">     196</span>                 :<span class="tlaGNC">          21 :             m_busHeld = noStop;</span></span>
+<span id="L197"><span class="lineNum">     197</span>                 :<span class="tlaGNC">          21 :             return result;</span></span>
+<span id="L198"><span class="lineNum">     198</span>                 :             :         }</span>
+<span id="L199"><span class="lineNum">     199</span>                 :             :         // HAL does not issue a STOP after a bus error, so check the hardware's master ownership too.</span>
+<span id="L200"><span class="lineNum">     200</span>   [<span class="tlaGBC" title="Branch 0 was taken 16 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 13 times"> + </span> :<span class="tlaGNC">          19 :         if ( m_busHeld || ( m_i2cHandle-&gt;Instance-&gt;SR2 &amp; I2C_SR2_MSL ) != 0 )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 13 times"> + </span>]
+<span id="L201"><span class="lineNum">     201</span>                 :             :         {</span>
+<span id="L202"><span class="lineNum">     202</span>                 :<span class="tlaGNC">           6 :             recover();</span></span>
+<span id="L203"><span class="lineNum">     203</span>                 :             :         }</span>
+<span id="L204"><span class="lineNum">     204</span>                 :             : </span>
+<span id="L205"><span class="lineNum">     205</span>                 :             :         // Only arbitration loss and timeout retry the entire transaction.</span>
+<span id="L206"><span class="lineNum">     206</span>   [<span class="tlaGBC" title="Branch 0 was taken 18 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 9 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 9 times"> + </span> :<span class="tlaGNC">          19 :         if ( ( result != eLOST_ARB &amp;&amp; result != eTIMEOUT ) || attempt == retries || !m_started || continuesHeldBus )</span></span>
+<span class="lineNum">        </span> <span class="tlaGBC" title="Branch 4 was taken 7 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 6 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 7 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 8 was taken 1 time"> + </span> 
+<span class="lineNum">        </span>       <span class="tlaGBC" title="Branch 9 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 10 was taken 14 times"> + </span><span class="tlaGBC" title="Branch 11 was taken 5 times"> + </span>]
+<span id="L207"><span class="lineNum">     207</span>                 :             :         {</span>
+<span id="L208"><span class="lineNum">     208</span>                 :<span class="tlaGNC">          14 :             return result;</span></span>
+<span id="L209"><span class="lineNum">     209</span>                 :             :         }</span>
+<span id="L210"><span class="lineNum">     210</span>                 :             :     }</span>
+<span id="L211"><span class="lineNum">     211</span>                 :<span class="tlaUNC">           0 :     return eERROR;</span></span>
+<span id="L212"><span class="lineNum">     212</span>                 :             : }</span>
+<span id="L213"><span class="lineNum">     213</span>                 :             : </span>
+<span id="L214"><span class="lineNum">     214</span>                 :<span class="tlaGNC">          21 : void MasterIsrBase::su_onTransmitComplete( I2C_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L215"><span class="lineNum">     215</span>                 :             : {</span>
+<span id="L216"><span class="lineNum">     216</span>                 :             :     // Ignore callbacks not belonging to the pending transmit phase.</span>
+<span id="L217"><span class="lineNum">     217</span>   [<span class="tlaGBC" title="Branch 0 was taken 20 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 19 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1 time"> + </span> :<span class="tlaGNC">          21 :     if ( handle != m_i2cHandle || !m_pending || m_readPhase )</span></span>
+<span class="lineNum">        </span>    <span class="tlaUNC" title="Branch 4 was not taken"> - </span><span class="tlaGBC" title="Branch 5 was taken 19 times"> + </span><span class="tlaGBC" title="Branch 6 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 7 was taken 19 times"> + </span>]
+<span id="L218"><span class="lineNum">     218</span>                 :             :     {</span>
+<span id="L219"><span class="lineNum">     219</span>                 :<span class="tlaGNC">           2 :         return;</span></span>
+<span id="L220"><span class="lineNum">     220</span>                 :             :     }</span>
+<span id="L221"><span class="lineNum">     221</span>         [<span class="tlaGBC" title="Branch 0 was taken 10 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 9 times"> + </span>]:<span class="tlaGNC">          19 :     if ( m_rxSize )</span></span>
+<span id="L222"><span class="lineNum">     222</span>                 :             :     {</span>
+<span id="L223"><span class="lineNum">     223</span>                 :             :         // Begin the read from the ISR to keep the combined transaction uninterrupted.</span>
+<span id="L224"><span class="lineNum">     224</span>                 :<span class="tlaGNC">          10 :         m_busHeld   = true;</span></span>
+<span id="L225"><span class="lineNum">     225</span>                 :<span class="tlaGNC">          10 :         m_readPhase = true;</span></span>
+<span id="L226"><span class="lineNum">     226</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span>]:<span class="tlaGNC">          10 :         if ( HAL_I2C_Master_Seq_Receive_IT( handle, m_address, m_rxData, m_rxSize, I2C_OTHER_AND_LAST_FRAME ) != HAL_OK )</span></span>
+<span id="L227"><span class="lineNum">     227</span>                 :             :         {</span>
+<span id="L228"><span class="lineNum">     228</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :             su_complete( ( HAL_I2C_GetError( handle ) &amp; HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT : eERROR );</span></span>
+<span id="L229"><span class="lineNum">     229</span>                 :             :         }</span>
+<span id="L230"><span class="lineNum">     230</span>                 :             :     }</span>
+<span id="L231"><span class="lineNum">     231</span>                 :             :     else</span>
+<span id="L232"><span class="lineNum">     232</span>                 :             :     {</span>
+<span id="L233"><span class="lineNum">     233</span>                 :             :         // A write-only transaction is complete and can wake the caller.</span>
+<span id="L234"><span class="lineNum">     234</span>                 :<span class="tlaGNC">           9 :         su_complete( eSUCCESS );</span></span>
+<span id="L235"><span class="lineNum">     235</span>                 :             :     }</span>
+<span id="L236"><span class="lineNum">     236</span>                 :             : }</span>
+<span id="L237"><span class="lineNum">     237</span>                 :             : </span>
+<span id="L238"><span class="lineNum">     238</span>                 :<span class="tlaGNC">          14 : void MasterIsrBase::su_onReceiveComplete( I2C_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L239"><span class="lineNum">     239</span>                 :             : {</span>
+<span id="L240"><span class="lineNum">     240</span>                 :             :     // Publish completion only for the active read phase.</span>
+<span id="L241"><span class="lineNum">     241</span>   [<span class="tlaGBC" title="Branch 0 was taken 13 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 13 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span> :<span class="tlaGNC">          14 :     if ( handle == m_i2cHandle &amp;&amp; m_readPhase )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 13 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 1 time"> + </span>]
+<span id="L242"><span class="lineNum">     242</span>                 :             :     {</span>
+<span id="L243"><span class="lineNum">     243</span>                 :<span class="tlaGNC">          13 :         su_complete( eSUCCESS );</span></span>
+<span id="L244"><span class="lineNum">     244</span>                 :             :     }</span>
+<span id="L245"><span class="lineNum">     245</span>                 :<span class="tlaGNC">          14 : }</span></span>
+<span id="L246"><span class="lineNum">     246</span>                 :             : </span>
+<span id="L247"><span class="lineNum">     247</span>                 :<span class="tlaGNC">           9 : void MasterIsrBase::su_onError( I2C_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L248"><span class="lineNum">     248</span>                 :             : {</span>
+<span id="L249"><span class="lineNum">     249</span>                 :             :     // Ignore unrelated or late errors, then translate HAL's error flags.</span>
+<span id="L250"><span class="lineNum">     250</span>   [<span class="tlaGBC" title="Branch 0 was taken 8 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 7 times"> + </span> :<span class="tlaGNC">           9 :     if ( handle != m_i2cHandle || !m_pending )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 7 times"> + </span>]
+<span id="L251"><span class="lineNum">     251</span>                 :             :     {</span>
+<span id="L252"><span class="lineNum">     252</span>                 :<span class="tlaGNC">           2 :         return;</span></span>
+<span id="L253"><span class="lineNum">     253</span>                 :             :     }</span>
+<span id="L254"><span class="lineNum">     254</span>                 :<span class="tlaGNC">           7 :     uint32_t error = HAL_I2C_GetError( handle );</span></span>
+<span id="L255"><span class="lineNum">     255</span>         [<span class="tlaGBC" title="Branch 0 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">          18 :     su_complete( ( error &amp; HAL_I2C_ERROR_ARLO )      ? eLOST_ARB</span></span>
+<span id="L256"><span class="lineNum">     256</span>         [<span class="tlaGBC" title="Branch 0 was taken 6 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">           6 :                  : ( error &amp; HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT</span></span>
+<span id="L257"><span class="lineNum">     257</span>   [<span class="tlaGBC" title="Branch 0 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1 time"> + </span> :<span class="tlaGNC">           6 :                  : ( error &amp; HAL_I2C_ERROR_AF )      ? ( !m_readPhase &amp;&amp; handle-&gt;XferCount &lt; m_txSize ? eDATA_NACK : eNO_ACK )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 5 was taken 3 times"> + </span>]
+<span id="L258"><span class="lineNum">     258</span>                 :             :                                                      : eERROR );</span>
+<span id="L259"><span class="lineNum">     259</span>                 :             : }</span>
+<span id="L260"><span class="lineNum">     260</span>                 :             : </span>
+<span id="L261"><span class="lineNum">     261</span>                 :<span class="tlaGNC">          31 : void MasterIsrBase::su_complete( Result_T result ) noexcept</span></span>
+<span id="L262"><span class="lineNum">     262</span>                 :             : {</span>
+<span id="L263"><span class="lineNum">     263</span>                 :             :     // Claim the transfer so that a concurrent timeout cannot also complete it.</span>
+<span id="L264"><span class="lineNum">     264</span>         [<span class="tlaGBC" title="Branch 0 was taken 30 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">          31 :     if ( m_pending.exchange( false ) )</span></span>
+<span id="L265"><span class="lineNum">     265</span>                 :             :     {</span>
+<span id="L266"><span class="lineNum">     266</span>                 :<span class="tlaGNC">          30 :         m_result  = result;</span></span>
+<span id="L267"><span class="lineNum">     267</span>                 :<span class="tlaGNC">          30 :         int yield = m_completion.su_signal();</span></span>
+<span id="L268"><span class="lineNum">     268</span>                 :             :         Bsp_yield_on_exit( yield );</span>
+<span id="L269"><span class="lineNum">     269</span>                 :             :     }</span>
+<span id="L270"><span class="lineNum">     270</span>                 :<span class="tlaGNC">          31 : }</span></span>
+<span id="L271"><span class="lineNum">     271</span>                 :             : </span>
+<span id="L272"><span class="lineNum">     272</span>                 :<span class="tlaGNC">          15 : void MasterIsrBase::recover() noexcept</span></span>
+<span id="L273"><span class="lineNum">     273</span>                 :             : {</span>
+<span id="L274"><span class="lineNum">     274</span>                 :             :     // Abort an active master transfer first; HAL abort can complete synchronously.</span>
+<span id="L275"><span class="lineNum">     275</span>                 :<span class="tlaGNC">          15 :     m_busHeld = false;</span></span>
+<span id="L276"><span class="lineNum">     276</span>         [<span class="tlaGBC" title="Branch 0 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 10 times"> + </span>]:<span class="tlaGNC">          15 :     if ( HAL_I2C_Master_Abort_IT( m_i2cHandle, m_address ) == HAL_OK )</span></span>
+<span id="L277"><span class="lineNum">     277</span>                 :             :     {</span>
+<span id="L278"><span class="lineNum">     278</span>                 :<span class="tlaGNC">           5 :         return;</span></span>
+<span id="L279"><span class="lineNum">     279</span>                 :             :     }</span>
+<span id="L280"><span class="lineNum">     280</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span>]:<span class="tlaGNC">          10 :     if ( HAL_I2C_GetState( m_i2cHandle ) == HAL_I2C_STATE_READY )</span></span>
+<span id="L281"><span class="lineNum">     281</span>                 :             :     {</span>
+<span id="L282"><span class="lineNum">     282</span>                 :             :         // A completed no-stop frame can leave the bus owned despite HAL being ready.</span>
+<span id="L283"><span class="lineNum">     283</span>         [<span class="tlaGBC" title="Branch 0 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           7 :         if ( ( m_i2cHandle-&gt;Instance-&gt;SR2 &amp; I2C_SR2_MSL ) != 0 )</span></span>
+<span id="L284"><span class="lineNum">     284</span>                 :             :         {</span>
+<span id="L285"><span class="lineNum">     285</span>                 :<span class="tlaGNC">           6 :             SET_BIT( m_i2cHandle-&gt;Instance-&gt;CR1, I2C_CR1_STOP );</span></span>
+<span id="L286"><span class="lineNum">     286</span>                 :             :         }</span>
+<span id="L287"><span class="lineNum">     287</span>                 :<span class="tlaGNC">           7 :         m_i2cHandle-&gt;PreviousState = 0;</span></span>
+<span id="L288"><span class="lineNum">     288</span>                 :<span class="tlaGNC">           7 :         return;</span></span>
+<span id="L289"><span class="lineNum">     289</span>                 :             :     }</span>
+<span id="L290"><span class="lineNum">     290</span>                 :             : </span>
+<span id="L291"><span class="lineNum">     291</span>                 :             :     // Reset an unrecoverable HAL state and restore callbacks reset by HAL initialization.</span>
+<span id="L292"><span class="lineNum">     292</span>   [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span> :<span class="tlaGNC">           3 :     if ( HAL_I2C_DeInit( m_i2cHandle ) != HAL_OK || HAL_I2C_Init( m_i2cHandle ) != HAL_OK || !registerCallbacks() )</span></span>
+<span class="lineNum">        </span>    <span class="tlaUNC" title="Branch 4 was not taken"> - </span><span class="tlaGBC" title="Branch 5 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 6 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 7 was taken 1 time"> + </span>]
+<span id="L293"><span class="lineNum">     293</span>                 :             :     {</span>
+<span id="L294"><span class="lineNum">     294</span>                 :<span class="tlaGNC">           2 :         MasterIsrBase::stop();</span></span>
+<span id="L295"><span class="lineNum">     295</span>                 :             :     }</span>
+<span id="L296"><span class="lineNum">     296</span>                 :             : }</span>
+<span id="L297"><span class="lineNum">     297</span>                 :             : </span>
+<span id="L298"><span class="lineNum">     298</span>                 :<span class="tlaGNC">          12 : size_t MasterIsrBase::setBaudRate( size_t rate ) noexcept</span></span>
+<span id="L299"><span class="lineNum">     299</span>                 :             : {</span>
+<span id="L300"><span class="lineNum">     300</span>                 :<span class="tlaGNC">          12 :     constexpr size_t MAX_BAUD_RATE_HZ = 400000;</span></span>
+<span id="L301"><span class="lineNum">     301</span>                 :             : </span>
+<span id="L302"><span class="lineNum">     302</span>                 :             :     // Reject requests that cannot be applied so the caller can detect them.</span>
+<span id="L303"><span class="lineNum">     303</span>   [<span class="tlaGBC" title="Branch 0 was taken 11 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 10 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1 time"> + </span> :<span class="tlaGNC">          12 :     if ( !m_started || rate == 0 || rate &gt; MAX_BAUD_RATE_HZ || m_busHeld )</span></span>
+<span class="lineNum">        </span> <span class="tlaGBC" title="Branch 4 was taken 9 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 6 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 7 was taken 8 times"> + </span><span class="tlaGBC" title="Branch 8 was taken 4 times"> + </span> 
+<span class="lineNum">        </span>             <span class="tlaGBC" title="Branch 9 was taken 8 times"> + </span>]
+<span id="L304"><span class="lineNum">     304</span>                 :             :     {</span>
+<span id="L305"><span class="lineNum">     305</span>                 :<span class="tlaGNC">           4 :         return SIZE_MAX;</span></span>
+<span id="L306"><span class="lineNum">     306</span>                 :             :     }</span>
+<span id="L307"><span class="lineNum">     307</span>                 :             : </span>
+<span id="L308"><span class="lineNum">     308</span>                 :             :     // HAL masks the clock divider to 12 bits instead of rejecting an overflow.</span>
+<span id="L309"><span class="lineNum">     309</span>   [<span class="tlaGBC" title="Branch 0 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1 time"> + </span>]:<span class="tlaGNC">           8 :     uint32_t coeff = rate &lt;= 100000 ? 2u : ( m_i2cHandle-&gt;Init.DutyCycle == I2C_DUTYCYCLE_2 ? 3u : 25u );</span></span>
+<span id="L310"><span class="lineNum">     310</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 6 times"> + </span>]:<span class="tlaGNC">           8 :     if ( ( HAL_RCC_GetPCLK1Freq() - 1u ) / ( static_cast&lt;uint32_t&gt;( rate ) * coeff ) + 1u &gt; I2C_CCR_CCR )</span></span>
+<span id="L311"><span class="lineNum">     311</span>                 :             :     {</span>
+<span id="L312"><span class="lineNum">     312</span>                 :<span class="tlaGNC">           2 :         return SIZE_MAX;</span></span>
+<span id="L313"><span class="lineNum">     313</span>                 :             :     }</span>
+<span id="L314"><span class="lineNum">     314</span>                 :             : </span>
+<span id="L315"><span class="lineNum">     315</span>                 :<span class="tlaGNC">           6 :     size_t previous = m_i2cHandle-&gt;Init.ClockSpeed;</span></span>
+<span id="L316"><span class="lineNum">     316</span>         [<span class="tlaGBC" title="Branch 0 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           6 :     if ( rate != previous )</span></span>
+<span id="L317"><span class="lineNum">     317</span>                 :             :     {</span>
+<span id="L318"><span class="lineNum">     318</span>                 :<span class="tlaGNC">           5 :         m_i2cHandle-&gt;Init.ClockSpeed = static_cast&lt;uint32_t&gt;( rate );</span></span>
+<span id="L319"><span class="lineNum">     319</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span>]:<span class="tlaGNC">           5 :         if ( HAL_I2C_Init( m_i2cHandle ) != HAL_OK )</span></span>
+<span id="L320"><span class="lineNum">     320</span>                 :             :         {</span>
+<span id="L321"><span class="lineNum">     321</span>                 :             :             // A peripheral that cannot be restored to the previous clock is unusable.</span>
+<span id="L322"><span class="lineNum">     322</span>                 :<span class="tlaGNC">           2 :             m_i2cHandle-&gt;Init.ClockSpeed = static_cast&lt;uint32_t&gt;( previous );</span></span>
+<span id="L323"><span class="lineNum">     323</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :             if ( HAL_I2C_Init( m_i2cHandle ) != HAL_OK )</span></span>
+<span id="L324"><span class="lineNum">     324</span>                 :             :             {</span>
+<span id="L325"><span class="lineNum">     325</span>                 :<span class="tlaGNC">           1 :                 stop();</span></span>
+<span id="L326"><span class="lineNum">     326</span>                 :             :             }</span>
+<span id="L327"><span class="lineNum">     327</span>                 :<span class="tlaGNC">           2 :             return SIZE_MAX;</span></span>
+<span id="L328"><span class="lineNum">     328</span>                 :             :         }</span>
+<span id="L329"><span class="lineNum">     329</span>                 :             :     }</span>
+<span id="L330"><span class="lineNum">     330</span>                 :<span class="tlaGNC">           4 :     return previous;</span></span>
+<span id="L331"><span class="lineNum">     331</span>                 :             : }</span>
+<span id="L332"><span class="lineNum">     332</span>                 :             : </span>
+<span id="L333"><span class="lineNum">     333</span>                 :<span class="tlaGNC">           9 : uint32_t MasterIsrBase::setTransactionTimeout( uint32_t timeout ) noexcept</span></span>
+<span id="L334"><span class="lineNum">     334</span>                 :             : {</span>
+<span id="L335"><span class="lineNum">     335</span>                 :             :     // Zero is reserved as the error return value.</span>
+<span id="L336"><span class="lineNum">     336</span>   [<span class="tlaGBC" title="Branch 0 was taken 8 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 7 times"> + </span> :<span class="tlaGNC">           9 :     if ( !m_started || timeout == 0 )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 7 times"> + </span>]
+<span id="L337"><span class="lineNum">     337</span>                 :             :     {</span>
+<span id="L338"><span class="lineNum">     338</span>                 :<span class="tlaGNC">           2 :         return 0;</span></span>
+<span id="L339"><span class="lineNum">     339</span>                 :             :     }</span>
+<span id="L340"><span class="lineNum">     340</span>                 :             : </span>
+<span id="L341"><span class="lineNum">     341</span>                 :             :     // Cache the new timeout value</span>
+<span id="L342"><span class="lineNum">     342</span>                 :<span class="tlaGNC">           7 :     uint32_t previous = m_timeoutMs;</span></span>
+<span id="L343"><span class="lineNum">     343</span>                 :<span class="tlaGNC">           7 :     m_timeoutMs       = timeout;</span></span>
+<span id="L344"><span class="lineNum">     344</span>                 :<span class="tlaGNC">           7 :     return previous;</span></span>
+<span id="L345"><span class="lineNum">     345</span>                 :             : }</span>
+<span id="L346"><span class="lineNum">     346</span>                 :             : </span>
+<span id="L347"><span class="lineNum">     347</span>                 :             : }  // end namespaces</span>
+<span id="L348"><span class="lineNum">     348</span>                 :             : }</span>
+<span id="L349"><span class="lineNum">     349</span>                 :             : }</span>
+<span id="L350"><span class="lineNum">     350</span>                 :             : }</span>
+<span id="L351"><span class="lineNum">     351</span>                 :             : }</span>
+<span id="L352"><span class="lineNum">     352</span>                 :             : //------------------------------------------------------------------------------</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

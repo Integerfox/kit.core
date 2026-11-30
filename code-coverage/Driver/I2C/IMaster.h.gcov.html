@@ -1,0 +1,312 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - .coverage.info - Driver/I2C/IMaster.h</title>
+  <link rel="stylesheet" type="text/css" href="../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory Driver/I2C">Driver/I2C</a> - IMaster.h</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">.coverage.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">22</td>
+            <td class="headerCovTableEntry">22</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td></td>
+            <td class="headerItem">Branches:</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
+            <td class="headerCovTableEntry">4</td>
+            <td class="headerCovTableEntry">4</td>
+          </tr>
+                  <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">             Branch data     Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>                 :             : #ifndef KIT_DRIVER_I2C_IMASTER_H_</span>
+<span id="L2"><span class="lineNum">       2</span>                 :             : #define KIT_DRIVER_I2C_IMASTER_H_</span>
+<span id="L3"><span class="lineNum">       3</span>                 :             : /*------------------------------------------------------------------------------</span>
+<span id="L4"><span class="lineNum">       4</span>                 :             :  * Copyright Integer Fox Authors</span>
+<span id="L5"><span class="lineNum">       5</span>                 :             :  *</span>
+<span id="L6"><span class="lineNum">       6</span>                 :             :  * Distributed under the BSD 3 Clause License. See the license agreement at:</span>
+<span id="L7"><span class="lineNum">       7</span>                 :             :  * https://github.com/Integerfox/kit.core/blob/main/LICENSE</span>
+<span id="L8"><span class="lineNum">       8</span>                 :             :  *</span>
+<span id="L9"><span class="lineNum">       9</span>                 :             :  * Redistributions of the source code must retain the above copyright notice.</span>
+<span id="L10"><span class="lineNum">      10</span>                 :             :  *----------------------------------------------------------------------------*/</span>
+<span id="L11"><span class="lineNum">      11</span>                 :             : /** @file */</span>
+<span id="L12"><span class="lineNum">      12</span>                 :             : </span>
+<span id="L13"><span class="lineNum">      13</span>                 :             : </span>
+<span id="L14"><span class="lineNum">      14</span>                 :             : #include &lt;stdint.h&gt;</span>
+<span id="L15"><span class="lineNum">      15</span>                 :             : #include &lt;stdlib.h&gt;</span>
+<span id="L16"><span class="lineNum">      16</span>                 :             : #include &quot;Kit/Driver/IStart.h&quot;</span>
+<span id="L17"><span class="lineNum">      17</span>                 :             : #include &quot;Kit/Driver/IStop.h&quot;</span>
+<span id="L18"><span class="lineNum">      18</span>                 :             : </span>
+<span id="L19"><span class="lineNum">      19</span>                 :             : ///</span>
+<span id="L20"><span class="lineNum">      20</span>                 :             : namespace Kit {</span>
+<span id="L21"><span class="lineNum">      21</span>                 :             : ///</span>
+<span id="L22"><span class="lineNum">      22</span>                 :             : namespace Driver {</span>
+<span id="L23"><span class="lineNum">      23</span>                 :             : ///</span>
+<span id="L24"><span class="lineNum">      24</span>                 :             : namespace I2C {</span>
+<span id="L25"><span class="lineNum">      25</span>                 :             : </span>
+<span id="L26"><span class="lineNum">      26</span>                 :             : </span>
+<span id="L27"><span class="lineNum">      27</span>                 :             : /** This class defines a non-platform specific interface for an I2C master device</span>
+<span id="L28"><span class="lineNum">      28</span>                 :             :     driver. The intended usage is to create ONE driver per physical I2C bus, i.e.</span>
+<span id="L29"><span class="lineNum">      29</span>                 :             :     the driver instance can be shared with multiple clients.</span>
+<span id="L30"><span class="lineNum">      30</span>                 :             : </span>
+<span id="L31"><span class="lineNum">      31</span>                 :             :     NOTE: Zero length transfers (writeToDevice(), readFromDevice() and</span>
+<span id="L32"><span class="lineNum">      32</span>                 :             :           writeToReadFromDevice()) are NOT allowed.</span>
+<span id="L33"><span class="lineNum">      33</span>                 :             : </span>
+<span id="L34"><span class="lineNum">      34</span>                 :             :     The driver is NOT thread safe.  It is the responsibility of the Application</span>
+<span id="L35"><span class="lineNum">      35</span>                 :             :     to ensure thread safety when the driver is used and/or shared with multiple</span>
+<span id="L36"><span class="lineNum">      36</span>                 :             :     clients.</span>
+<span id="L37"><span class="lineNum">      37</span>                 :             :  */</span>
+<span id="L38"><span class="lineNum">      38</span>                 :             : class IMaster : public virtual Kit::Driver::IStart,</span>
+<span id="L39"><span class="lineNum">      39</span>                 :             :                 public virtual Kit::Driver::IStop</span>
+<span id="L40"><span class="lineNum">      40</span>                 :             : {</span>
+<span id="L41"><span class="lineNum">      41</span>                 :             : public:</span>
+<span id="L42"><span class="lineNum">      42</span>                 :             :     /// Result codes</span>
+<span id="L43"><span class="lineNum">      43</span>                 :             :     enum Result_T</span>
+<span id="L44"><span class="lineNum">      44</span>                 :             :     {</span>
+<span id="L45"><span class="lineNum">      45</span>                 :             :         eSUCCESS = 0,  //!&lt; Operation was successful</span>
+<span id="L46"><span class="lineNum">      46</span>                 :             :         eNO_ACK,       //!&lt; No acknowledgment received for the device address or the device is not present</span>
+<span id="L47"><span class="lineNum">      47</span>                 :             :         eDATA_NACK,    //!&lt; No acknowledgment received for a data byte</span>
+<span id="L48"><span class="lineNum">      48</span>                 :             :         eLOST_ARB,     //!&lt; Arbitration was lost during the operation</span>
+<span id="L49"><span class="lineNum">      49</span>                 :             :         eTIMEOUT,      //!&lt; The operation was aborted due to a timeout error</span>
+<span id="L50"><span class="lineNum">      50</span>                 :             :         eNOT_STARTED,  //!&lt; The driver was not properly started</span>
+<span id="L51"><span class="lineNum">      51</span>                 :             :         eERROR         //!&lt; Generic/non-classified error</span>
+<span id="L52"><span class="lineNum">      52</span>                 :             :     };</span>
+<span id="L53"><span class="lineNum">      53</span>                 :             : </span>
+<span id="L54"><span class="lineNum">      54</span>                 :             : public:</span>
+<span id="L55"><span class="lineNum">      55</span>                 :             :     /** This method writes 'numBytesToTransmit' from 'srcData' to the I2C</span>
+<span id="L56"><span class="lineNum">      56</span>                 :             :         peripheral device.</span>
+<span id="L57"><span class="lineNum">      57</span>                 :             : </span>
+<span id="L58"><span class="lineNum">      58</span>                 :             :         If 'noStop' is true, the driver retains control of the bus at the end</span>
+<span id="L59"><span class="lineNum">      59</span>                 :             :         of the transfer (no Stop is issued), and the next I2C transaction will</span>
+<span id="L60"><span class="lineNum">      60</span>                 :             :         begin with a Restart rather than a Start.  A transfer that begins with</span>
+<span id="L61"><span class="lineNum">      61</span>                 :             :         a Restart is never retried, i.e. 'numRetries' is ignored.</span>
+<span id="L62"><span class="lineNum">      62</span>                 :             :      */</span>
+<span id="L63"><span class="lineNum">      63</span>                 :             :     virtual Result_T writeToDevice( uint8_t     device7BitAddress,</span>
+<span id="L64"><span class="lineNum">      64</span>                 :             :                                     uint16_t    numBytesToTransmit,</span>
+<span id="L65"><span class="lineNum">      65</span>                 :             :                                     const void* srcData,</span>
+<span id="L66"><span class="lineNum">      66</span>                 :             :                                     bool        noStop     = false,</span>
+<span id="L67"><span class="lineNum">      67</span>                 :             :                                     uint8_t     numRetries = 0 ) noexcept = 0;</span>
+<span id="L68"><span class="lineNum">      68</span>                 :             : </span>
+<span id="L69"><span class="lineNum">      69</span>                 :             :     /** This method reads 'numBytesToRead' bytes from the I2C peripheral device</span>
+<span id="L70"><span class="lineNum">      70</span>                 :             :         into 'dstData'. The application is RESPONSIBLE for ensuring that 'dstData'</span>
+<span id="L71"><span class="lineNum">      71</span>                 :             :         is AT LEAST 'numBytesToRead' in size.</span>
+<span id="L72"><span class="lineNum">      72</span>                 :             : </span>
+<span id="L73"><span class="lineNum">      73</span>                 :             :         If 'noStop' is true, the driver retains control of the bus at the end</span>
+<span id="L74"><span class="lineNum">      74</span>                 :             :         of the transfer (no Stop is issued), and the next transfer will begin</span>
+<span id="L75"><span class="lineNum">      75</span>                 :             :         with a Restart rather than a Start.  A transfer that begins with a</span>
+<span id="L76"><span class="lineNum">      76</span>                 :             :         Restart is never retried, i.e. 'numRetries' is ignored.</span>
+<span id="L77"><span class="lineNum">      77</span>                 :             :      */</span>
+<span id="L78"><span class="lineNum">      78</span>                 :             :     virtual Result_T readFromDevice( uint8_t  device7BitAddress,</span>
+<span id="L79"><span class="lineNum">      79</span>                 :             :                                      uint16_t numBytesToRead,</span>
+<span id="L80"><span class="lineNum">      80</span>                 :             :                                      void*    dstData,</span>
+<span id="L81"><span class="lineNum">      81</span>                 :             :                                      bool     noStop     = false,</span>
+<span id="L82"><span class="lineNum">      82</span>                 :             :                                      uint8_t  numRetries = 0 ) noexcept = 0;</span>
+<span id="L83"><span class="lineNum">      83</span>                 :             : </span>
+<span id="L84"><span class="lineNum">      84</span>                 :             : public:</span>
+<span id="L85"><span class="lineNum">      85</span>                 :             :     /** This method performs an atomic write-then-read operation - i.e., the write</span>
+<span id="L86"><span class="lineNum">      86</span>                 :             :         and read phases are executed as a single, uninterrupted transaction at</span>
+<span id="L87"><span class="lineNum">      87</span>                 :             :         the driver level.  Because the operation is done at the driver level, the</span>
+<span id="L88"><span class="lineNum">      88</span>                 :             :         timing between the write and read transaction is not subject to</span>
+<span id="L89"><span class="lineNum">      89</span>                 :             :         thread scheduling and will not be artificially extended by a thread</span>
+<span id="L90"><span class="lineNum">      90</span>                 :             :         switch.</span>
+<span id="L91"><span class="lineNum">      91</span>                 :             : </span>
+<span id="L92"><span class="lineNum">      92</span>                 :             :         Retry behaviour: on arbitration loss or timeout the ENTIRE combined</span>
+<span id="L93"><span class="lineNum">      93</span>                 :             :         transaction is retried (when 'numRetries' &gt; 0), including the write phase.</span>
+<span id="L94"><span class="lineNum">      94</span>                 :             :         No retry is performed when the transaction continues a bus retained</span>
+<span id="L95"><span class="lineNum">      95</span>                 :             :         by a previous 'noStop' transfer, because the retained context (e.g.</span>
+<span id="L96"><span class="lineNum">      96</span>                 :             :         a device address pointer) is lost once the bus is released.</span>
+<span id="L97"><span class="lineNum">      97</span>                 :             :         Callers whose write payload has side effects (e.g. writing a word value</span>
+<span id="L98"><span class="lineNum">      98</span>                 :             :         to a device register) must be aware that the device may receive the</span>
+<span id="L99"><span class="lineNum">      99</span>                 :             :         write more than once before a successful read is obtained.</span>
+<span id="L100"><span class="lineNum">     100</span>                 :             :      */</span>
+<span id="L101"><span class="lineNum">     101</span>                 :             :     virtual Result_T writeToReadFromDevice( uint8_t     device7BitAddr,</span>
+<span id="L102"><span class="lineNum">     102</span>                 :             :                                             uint16_t    numBytesToTransmit,</span>
+<span id="L103"><span class="lineNum">     103</span>                 :             :                                             const void* srcData,</span>
+<span id="L104"><span class="lineNum">     104</span>                 :             :                                             uint16_t    numBytesToRead,</span>
+<span id="L105"><span class="lineNum">     105</span>                 :             :                                             void*       dstData,</span>
+<span id="L106"><span class="lineNum">     106</span>                 :             :                                             uint8_t     numRetries = 0 ) noexcept = 0;</span>
+<span id="L107"><span class="lineNum">     107</span>                 :             : </span>
+<span id="L108"><span class="lineNum">     108</span>                 :             : public:</span>
+<span id="L109"><span class="lineNum">     109</span>                 :             :     /// Convenience method for common I2C operation</span>
+<span id="L110"><span class="lineNum">     110</span>                 :<span class="tlaGNC">           1 :     inline Result_T registerWriteByte( uint8_t device7BitAddress,</span></span>
+<span id="L111"><span class="lineNum">     111</span>                 :             :                                        uint8_t reg,</span>
+<span id="L112"><span class="lineNum">     112</span>                 :             :                                        uint8_t value,</span>
+<span id="L113"><span class="lineNum">     113</span>                 :             :                                        bool    noStop     = false,</span>
+<span id="L114"><span class="lineNum">     114</span>                 :             :                                        uint8_t numRetries = 0 ) noexcept</span>
+<span id="L115"><span class="lineNum">     115</span>                 :             :     {</span>
+<span id="L116"><span class="lineNum">     116</span>                 :<span class="tlaGNC">           1 :         uint8_t buffer[2] = { reg, value };</span></span>
+<span id="L117"><span class="lineNum">     117</span>                 :<span class="tlaGNC">           1 :         return writeToDevice( device7BitAddress, sizeof( buffer ), buffer, noStop, numRetries );</span></span>
+<span id="L118"><span class="lineNum">     118</span>                 :             :     }</span>
+<span id="L119"><span class="lineNum">     119</span>                 :             : </span>
+<span id="L120"><span class="lineNum">     120</span>                 :             :     /// Convenience method for common I2C operation.  The value is written MSB first (big endian).</span>
+<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">           1 :     inline Result_T registerWriteWordBE( uint8_t  device7BitAddress,</span></span>
+<span id="L122"><span class="lineNum">     122</span>                 :             :                                          uint8_t  reg,</span>
+<span id="L123"><span class="lineNum">     123</span>                 :             :                                          uint16_t value,</span>
+<span id="L124"><span class="lineNum">     124</span>                 :             :                                          bool     noStop     = false,</span>
+<span id="L125"><span class="lineNum">     125</span>                 :             :                                          uint8_t  numRetries = 0 ) noexcept</span>
+<span id="L126"><span class="lineNum">     126</span>                 :             :     {</span>
+<span id="L127"><span class="lineNum">     127</span>                 :<span class="tlaGNC">           1 :         uint8_t buffer[3] = { reg, static_cast&lt;uint8_t&gt;( value &gt;&gt; 8 ), static_cast&lt;uint8_t&gt;( value &amp; 0xFF ) };</span></span>
+<span id="L128"><span class="lineNum">     128</span>                 :<span class="tlaGNC">           1 :         return writeToDevice( device7BitAddress, sizeof( buffer ), buffer, noStop, numRetries );</span></span>
+<span id="L129"><span class="lineNum">     129</span>                 :             :     }</span>
+<span id="L130"><span class="lineNum">     130</span>                 :             : </span>
+<span id="L131"><span class="lineNum">     131</span>                 :             :     /// Convenience method for common I2C operation.  The value is written LSB first (little endian).</span>
+<span id="L132"><span class="lineNum">     132</span>                 :<span class="tlaGNC">           1 :     inline Result_T registerWriteWordLE( uint8_t  device7BitAddress,</span></span>
+<span id="L133"><span class="lineNum">     133</span>                 :             :                                          uint8_t  reg,</span>
+<span id="L134"><span class="lineNum">     134</span>                 :             :                                          uint16_t value,</span>
+<span id="L135"><span class="lineNum">     135</span>                 :             :                                          bool     noStop     = false,</span>
+<span id="L136"><span class="lineNum">     136</span>                 :             :                                          uint8_t  numRetries = 0 ) noexcept</span>
+<span id="L137"><span class="lineNum">     137</span>                 :             :     {</span>
+<span id="L138"><span class="lineNum">     138</span>                 :<span class="tlaGNC">           1 :         uint8_t buffer[3] = { reg, static_cast&lt;uint8_t&gt;( value &amp; 0xFF ), static_cast&lt;uint8_t&gt;( value &gt;&gt; 8 ) };</span></span>
+<span id="L139"><span class="lineNum">     139</span>                 :<span class="tlaGNC">           1 :         return writeToDevice( device7BitAddress, sizeof( buffer ), buffer, noStop, numRetries );</span></span>
+<span id="L140"><span class="lineNum">     140</span>                 :             :     }</span>
+<span id="L141"><span class="lineNum">     141</span>                 :             : </span>
+<span id="L142"><span class="lineNum">     142</span>                 :             :     /// Convenience method for common I2C operation</span>
+<span id="L143"><span class="lineNum">     143</span>                 :<span class="tlaGNC">           1 :     inline Result_T registerReadByte( uint8_t  device7BitAddress,</span></span>
+<span id="L144"><span class="lineNum">     144</span>                 :             :                                       uint8_t  reg,</span>
+<span id="L145"><span class="lineNum">     145</span>                 :             :                                       uint8_t&amp; dstValue,</span>
+<span id="L146"><span class="lineNum">     146</span>                 :             :                                       uint8_t  numRetries = 0 ) noexcept</span>
+<span id="L147"><span class="lineNum">     147</span>                 :             :     {</span>
+<span id="L148"><span class="lineNum">     148</span>                 :<span class="tlaGNC">           1 :         return writeToReadFromDevice( device7BitAddress, sizeof( reg ), &amp;reg, sizeof( dstValue ), &amp;dstValue, numRetries );</span></span>
+<span id="L149"><span class="lineNum">     149</span>                 :             :     }</span>
+<span id="L150"><span class="lineNum">     150</span>                 :             : </span>
+<span id="L151"><span class="lineNum">     151</span>                 :             :     /** Convenience method for common I2C operation.  The value is read MSB</span>
+<span id="L152"><span class="lineNum">     152</span>                 :             :         first (big endian).  'dstValue' is only updated on success.</span>
+<span id="L153"><span class="lineNum">     153</span>                 :             :      */</span>
+<span id="L154"><span class="lineNum">     154</span>                 :<span class="tlaGNC">           2 :     inline Result_T registerReadWordBE( uint8_t   device7BitAddress,</span></span>
+<span id="L155"><span class="lineNum">     155</span>                 :             :                                         uint8_t   reg,</span>
+<span id="L156"><span class="lineNum">     156</span>                 :             :                                         uint16_t&amp; dstValue,</span>
+<span id="L157"><span class="lineNum">     157</span>                 :             :                                         uint8_t   numRetries = 0 ) noexcept</span>
+<span id="L158"><span class="lineNum">     158</span>                 :             :     {</span>
+<span id="L159"><span class="lineNum">     159</span>                 :             :         uint8_t  buffer[2];</span>
+<span id="L160"><span class="lineNum">     160</span>                 :<span class="tlaGNC">           2 :         Result_T result = writeToReadFromDevice( device7BitAddress, sizeof( reg ), &amp;reg, sizeof( buffer ), buffer, numRetries );</span></span>
+<span id="L161"><span class="lineNum">     161</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :         if ( result == eSUCCESS )</span></span>
+<span id="L162"><span class="lineNum">     162</span>                 :             :         {</span>
+<span id="L163"><span class="lineNum">     163</span>                 :<span class="tlaGNC">           1 :             dstValue = static_cast&lt;uint16_t&gt;( ( buffer[0] &lt;&lt; 8 ) | buffer[1] );</span></span>
+<span id="L164"><span class="lineNum">     164</span>                 :             :         }</span>
+<span id="L165"><span class="lineNum">     165</span>                 :<span class="tlaGNC">           2 :         return result;</span></span>
+<span id="L166"><span class="lineNum">     166</span>                 :             :     }</span>
+<span id="L167"><span class="lineNum">     167</span>                 :             : </span>
+<span id="L168"><span class="lineNum">     168</span>                 :             :     /** Convenience method for common I2C operation.  The value is read LSB</span>
+<span id="L169"><span class="lineNum">     169</span>                 :             :         first (little endian).  'dstValue' is only updated on success.</span>
+<span id="L170"><span class="lineNum">     170</span>                 :             :      */</span>
+<span id="L171"><span class="lineNum">     171</span>                 :<span class="tlaGNC">           2 :     inline Result_T registerReadWordLE( uint8_t   device7BitAddress,</span></span>
+<span id="L172"><span class="lineNum">     172</span>                 :             :                                         uint8_t   reg,</span>
+<span id="L173"><span class="lineNum">     173</span>                 :             :                                         uint16_t&amp; dstValue,</span>
+<span id="L174"><span class="lineNum">     174</span>                 :             :                                         uint8_t   numRetries = 0 ) noexcept</span>
+<span id="L175"><span class="lineNum">     175</span>                 :             :     {</span>
+<span id="L176"><span class="lineNum">     176</span>                 :             :         uint8_t  buffer[2];</span>
+<span id="L177"><span class="lineNum">     177</span>                 :<span class="tlaGNC">           2 :         Result_T result = writeToReadFromDevice( device7BitAddress, sizeof( reg ), &amp;reg, sizeof( buffer ), buffer, numRetries );</span></span>
+<span id="L178"><span class="lineNum">     178</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :         if ( result == eSUCCESS )</span></span>
+<span id="L179"><span class="lineNum">     179</span>                 :             :         {</span>
+<span id="L180"><span class="lineNum">     180</span>                 :<span class="tlaGNC">           1 :             dstValue = static_cast&lt;uint16_t&gt;( ( buffer[1] &lt;&lt; 8 ) | buffer[0] );</span></span>
+<span id="L181"><span class="lineNum">     181</span>                 :             :         }</span>
+<span id="L182"><span class="lineNum">     182</span>                 :<span class="tlaGNC">           2 :         return result;</span></span>
+<span id="L183"><span class="lineNum">     183</span>                 :             :     }</span>
+<span id="L184"><span class="lineNum">     184</span>                 :             : </span>
+<span id="L185"><span class="lineNum">     185</span>                 :             : public:</span>
+<span id="L186"><span class="lineNum">     186</span>                 :             :     /** This method changes the default/current I2C baud-rate.  The application</span>
+<span id="L187"><span class="lineNum">     187</span>                 :             :         is responsible for setting values that are supported by the actual</span>
+<span id="L188"><span class="lineNum">     188</span>                 :             :         platform hardware.  The method returns the previous baud rate setting.</span>
+<span id="L189"><span class="lineNum">     189</span>                 :             : </span>
+<span id="L190"><span class="lineNum">     190</span>                 :             :         A return value of SIZE_MAX indicates an error occurred (e.g. driver</span>
+<span id="L191"><span class="lineNum">     191</span>                 :             :         has not been started, the rate is not supported, or the bus is</span>
+<span id="L192"><span class="lineNum">     192</span>                 :             :         retained by a 'noStop' transfer), in which case the current setting</span>
+<span id="L193"><span class="lineNum">     193</span>                 :             :         is unchanged.  If the hardware cannot be restored after a failed</span>
+<span id="L194"><span class="lineNum">     194</span>                 :             :         change, the driver is stopped.</span>
+<span id="L195"><span class="lineNum">     195</span>                 :             : </span>
+<span id="L196"><span class="lineNum">     196</span>                 :             :         Baud rate is Hz, e.g. 100kHz is 100000.</span>
+<span id="L197"><span class="lineNum">     197</span>                 :             : </span>
+<span id="L198"><span class="lineNum">     198</span>                 :             :         The default baud rate is specific to the concrete driver.</span>
+<span id="L199"><span class="lineNum">     199</span>                 :             : </span>
+<span id="L200"><span class="lineNum">     200</span>                 :             :         NOTE: This method can ONLY be called when there is no I2C transaction</span>
+<span id="L201"><span class="lineNum">     201</span>                 :             :               in progress.  The Application is RESPONSIBLE for enforcing this</span>
+<span id="L202"><span class="lineNum">     202</span>                 :             :               constraint.</span>
+<span id="L203"><span class="lineNum">     203</span>                 :             : </span>
+<span id="L204"><span class="lineNum">     204</span>                 :             :         This method can NOT be called before start() is called.</span>
+<span id="L205"><span class="lineNum">     205</span>                 :             :      */</span>
+<span id="L206"><span class="lineNum">     206</span>                 :             :     virtual size_t setBaudRate( size_t newBaudRateHz ) noexcept = 0;</span>
+<span id="L207"><span class="lineNum">     207</span>                 :             : </span>
+<span id="L208"><span class="lineNum">     208</span>                 :             :     /** This method changes the default/current timeout duration.  The timeout</span>
+<span id="L209"><span class="lineNum">     209</span>                 :             :         duration is the maximum amount of time, in milliseconds, the driver</span>
+<span id="L210"><span class="lineNum">     210</span>                 :             :         will wait for an I2C transaction to complete.  A value of UINT32_MAX</span>
+<span id="L211"><span class="lineNum">     211</span>                 :             :         means wait forever.  A value of zero is invalid.  The method returns</span>
+<span id="L212"><span class="lineNum">     212</span>                 :             :         the previous timeout setting.  A return value of zero indicates an</span>
+<span id="L213"><span class="lineNum">     213</span>                 :             :         error occurred (e.g. driver has not been started or 'maxTimeMs' is</span>
+<span id="L214"><span class="lineNum">     214</span>                 :             :         zero), in which case the current setting is unchanged.</span>
+<span id="L215"><span class="lineNum">     215</span>                 :             : </span>
+<span id="L216"><span class="lineNum">     216</span>                 :             :         The default timeout is specific to the concrete driver.</span>
+<span id="L217"><span class="lineNum">     217</span>                 :             : </span>
+<span id="L218"><span class="lineNum">     218</span>                 :             :         NOTE: This method can ONLY be called when there is no I2C transaction</span>
+<span id="L219"><span class="lineNum">     219</span>                 :             :               in progress.  The Application is RESPONSIBLE for enforcing this</span>
+<span id="L220"><span class="lineNum">     220</span>                 :             :               constraint.</span>
+<span id="L221"><span class="lineNum">     221</span>                 :             : </span>
+<span id="L222"><span class="lineNum">     222</span>                 :             :         This method can NOT be called before start() is called.</span>
+<span id="L223"><span class="lineNum">     223</span>                 :             :      */</span>
+<span id="L224"><span class="lineNum">     224</span>                 :             :     virtual uint32_t setTransactionTimeout( uint32_t maxTimeMs ) noexcept = 0;</span>
+<span id="L225"><span class="lineNum">     225</span>                 :             : </span>
+<span id="L226"><span class="lineNum">     226</span>                 :             : </span>
+<span id="L227"><span class="lineNum">     227</span>                 :             : public:</span>
+<span id="L228"><span class="lineNum">     228</span>                 :             :     /// Virtual destructor</span>
+<span id="L229"><span class="lineNum">     229</span>                 :<span class="tlaGNC">          31 :     virtual ~IMaster() {}</span></span>
+<span id="L230"><span class="lineNum">     230</span>                 :             : };</span>
+<span id="L231"><span class="lineNum">     231</span>                 :             : </span>
+<span id="L232"><span class="lineNum">     232</span>                 :             : </span>
+<span id="L233"><span class="lineNum">     233</span>                 :             : }  // end namespaces</span>
+<span id="L234"><span class="lineNum">     234</span>                 :             : }</span>
+<span id="L235"><span class="lineNum">     235</span>                 :             : }</span>
+<span id="L236"><span class="lineNum">     236</span>                 :             : #endif  // end header latch</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

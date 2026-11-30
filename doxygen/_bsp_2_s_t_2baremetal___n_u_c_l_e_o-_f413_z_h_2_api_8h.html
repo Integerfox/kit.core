@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 444-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -112,6 +112,7 @@ Macros</h2></td></tr>
 <div class="textblock"><p>This BSP is developed/build with a 'just-in-time' approach. </p>
 <p>This means as functional is added to the BSP incrementally as there is 'client' need for. This BSP does not claim to provide full/complete functional and/or APIs for everything the board supports.</p>
 <p>DO NOT include this file directly! Instead include the generic BSP interface - <a class="el" href="_bsp_2_api_8h.html" title="This file defines a common/generic Board Support Package (BSP) Interface that provides an indirect re...">src/Kit/Bsp/Api.h</a> - and then configure your project's 'kit_map.h' to include THIS file.</p>
+<p>The HAL is configured with USE_HAL_I2C_REGISTER_CALLBACKS enabled. I2C completion/error notifications are delivered ONLY via callbacks registered with HAL_I2C_RegisterCallback() (e.g. by <a class="el" href="class_kit_1_1_driver_1_1_i2_c_1_1_s_t_1_1_m32_f4_1_1_master_isr.html" title="Use a distinct INSTANCE value for each concurrently started driver, e.g.">Kit::Driver::I2C::ST::M32F4::MasterIsr</a>) or the HAL defaults, i.e. overriding the weak HAL_I2C_xxxCallback() functions has no effect.</p>
 <hr  />
  </div><h2 class="groupheader">Macro Definition Documentation</h2>
 <a id="a0196bced3108fdcd983e917ffd15f325" name="a0196bced3108fdcd983e917ffd15f325"></a>
@@ -402,7 +403,7 @@ Macros</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 16 2026 22:49:45 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>
