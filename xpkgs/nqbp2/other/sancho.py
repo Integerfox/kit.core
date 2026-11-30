@@ -352,7 +352,7 @@ def sort_by_proximity(project_dirs, input_dir, repo_root):
         # Count how many components from ref_parts appear in build_parts in order
         matches = 0
         last_match_index = -1
-        
+
         for ref_part in ref_parts:
             # Look for ref_part in build_parts after the last matched position
             try:
