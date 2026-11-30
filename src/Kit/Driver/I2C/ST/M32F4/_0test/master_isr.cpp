@@ -188,6 +188,32 @@ TEST_CASE( "I2C MasterIsr" )
         REQUIRE( driver.setBaudRate( 400000 ) == SIZE_MAX );
         REQUIRE( handle.Init.ClockSpeed == 100000 );
     }
+    SECTION( "baud rate rejects clock divider overflow" )
+    {
+        // With a 48 MHz PCLK1 the 12-bit standard-mode divider limits the rate to ~5.9 kHz.
+        REQUIRE( driver.start() );
+        REQUIRE( driver.setBaudRate( 1000 ) == SIZE_MAX );
+        REQUIRE( driver.setBaudRate( 5000 ) == SIZE_MAX );
+        REQUIRE( handle.Init.ClockSpeed == 100000 );
+        REQUIRE( initCount == 0 );
+        REQUIRE( driver.setBaudRate( 6000 ) == 100000 );
+        REQUIRE( handle.Init.ClockSpeed == 6000 );
+
+        // Fast mode with the 16/9 duty cycle uses a different divider coefficient.
+        handle.Init.DutyCycle = I2C_DUTYCYCLE_16_9;
+        REQUIRE( driver.setBaudRate( 400000 ) == 6000 );
+    }
+    SECTION( "bus error releases a bus the peripheral still owns" )
+    {
+        // The transfer did not use no-stop, so only the hardware state shows the bus is held.
+        REQUIRE( driver.start() );
+        script( Outcome::busError );
+        script( Outcome::complete );
+        REQUIRE( driver.writeToDevice( 0x42, 1, data ) == IMaster::eERROR );
+        REQUIRE( ( registers.CR1 & I2C_CR1_STOP ) != 0 );
+        REQUIRE( driver.writeToDevice( 0x42, 1, data ) == IMaster::eSUCCESS );
+        REQUIRE( calls[1].options == I2C_FIRST_AND_LAST_FRAME );
+    }
     SECTION( "baud rate failure restores the clock or stops the driver" )
     {
         // One failed init is restored; a failed restore leaves the peripheral unusable.

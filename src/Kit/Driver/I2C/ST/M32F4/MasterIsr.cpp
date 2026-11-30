@@ -196,7 +196,8 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
             m_busHeld = noStop;
             return result;
         }
-        if ( m_busHeld )
+        // HAL does not issue a STOP after a bus error, so check the hardware's master ownership too.
+        if ( m_busHeld || ( m_i2cHandle->Instance->SR2 & I2C_SR2_MSL ) != 0 )
         {
             recover();
         }
@@ -300,6 +301,13 @@ size_t MasterIsrBase::setBaudRate( size_t rate ) noexcept
 
     // Reject requests that cannot be applied so the caller can detect them.
     if ( !m_started || rate == 0 || rate > MAX_BAUD_RATE_HZ || m_busHeld )
+    {
+        return SIZE_MAX;
+    }
+
+    // HAL masks the clock divider to 12 bits instead of rejecting an overflow.
+    uint32_t coeff = rate <= 100000 ? 2u : ( m_i2cHandle->Init.DutyCycle == I2C_DUTYCYCLE_2 ? 3u : 25u );
+    if ( ( HAL_RCC_GetPCLK1Freq() - 1u ) / ( static_cast<uint32_t>( rate ) * coeff ) + 1u > I2C_CCR_CCR )
     {
         return SIZE_MAX;
     }

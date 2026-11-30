@@ -66,6 +66,11 @@ uint32_t HAL_I2C_GetError( I2C_HandleTypeDef* handle )
 {
     return handle->ErrorCode;
 }
+// Match the 48 MHz APB1 clock of the NUCLEO-F413ZH BSPs.
+uint32_t HAL_RCC_GetPCLK1Freq()
+{
+    return 48000000;
+}
 
 static HAL_StatusTypeDef begin( I2C_HandleTypeDef* handle, uint16_t address, uint8_t* buffer, uint16_t size, uint32_t options, bool read )
 {
@@ -136,6 +141,12 @@ static HAL_StatusTypeDef begin( I2C_HandleTypeDef* handle, uint16_t address, uin
             handle->Instance->SR2 = 0;
         }
         handle->callbacks[read ? HAL_I2C_MASTER_RX_COMPLETE_CB_ID : HAL_I2C_MASTER_TX_COMPLETE_CB_ID]( handle );
+    }
+    else if ( outcome == Outcome::busError )
+    {
+        // Like the real HAL, a bus error does not generate a STOP, so master ownership is retained.
+        handle->ErrorCode = HAL_I2C_ERROR_BERR;
+        handle->callbacks[HAL_I2C_ERROR_CB_ID]( handle );
     }
     else
     {

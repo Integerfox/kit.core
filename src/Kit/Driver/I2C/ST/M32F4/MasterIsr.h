@@ -108,7 +108,10 @@ public:
                                     void*       dstData,
                                     uint8_t     numRetries = 0 ) noexcept override;
 
-    /// See Kit::Driver::I2C::IMaster. Supported rates are 1 to 400000 Hz.
+    /** See Kit::Driver::I2C::IMaster. The maximum rate is 400000 Hz. The minimum
+        rate depends on the APB1 clock: approximately PCLK1 / 8190 Hz (e.g.
+        ~5.9 kHz with a 48 MHz PCLK1).
+     */
     size_t setBaudRate( size_t newBaudRateHz ) noexcept override;
 
     /// See Kit::Driver::I2C::IMaster

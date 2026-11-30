@@ -29,9 +29,13 @@
 #define I2C_SR2_MSL                    1u
 #define I2C_CR1_STOP                   2u
 #define HAL_I2C_ERROR_NONE             0u
+#define HAL_I2C_ERROR_BERR             1u
 #define HAL_I2C_ERROR_AF               4u
 #define HAL_I2C_ERROR_ARLO             2u
 #define HAL_I2C_ERROR_TIMEOUT          32u
+#define I2C_CCR_CCR                    0x0FFFu
+#define I2C_DUTYCYCLE_2                0u
+#define I2C_DUTYCYCLE_16_9             0x4000u
 // Register writes are modeled in memory; disabling interrupts has no host effect.
 #define SET_BIT( reg, bits )                 ( ( reg ) |= ( bits ) )
 #define __HAL_I2C_DISABLE_IT( handle, mask ) ( (void)( handle ), (void)( mask ) )
@@ -69,6 +73,7 @@ struct I2C_HandleTypeDef
     struct
     {
         uint32_t ClockSpeed;
+        uint32_t DutyCycle;
     } Init;
     uint32_t             PreviousState;
     uint16_t             XferCount;
@@ -80,6 +85,7 @@ struct I2C_HandleTypeDef
 /// HAL entry points implemented by MockHal.cpp for the host test executable.
 HAL_I2C_StateTypeDef HAL_I2C_GetState( I2C_HandleTypeDef* );
 uint32_t             HAL_I2C_GetError( I2C_HandleTypeDef* );
+uint32_t             HAL_RCC_GetPCLK1Freq();
 HAL_StatusTypeDef    HAL_I2C_Master_Seq_Transmit_IT( I2C_HandleTypeDef*, uint16_t, uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_I2C_Master_Seq_Receive_IT( I2C_HandleTypeDef*, uint16_t, uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_I2C_Master_Abort_IT( I2C_HandleTypeDef*, uint16_t );

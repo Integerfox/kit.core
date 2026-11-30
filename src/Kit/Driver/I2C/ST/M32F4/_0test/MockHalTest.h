@@ -24,7 +24,8 @@ enum class Outcome
     hang,
     startFailure,
     busyTimeout,  //!< HAL_BUSY with HAL_I2C_ERROR_TIMEOUT, i.e. a stuck busy flag
-    foreignEvent  //!< Callbacks for a different handle, then the transfer hangs
+    foreignEvent, //!< Callbacks for a different handle, then the transfer hangs
+    busError      //!< Bus error that leaves the peripheral owning the bus
 };
 
 /// Parameters recorded for each transmit or receive start, in call order.
