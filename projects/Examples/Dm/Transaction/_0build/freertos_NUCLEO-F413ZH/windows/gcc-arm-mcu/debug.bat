@@ -5,5 +5,5 @@
 :: usage: debug.bat [ozonefile]
 
 set OFILE=ozone.jdebug
-IF NOT "/%1"=="/%1" SET OFILE=%1
-start ozone -project %OFILE%
+IF NOT "%~1"=="" SET "OFILE=%~1"
+start ozone -project "%OFILE%"

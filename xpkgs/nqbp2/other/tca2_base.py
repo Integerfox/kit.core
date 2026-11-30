@@ -58,7 +58,7 @@ NOTES:
 
 """
 #
-import os, sys, platform, json
+import os, sys, platform, json, shlex
 from nqbplib.docopt.docopt import docopt
 from . import utils2
 
@@ -153,7 +153,7 @@ def load_filter_file( filter_file ):
 def generate_unit_test_report( pkg, prj_dir, args, remove_list, extract_list=None ):
     if extract_list is None:
         extract_list = [derive_unit_test_dir(pkg, prj_dir, args['--test-dir'])]
-    extract_metrics( LCOV_OFILE, LCOV_OFILE, " ".join( extract_list ) )
+    extract_metrics( LCOV_OFILE, LCOV_OFILE, extract_list )
     if remove_list:
         remove_metrics( LCOV_OFILE, LCOV_OFILE, remove_list )
 
@@ -167,8 +167,8 @@ def capture_metrics( srcdir, outfile, filter_lines=None  ):
     if r != 0:
         sys.exit(text)
 
-def extract_metrics( srcfile, outfile, filter_pattern ):
-    cmd = f'{lcov()} -e {srcfile} {filter_pattern} {LCOV_OPTS} -o {outfile}'
+def extract_metrics( srcfile, outfile, filter_patterns ):
+    cmd = f'{lcov()} -e {srcfile} {quote_patterns( filter_patterns )} {LCOV_OPTS} -o {outfile}'
     print_output( cmd, VERBOSE_ONLY )
     (r, text) = utils2.run_shell( cmd )
     if r != 0:
@@ -176,7 +176,7 @@ def extract_metrics( srcfile, outfile, filter_pattern ):
 
 
 def remove_metrics( srcfile, outfile, filter_files):
-    cmd = f'{lcov()} --ignore-errors unused -r {srcfile} {" ".join(filter_files)} {LCOV_OPTS} -o {outfile}'
+    cmd = f'{lcov()} --ignore-errors unused -r {srcfile} {quote_patterns( filter_files )} {LCOV_OPTS} -o {outfile}'
     print_output( cmd, VERBOSE_ONLY )
     (r, text) = utils2.run_shell( cmd )
     if r != 0:
@@ -217,6 +217,13 @@ def lcov():
     if platform.system().lower() == 'windows':
         return 'lcov.pl'
     return 'lcov'
+
+def quote_patterns( patterns ):
+    """Quote each LCOV pattern so the shell neither splits nor globs it."""
+    # cmd.exe only honors double quotes (and lcov.pl must be launched via the shell).
+    if platform.system().lower() == 'windows':
+        return " ".join( f'"{p}"' for p in patterns )
+    return " ".join( shlex.quote( p ) for p in patterns )
 
 #------------------------------------------------------------------------------
 def open_html_in_browser( html_file_path ):
