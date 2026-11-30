@@ -19,18 +19,18 @@ namespace {
 class EepromFake : public IMaster
 {
 public:
-    uint8_t bytes[4] = { 0x13, 0x24, 0x35, 0x46 };
-    unsigned reads = 0;
-    unsigned writes = 0;
-    unsigned separateReads = 0;
-    unsigned failWrite = 0; // One-based write to report as failed; zero disables injection.
-    bool failInitialRead = false;
-    bool corruptPatternRead = false;
-    bool addressSelected = false;
+    uint8_t  bytes[4]           = { 0x13, 0x24, 0x35, 0x46 };
+    unsigned reads              = 0;
+    unsigned writes             = 0;
+    unsigned separateReads      = 0;
+    unsigned failWrite          = 0;  // One-based write to report as failed; zero disables injection.
+    bool     failInitialRead    = false;
+    bool     corruptPatternRead = false;
+    bool     addressSelected    = false;
 
-    bool start( void* = nullptr ) noexcept override { return true; }
-    void stop() noexcept override {}
-    size_t setBaudRate( size_t ) noexcept override { return 100000; }
+    bool     start( void* = nullptr ) noexcept override { return true; }
+    void     stop() noexcept override {}
+    size_t   setBaudRate( size_t ) noexcept override { return 100000; }
     uint32_t setTransactionTimeout( uint32_t ) noexcept override { return 10; }
     Result_T readFromDevice( uint8_t device, uint16_t size, void* dst, bool noStop, uint8_t ) noexcept override
     {
@@ -77,8 +77,7 @@ public:
         return writes == failWrite ? eERROR : eSUCCESS;
     }
 
-    Result_T writeToReadFromDevice( uint8_t device, uint16_t txSize, const void* tx,
-                                    uint16_t rxSize, void* rx, uint8_t ) noexcept override
+    Result_T writeToReadFromDevice( uint8_t device, uint16_t txSize, const void* tx, uint16_t rxSize, void* rx, uint8_t ) noexcept override
     {
         // Accept only the expected address phase and four-byte sequential read.
         ++reads;
@@ -113,7 +112,7 @@ public:
 TEST_CASE( "I2C EEPROM hardware test logic" )
 {
     // Each Catch2 section receives a fresh EEPROM image and scratch configuration.
-    EepromFake driver;
+    EepromFake       driver;
     EepromTestConfig config = { 0x50, 0xfffc, 1 };
 
     SECTION( "writes verifies and restores scratch bytes" )

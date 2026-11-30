@@ -38,7 +38,7 @@ void resetMock()
 {
     // Catch2 provides a fresh driver and handle for each section.
     outcomeCount = outcomeIndex = callCount = abortCount = initCount = failInitCount = 0;
-    failRegistration                                                        = -1;
+    failRegistration                                                                 = -1;
     failDeInit = failAbort = asyncCompletion = false;
     memset( rxBytes, 0, sizeof( rxBytes ) );
 }

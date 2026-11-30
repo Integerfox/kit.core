@@ -16,8 +16,8 @@ using Kit::Driver::I2C::IMaster;
 
 namespace {
 // Test a small scratch region once per boot to limit EEPROM wear.
-constexpr uint16_t TEST_SIZE = 4;
-constexpr uint8_t EEPROM_TEST_PATTERN[TEST_SIZE] = { 0x00, 0x55, 0xaa, 0xff };
+constexpr uint16_t TEST_SIZE                      = 4;
+constexpr uint8_t  EEPROM_TEST_PATTERN[TEST_SIZE] = { 0x00, 0x55, 0xaa, 0xff };
 
 // Set the 16-bit EEPROM word address and read with a repeated start.
 bool readBytes( IMaster& driver, const EepromTestConfig& config, uint8_t* data ) noexcept
@@ -42,8 +42,8 @@ bool readBytesNoStop( IMaster& driver, const EepromTestConfig& config, uint8_t* 
 // Use single-byte writes so the test does not depend on EEPROM page size.
 bool writeByte( IMaster& driver, const EepromTestConfig& config, uint16_t address, uint8_t value ) noexcept
 {
-    const uint8_t data[3] = { static_cast<uint8_t>( address >> 8 ), static_cast<uint8_t>( address ), value };
-    IMaster::Result_T result = driver.writeToDevice( config.deviceAddress, sizeof( data ), data );
+    const uint8_t     data[3] = { static_cast<uint8_t>( address >> 8 ), static_cast<uint8_t>( address ), value };
+    IMaster::Result_T result  = driver.writeToDevice( config.deviceAddress, sizeof( data ), data );
     // Even a failed transfer may have reached the device; allow its write cycle to finish.
     Kit::System::sleep( config.writeCycleMs );
     return result == IMaster::eSUCCESS;
@@ -68,7 +68,7 @@ bool runEepromTests( IMaster& driver, const EepromTestConfig& config ) noexcept
     }
 
     // Count attempted writes, including a failed write that may have changed a byte.
-    bool passed = true;
+    bool     passed    = true;
     uint16_t attempted = 0;
     for ( uint16_t index = 0; index < TEST_SIZE; ++index )
     {

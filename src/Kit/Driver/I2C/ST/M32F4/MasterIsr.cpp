@@ -177,7 +177,7 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
                 // Claim the pending transfer before disabling its interrupts and recovering.
                 if ( m_pending.exchange( false ) )
                 {
-                    m_result  = eTIMEOUT;
+                    m_result = eTIMEOUT;
                     __HAL_I2C_DISABLE_IT( m_i2cHandle, I2C_IT_EVT | I2C_IT_BUF | I2C_IT_ERR );
                     recover();
                 }
@@ -188,7 +188,7 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
                 }
             }
         }
-        
+
         // A completed callback published the result before signaling the semaphore.
         Result_T result = m_result;
         if ( result == eSUCCESS )

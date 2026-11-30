@@ -42,7 +42,7 @@ extern TransferCall calls[8];
 extern unsigned     callCount;
 
 /// Callback ID whose registration fails; -1 permits all registrations.
-extern int      failRegistration;
+extern int failRegistration;
 /// Number of active transfers successfully aborted by the mock.
 extern unsigned abortCount;
 /// Number of HAL_I2C_Init calls.

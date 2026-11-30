@@ -20,9 +20,9 @@
  */
 struct EepromTestConfig
 {
-    uint8_t deviceAddress;   //!< Seven-bit I2C address.
-    uint16_t scratchAddress; //!< First of four consecutive scratch bytes.
-    uint32_t writeCycleMs;   //!< Maximum EEPROM write-cycle time in milliseconds.
+    uint8_t  deviceAddress;   //!< Seven-bit I2C address.
+    uint16_t scratchAddress;  //!< First of four consecutive scratch bytes.
+    uint32_t writeCycleMs;    //!< Maximum EEPROM write-cycle time in milliseconds.
 };
 
 /** Exercise an already-started I2C driver against an EEPROM.

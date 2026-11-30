@@ -186,7 +186,7 @@ public:
     /** This method changes the default/current I2C baud-rate.  The application
         is responsible for setting values that are supported by the actual
         platform hardware.  The method returns the previous baud rate setting.
-        
+
         A return value of SIZE_MAX indicates an error occurred (e.g. driver
         has not been started, the rate is not supported, or the bus is
         retained by a 'noStop' transfer), in which case the current setting

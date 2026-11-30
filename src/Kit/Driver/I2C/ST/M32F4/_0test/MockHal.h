@@ -17,21 +17,21 @@
     Constants and register fields model only the behavior needed by the tests;
     they are not intended to represent real peripheral register values.
  */
-#define USE_HAL_I2C_REGISTER_CALLBACKS       1
-#define Bsp_yield_on_exit_MAP( value )       ( (void)( value ) )
-#define I2C_FIRST_FRAME                      1u
-#define I2C_FIRST_AND_LAST_FRAME             2u
-#define I2C_OTHER_FRAME                      3u
-#define I2C_OTHER_AND_LAST_FRAME             4u
-#define I2C_IT_EVT                           1u
-#define I2C_IT_BUF                           2u
-#define I2C_IT_ERR                           4u
-#define I2C_SR2_MSL                          1u
-#define I2C_CR1_STOP                         2u
-#define HAL_I2C_ERROR_NONE                   0u
-#define HAL_I2C_ERROR_AF                     4u
-#define HAL_I2C_ERROR_ARLO                   2u
-#define HAL_I2C_ERROR_TIMEOUT                32u
+#define USE_HAL_I2C_REGISTER_CALLBACKS 1
+#define Bsp_yield_on_exit_MAP( value ) ( (void)( value ) )
+#define I2C_FIRST_FRAME                1u
+#define I2C_FIRST_AND_LAST_FRAME       2u
+#define I2C_OTHER_FRAME                3u
+#define I2C_OTHER_AND_LAST_FRAME       4u
+#define I2C_IT_EVT                     1u
+#define I2C_IT_BUF                     2u
+#define I2C_IT_ERR                     4u
+#define I2C_SR2_MSL                    1u
+#define I2C_CR1_STOP                   2u
+#define HAL_I2C_ERROR_NONE             0u
+#define HAL_I2C_ERROR_AF               4u
+#define HAL_I2C_ERROR_ARLO             2u
+#define HAL_I2C_ERROR_TIMEOUT          32u
 // Register writes are modeled in memory; disabling interrupts has no host effect.
 #define SET_BIT( reg, bits )                 ( ( reg ) |= ( bits ) )
 #define __HAL_I2C_DISABLE_IT( handle, mask ) ( (void)( handle ), (void)( mask ) )

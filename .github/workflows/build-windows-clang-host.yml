@@ -18,7 +18,8 @@ on:
 jobs:
   clang_64_windows_build:
     name: Clang Compiler Windows 64bit Build
-    runs-on: windows-latest
+    # Keep Clang 20 paired with the Visual Studio 2022 standard library.
+    runs-on: windows-2022
     timeout-minutes: 45
 
     steps:
