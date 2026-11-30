@@ -118,7 +118,10 @@ bool runEepromTests( IMaster& driver, const EepromTestConfig& config ) noexcept
     {
         for ( uint16_t index = 0; index < TEST_SIZE; ++index )
         {
-            if ( actual[index] != original[index] ) restored = false;
+            if ( actual[index] != original[index] )
+            {
+                restored = false;
+            }
         }
     }
     return passed && restored;

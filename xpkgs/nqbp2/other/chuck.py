@@ -40,9 +40,9 @@ Options:
                          with the --dir option when restricting the directory
                          search.                    
     --loop N             Repeat the test 'N' times.  [default: 1] 
-    --timeout SEC        Maximum time, in seconds, that an individual test is 
-                         allowed to run.  A test that exceeds 'SEC' is killed 
-                         and chuck fails with a TIMEOUT error.  Specify 0 to 
+    --timeout SEC        Maximum time, in seconds, that an individual test is
+                         allowed to run.  A test that exceeds 'SEC' is killed
+                         and chuck fails with a TIMEOUT error.  Specify 0 to
                          wait forever.  [Default: 300]
     -t,--turbo           Runs the tests in parallel
     --script-prefix PRE  Prefix for all script calls (typically only needed in a

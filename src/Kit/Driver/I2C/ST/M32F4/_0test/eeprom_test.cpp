@@ -1,3 +1,13 @@
+/*------------------------------------------------------------------------------
+ * Copyright Integer Fox Authors
+ *
+ * Distributed under the BSD 3 Clause License. See the license agreement at:
+ * https://github.com/Integerfox/kit.core/blob/main/LICENSE
+ *
+ * Redistributions of the source code must retain the above copyright notice.
+ *----------------------------------------------------------------------------*/
+/** @file */
+
 #include "catch2/catch_test_macros.hpp"
 #include "Kit/Driver/I2C/_0test/_hw_basic/test.h"
 
@@ -25,17 +35,26 @@ public:
     Result_T readFromDevice( uint8_t device, uint16_t size, void* dst, bool noStop, uint8_t ) noexcept override
     {
         // A separate read is valid only after the no-stop address write.
-        if ( device != 0x50 || size != 4 || !dst || noStop || !addressSelected ) return eERROR;
+        if ( device != 0x50 || size != 4 || !dst || noStop || !addressSelected )
+        {
+            return eERROR;
+        }
         addressSelected = false;
         ++separateReads;
         uint8_t* output = static_cast<uint8_t*>( dst );
-        for ( unsigned index = 0; index < 4; ++index ) output[index] = bytes[index];
+        for ( unsigned index = 0; index < 4; ++index )
+        {
+            output[index] = bytes[index];
+        }
         return eSUCCESS;
     }
 
     Result_T writeToDevice( uint8_t device, uint16_t length, const void* src, bool noStop, uint8_t ) noexcept override
     {
-        if ( device != 0x50 || !src ) return eERROR;
+        if ( device != 0x50 || !src )
+        {
+            return eERROR;
+        }
         const uint8_t* data = static_cast<const uint8_t*>( src );
         // The two-byte no-stop write selects the EEPROM's sequential-read address.
         if ( length == 2 && noStop && data[0] == 0xff && data[1] == 0xfc )
@@ -43,9 +62,15 @@ public:
             addressSelected = true;
             return eSUCCESS;
         }
-        if ( length != 3 || noStop ) return eERROR;
+        if ( length != 3 || noStop )
+        {
+            return eERROR;
+        }
         uint16_t address = static_cast<uint16_t>( ( data[0] << 8 ) | data[1] );
-        if ( address < 0xfffc ) return eERROR;
+        if ( address < 0xfffc )
+        {
+            return eERROR;
+        }
         ++writes;
         // Simulate an ambiguous I2C failure: the device may still accept the byte.
         bytes[address - 0xfffc] = data[2];
@@ -57,14 +82,29 @@ public:
     {
         // Accept only the expected address phase and four-byte sequential read.
         ++reads;
-        if ( failInitialRead && reads == 1 ) return eNO_ACK;
-        if ( device != 0x50 || txSize != 2 || rxSize != 4 || !tx || !rx ) return eERROR;
+        if ( failInitialRead && reads == 1 )
+        {
+            return eNO_ACK;
+        }
+        if ( device != 0x50 || txSize != 2 || rxSize != 4 || !tx || !rx )
+        {
+            return eERROR;
+        }
         const uint8_t* address = static_cast<const uint8_t*>( tx );
-        if ( address[0] != 0xff || address[1] != 0xfc ) return eERROR;
+        if ( address[0] != 0xff || address[1] != 0xfc )
+        {
+            return eERROR;
+        }
         uint8_t* output = static_cast<uint8_t*>( rx );
-        for ( unsigned index = 0; index < 4; ++index ) output[index] = bytes[index];
+        for ( unsigned index = 0; index < 4; ++index )
+        {
+            output[index] = bytes[index];
+        }
         // Corrupt the verification response without changing the saved EEPROM bytes.
-        if ( corruptPatternRead && reads == 2 ) output[0] ^= 1;
+        if ( corruptPatternRead && reads == 2 )
+        {
+            output[0] ^= 1;
+        }
         return eSUCCESS;
     }
 };

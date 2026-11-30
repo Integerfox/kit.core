@@ -27,15 +27,15 @@ MasterIsrBase::MasterIsrBase( I2C_HandleTypeDef* i2cHandle, uint32_t timeoutMs, 
     , m_txCallback( txCallback )
     , m_rxCallback( rxCallback )
     , m_errorCallback( errorCallback )
-    , m_timeoutMs( timeoutMs )
-    , m_started( false )
-    , m_busHeld( false )
-    , m_pending( false )
-    , m_result( eERROR )
     , m_rxData( nullptr )
+    , m_timeoutMs( timeoutMs )
+    , m_result( eERROR )
     , m_rxSize( 0 )
     , m_address( 0 )
     , m_txSize( 0 )
+    , m_started( false )
+    , m_busHeld( false )
+    , m_pending( false )
     , m_readPhase( false )
 {
     // The CubeMX-initialized handle must outlive the driver.
@@ -134,21 +134,24 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
     m_rxSize  = rxSize;
     m_txSize  = txSize;
 
+    // Recovery releases a retained bus, so a retry would lose the prior no-stop context.
+    bool continuesHeldBus = m_busHeld;
+
     for ( unsigned attempt = 0; attempt <= retries; ++attempt )
     {
-        // Discard a signal left by a completion racing with a timed-out wait.
-        m_completion.tryWait();
         m_readPhase = txSize == 0;
         m_result    = eERROR;
         m_pending   = true;
 
+        // HAL can return HAL_BUSY without updating ErrorCode, so clear any stale error first.
+        m_i2cHandle->ErrorCode = HAL_I2C_ERROR_NONE;
+
         // A retained bus needs OTHER to force a repeated start; combined transfers retain it for the read phase.
-        uint32_t          options   = m_busHeld ? ( noStop || ( txSize && rxSize ) ? I2C_OTHER_FRAME : I2C_OTHER_AND_LAST_FRAME )
-                                                : ( noStop || ( txSize && rxSize ) ? I2C_FIRST_FRAME : I2C_FIRST_AND_LAST_FRAME );
-        uint32_t          startTick = HAL_GetTick();
-        HAL_StatusTypeDef status    = txSize
-                                          ? HAL_I2C_Master_Seq_Transmit_IT( m_i2cHandle, m_address, const_cast<uint8_t*>( static_cast<const uint8_t*>( txData ) ), m_txSize, options )
-                                          : HAL_I2C_Master_Seq_Receive_IT( m_i2cHandle, m_address, m_rxData, m_rxSize, options );
+        uint32_t          options = m_busHeld ? ( noStop || ( txSize && rxSize ) ? I2C_OTHER_FRAME : I2C_OTHER_AND_LAST_FRAME )
+                                              : ( noStop || ( txSize && rxSize ) ? I2C_FIRST_FRAME : I2C_FIRST_AND_LAST_FRAME );
+        HAL_StatusTypeDef status  = txSize
+                                        ? HAL_I2C_Master_Seq_Transmit_IT( m_i2cHandle, m_address, const_cast<uint8_t*>( static_cast<const uint8_t*>( txData ) ), m_txSize, options )
+                                        : HAL_I2C_Master_Seq_Receive_IT( m_i2cHandle, m_address, m_rxData, m_rxSize, options );
 
         // A failed HAL start has no completion callback to wait for.
         if ( status != HAL_OK )
@@ -160,16 +163,14 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
         else
         {
             bool completed;
-            if ( m_timeoutMs == HAL_MAX_DELAY )
+            if ( m_timeoutMs == UINT32_MAX )
             {
                 m_completion.wait();
                 completed = true;
             }
             else
             {
-                // Include HAL start-up time in this attempt's timeout budget.
-                uint32_t elapsed = static_cast<uint32_t>( HAL_GetTick() - startTick );
-                completed        = m_completion.timedWait( elapsed < m_timeoutMs ? m_timeoutMs - elapsed : 0 );
+                completed = m_completion.timedWait( m_timeoutMs );
             }
             if ( !completed )
             {
@@ -179,6 +180,11 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
                     m_result  = eTIMEOUT;
                     __HAL_I2C_DISABLE_IT( m_i2cHandle, I2C_IT_EVT | I2C_IT_BUF | I2C_IT_ERR );
                     recover();
+                }
+                else
+                {
+                    // The callback claimed the transfer first; consume its imminent signal.
+                    m_completion.wait();
                 }
             }
         }
@@ -196,7 +202,7 @@ IMaster::Result_T MasterIsrBase::transfer( uint8_t address, uint16_t txSize, con
         }
 
         // Only arbitration loss and timeout retry the entire transaction.
-        if ( ( result != eLOST_ARB && result != eTIMEOUT ) || attempt == retries || !m_started )
+        if ( ( result != eLOST_ARB && result != eTIMEOUT ) || attempt == retries || !m_started || continuesHeldBus )
         {
             return result;
         }
@@ -218,31 +224,22 @@ void MasterIsrBase::su_onTransmitComplete( I2C_HandleTypeDef* handle ) noexcept
         m_readPhase = true;
         if ( HAL_I2C_Master_Seq_Receive_IT( handle, m_address, m_rxData, m_rxSize, I2C_OTHER_AND_LAST_FRAME ) != HAL_OK )
         {
-            m_result   = ( HAL_I2C_GetError( handle ) & HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT : eERROR;
-            m_pending  = false;
-            int result = m_completion.su_signal();
-            Bsp_yield_on_exit( result );
+            su_complete( ( HAL_I2C_GetError( handle ) & HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT : eERROR );
         }
     }
     else
     {
         // A write-only transaction is complete and can wake the caller.
-        m_result   = eSUCCESS;
-        m_pending  = false;
-        int result = m_completion.su_signal();
-        Bsp_yield_on_exit( result );
+        su_complete( eSUCCESS );
     }
 }
 
 void MasterIsrBase::su_onReceiveComplete( I2C_HandleTypeDef* handle ) noexcept
 {
     // Publish completion only for the active read phase.
-    if ( handle == m_i2cHandle && m_pending && m_readPhase )
+    if ( handle == m_i2cHandle && m_readPhase )
     {
-        m_result   = eSUCCESS;
-        m_pending  = false;
-        int result = m_completion.su_signal();
-        Bsp_yield_on_exit( result );
+        su_complete( eSUCCESS );
     }
 }
 
@@ -254,13 +251,21 @@ void MasterIsrBase::su_onError( I2C_HandleTypeDef* handle ) noexcept
         return;
     }
     uint32_t error = HAL_I2C_GetError( handle );
-    m_result       = ( error & HAL_I2C_ERROR_ARLO )      ? eLOST_ARB
-                     : ( error & HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT
-                     : ( error & HAL_I2C_ERROR_AF )      ? ( !m_readPhase && handle->XferCount < m_txSize ? eDATA_NACK : eNO_ACK )
-                                                         : eERROR;
-    m_pending      = false;
-    int result     = m_completion.su_signal();
-    Bsp_yield_on_exit( result );
+    su_complete( ( error & HAL_I2C_ERROR_ARLO )      ? eLOST_ARB
+                 : ( error & HAL_I2C_ERROR_TIMEOUT ) ? eTIMEOUT
+                 : ( error & HAL_I2C_ERROR_AF )      ? ( !m_readPhase && handle->XferCount < m_txSize ? eDATA_NACK : eNO_ACK )
+                                                     : eERROR );
+}
+
+void MasterIsrBase::su_complete( Result_T result ) noexcept
+{
+    // Claim the transfer so that a concurrent timeout cannot also complete it.
+    if ( m_pending.exchange( false ) )
+    {
+        m_result  = result;
+        int yield = m_completion.su_signal();
+        Bsp_yield_on_exit( yield );
+    }
 }
 
 void MasterIsrBase::recover() noexcept
@@ -293,25 +298,25 @@ size_t MasterIsrBase::setBaudRate( size_t rate ) noexcept
 {
     constexpr size_t MAX_BAUD_RATE_HZ = 400000;
 
-    // Driver must be started to change the baud rate.
-    if ( !m_started )
+    // Reject requests that cannot be applied so the caller can detect them.
+    if ( !m_started || rate == 0 || rate > MAX_BAUD_RATE_HZ || m_busHeld )
     {
         return SIZE_MAX;
     }
 
-    // Change the clock only while started and not holding the bus.
     size_t previous = m_i2cHandle->Init.ClockSpeed;
-    if ( rate > 0 && rate <= MAX_BAUD_RATE_HZ && !m_busHeld && rate != previous )
+    if ( rate != previous )
     {
         m_i2cHandle->Init.ClockSpeed = static_cast<uint32_t>( rate );
         if ( HAL_I2C_Init( m_i2cHandle ) != HAL_OK )
         {
-            // Restore the previous clock;
+            // A peripheral that cannot be restored to the previous clock is unusable.
             m_i2cHandle->Init.ClockSpeed = static_cast<uint32_t>( previous );
             if ( HAL_I2C_Init( m_i2cHandle ) != HAL_OK )
             {
-                return SIZE_MAX;  // Failed to restore previous clock speed
+                stop();
             }
+            return SIZE_MAX;
         }
     }
     return previous;
@@ -319,9 +324,10 @@ size_t MasterIsrBase::setBaudRate( size_t rate ) noexcept
 
 uint32_t MasterIsrBase::setTransactionTimeout( uint32_t timeout ) noexcept
 {
-    if ( !m_started )
+    // Zero is reserved as the error return value.
+    if ( !m_started || timeout == 0 )
     {
-        return UINT32_MAX;  // Error: driver not started
+        return 0;
     }
 
     // Cache the new timeout value

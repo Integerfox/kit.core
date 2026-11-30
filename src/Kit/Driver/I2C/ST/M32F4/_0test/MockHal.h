@@ -1,5 +1,14 @@
 #ifndef KIT_DRIVER_I2C_ST_M32F4_TEST_MOCKHAL_H_
 #define KIT_DRIVER_I2C_ST_M32F4_TEST_MOCKHAL_H_
+/*------------------------------------------------------------------------------
+ * Copyright Integer Fox Authors
+ *
+ * Distributed under the BSD 3 Clause License. See the license agreement at:
+ * https://github.com/Integerfox/kit.core/blob/main/LICENSE
+ *
+ * Redistributions of the source code must retain the above copyright notice.
+ *----------------------------------------------------------------------------*/
+/** @file */
 
 #include <stdint.h>
 
@@ -10,7 +19,6 @@
  */
 #define USE_HAL_I2C_REGISTER_CALLBACKS       1
 #define Bsp_yield_on_exit_MAP( value )       ( (void)( value ) )
-#define HAL_MAX_DELAY                        UINT32_MAX
 #define I2C_FIRST_FRAME                      1u
 #define I2C_FIRST_AND_LAST_FRAME             2u
 #define I2C_OTHER_FRAME                      3u
@@ -20,6 +28,7 @@
 #define I2C_IT_ERR                           4u
 #define I2C_SR2_MSL                          1u
 #define I2C_CR1_STOP                         2u
+#define HAL_I2C_ERROR_NONE                   0u
 #define HAL_I2C_ERROR_AF                     4u
 #define HAL_I2C_ERROR_ARLO                   2u
 #define HAL_I2C_ERROR_TIMEOUT                32u
@@ -43,6 +52,7 @@ enum HAL_StatusTypeDef
 };
 enum HAL_I2C_StateTypeDef
 {
+    HAL_I2C_STATE_RESET,
     HAL_I2C_STATE_READY,
     HAL_I2C_STATE_BUSY_TX,
     HAL_I2C_STATE_BUSY_RX
@@ -70,7 +80,6 @@ struct I2C_HandleTypeDef
 /// HAL entry points implemented by MockHal.cpp for the host test executable.
 HAL_I2C_StateTypeDef HAL_I2C_GetState( I2C_HandleTypeDef* );
 uint32_t             HAL_I2C_GetError( I2C_HandleTypeDef* );
-uint32_t             HAL_GetTick();
 HAL_StatusTypeDef    HAL_I2C_Master_Seq_Transmit_IT( I2C_HandleTypeDef*, uint16_t, uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_I2C_Master_Seq_Receive_IT( I2C_HandleTypeDef*, uint16_t, uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_I2C_Master_Abort_IT( I2C_HandleTypeDef*, uint16_t );

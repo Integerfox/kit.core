@@ -21,6 +21,12 @@
     interface - src/Kit/Bsp/Api.h - and then configure your project's
     'kit_map.h' to include THIS file.
 
+    The HAL is configured with USE_HAL_I2C_REGISTER_CALLBACKS enabled.  I2C
+    completion/error notifications are delivered ONLY via callbacks registered
+    with HAL_I2C_RegisterCallback() (e.g. by Kit::Driver::I2C::ST::M32F4::MasterIsr)
+    or the HAL defaults, i.e. overriding the weak HAL_I2C_xxxCallback()
+    functions has no effect.
+
 *----------------------------------------------------------------------------*/
 
 
