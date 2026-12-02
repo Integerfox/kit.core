@@ -18,8 +18,9 @@
 static Kit::Container::RingBufferAllocate<uint8_t, OPTION_BSP_CONSOLE_TX_FIFO_SIZE + 1> txFifo_;
 static Kit::Container::RingBufferAllocate<uint8_t, OPTION_BSP_CONSOLE_RX_FIFO_SIZE + 1> rxFifo_;
 
-static Kit::Io::Serial::ST::M32F4::InputOutput console_( txFifo_, rxFifo_ );
-Kit::Io::IInputOutput&                         g_bspConsoleStream = console_;
+static Kit::Io::Serial::ST::M32F4::StreamDriver<USART3_BASE> driver_( txFifo_, rxFifo_ );
+static Kit::Io::Serial::ST::M32F4::InputOutput               console_( driver_ );
+Kit::Io::IInputOutput&                                       g_bspConsoleStream = console_;
 
 void Bsp_startConsoleStream( IRQn_Type           uartIrqNum,
                              UART_HandleTypeDef* uartHdlToUse ) noexcept

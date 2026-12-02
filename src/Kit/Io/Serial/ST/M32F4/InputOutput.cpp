@@ -15,9 +15,8 @@ using namespace Kit::Io::Serial::ST::M32F4;
 
 
 ////////////////////////////////////
-InputOutput::InputOutput( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                          Kit::Container::RingBuffer<uint8_t>& rxBuffer )
-    : m_driver( txBuffer, rxBuffer )
+InputOutput::InputOutput( StreamDriverBase& driver ) noexcept
+    : m_driver( driver )
 {
 }
 
@@ -28,10 +27,10 @@ InputOutput::~InputOutput( void )
 }
 
 
-void InputOutput::start( IRQn_Type           uartIrqNum,
+bool InputOutput::start( IRQn_Type           uartIrqNum,
                          UART_HandleTypeDef* uartHdlToUse ) noexcept
 {
-    m_driver.start( uartIrqNum, uartHdlToUse );
+    return m_driver.start( uartIrqNum, uartHdlToUse );
 }
 
 

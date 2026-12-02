@@ -9,14 +9,10 @@
 /** @file */
 
 #include "StreamDriver.h"
-#include "Kit/System/Shutdown.h"
 #include "Kit/System/Api.h"
-#include "Kit/System/FatalError.h"
 
 ///
 using namespace Kit::Io::Serial::ST::M32F4;
-
-StreamDriver::HalMapping_T Kit::Io::Serial::ST::M32F4::StreamDriver::m_mappings[OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS];
 
 #define ENTER_CRITICAL_SECTION()              \
     do                                        \
@@ -34,51 +30,43 @@ StreamDriver::HalMapping_T Kit::Io::Serial::ST::M32F4::StreamDriver::m_mappings[
     while ( 0 )
 
 ////////////////////////
-StreamDriver::StreamDriver( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                            Kit::Container::RingBuffer<uint8_t>& rxBuffer ) noexcept
+StreamDriverBase::StreamDriverBase( Kit::Container::RingBuffer<uint8_t>& txBuffer,
+                                    Kit::Container::RingBuffer<uint8_t>& rxBuffer,
+                                    pUART_CallbackTypeDef                txCallback,
+                                    pUART_RxEventCallbackTypeDef         rxEventCallback,
+                                    pUART_CallbackTypeDef                errorCallback ) noexcept
     : m_uartHdl( nullptr )
+    , m_txCallback( txCallback )
+    , m_rxEventCallback( rxEventCallback )
+    , m_errorCallback( errorCallback )
     , m_txWaiterPtr( nullptr )
     , m_rxWaiterPtr( nullptr )
     , m_txBuffer( txBuffer )
     , m_rxBuffer( rxBuffer )
     , m_errCount( 0 )
 {
-    // generating 1st half of the HAL/Driver mapping (basically it 'allocates' a slot in the look-up table for the instance)
-    bool mapped = false;
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].driver == nullptr )
-        {
-            m_mappings[idx].driver = this;
-            mapped                 = true;
-            break;
-        }
-    }
-    if ( !mapped )
-    {
-        Kit::System::FatalError::logf( Kit::System::Shutdown::eDRIVER, "Kit::Io::Serial::ST::M32F4::StreamDriver. Too many driver instances." );
-    }
 }
 
 
 ////////////////////////
-void StreamDriver::start( IRQn_Type           uartIrqNum,
-                          UART_HandleTypeDef* uartHdl ) noexcept
+bool StreamDriverBase::start( IRQn_Type           uartIrqNum,
+                              UART_HandleTypeDef* uartHdl ) noexcept
 {
-    // If in the wrong state -->get in the correct state
-    if ( m_uartHdl != nullptr )
+    // Register ISR callbacks. Roll back earlier registrations if any later registration fails.
+    if ( HAL_UART_RegisterCallback( uartHdl, HAL_UART_TX_COMPLETE_CB_ID, m_txCallback ) != HAL_OK )
     {
-        stop();
+        return false;
     }
-
-    // finish the HAL/Driver mapping
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
+    if ( HAL_UART_RegisterRxEventCallback( uartHdl, m_rxEventCallback ) != HAL_OK )
     {
-        if ( m_mappings[idx].driver == this )
-        {
-            m_mappings[idx].halHandle = uartHdl;
-            break;
-        }
+        HAL_UART_UnRegisterCallback( uartHdl, HAL_UART_TX_COMPLETE_CB_ID );
+        return false;
+    }
+    if ( HAL_UART_RegisterCallback( uartHdl, HAL_UART_ERROR_CB_ID, m_errorCallback ) != HAL_OK )
+    {
+        HAL_UART_UnRegisterRxEventCallback( uartHdl );
+        HAL_UART_UnRegisterCallback( uartHdl, HAL_UART_TX_COMPLETE_CB_ID );
+        return false;
     }
 
     // Housekeeping
@@ -88,11 +76,6 @@ void StreamDriver::start( IRQn_Type           uartIrqNum,
     m_txBuffer.clearTheBuffer();
     m_rxBuffer.clearTheBuffer();
 
-    // Register ISR callbacks
-    HAL_UART_RegisterCallback( m_uartHdl, HAL_UART_TX_COMPLETE_CB_ID, su_txCompleteCallback );
-    HAL_UART_RegisterRxEventCallback( m_uartHdl, su_rxEventCompleteCallback );
-    HAL_UART_RegisterCallback( m_uartHdl, HAL_UART_ERROR_CB_ID, su_rxErrorCompleteCallback );
-
     // The HAL expects a 'flat' buffer (not a ring buffer) - so we have to
     // extract the 'flat portion' of ring buffer to pass to the HAL.
     unsigned availBytes = 0;
@@ -101,27 +84,18 @@ void StreamDriver::start( IRQn_Type           uartIrqNum,
     // Start the receiver
     m_rxActive = true;
     HAL_UARTEx_ReceiveToIdle_IT( m_uartHdl, rxPtr, availBytes );
+    return true;
 }
 
-void StreamDriver::stop( void ) noexcept
+void StreamDriverBase::stop( void ) noexcept
 {
     // Stop any in-progress transactions
     HAL_UART_Abort_IT( m_uartHdl );
 
-    // Unregister ISR callbacks
+    // HAL restores its default callbacks for this handle
     HAL_UART_UnRegisterCallback( m_uartHdl, HAL_UART_TX_COMPLETE_CB_ID );
     HAL_UART_UnRegisterRxEventCallback( m_uartHdl );
     HAL_UART_UnRegisterCallback( m_uartHdl, HAL_UART_ERROR_CB_ID );
-
-    // Remove HAL/driver mapping
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].driver == this )
-        {
-            m_mappings[idx].halHandle = nullptr;
-            break;
-        }
-    }
 
     // Free up any blocked clients (if there are any)
     if ( m_txWaiterPtr )
@@ -141,7 +115,7 @@ void StreamDriver::stop( void ) noexcept
 
 
 ////////////////////////
-bool StreamDriver::write( const void* data, Kit::Type::SSize_T numBytesToTx ) noexcept
+bool StreamDriverBase::write( const void* data, Kit::Type::SSize_T numBytesToTx ) noexcept
 {
     // Fail the write if the driver has not been started
     if ( m_uartHdl == nullptr )
@@ -222,8 +196,14 @@ bool StreamDriver::write( const void* data, Kit::Type::SSize_T numBytesToTx ) no
     return true;
 }
 
-void StreamDriver::su_txDoneIsr( void ) noexcept
+void StreamDriverBase::su_onTransmitComplete( UART_HandleTypeDef* handle ) noexcept
 {
+    // Ignore callbacks not belonging to my UART
+    if ( handle != m_uartHdl )
+    {
+        return;
+    }
+
     // Remove the transmitted bytes from TX FIFO and check if there still more data to transmit
     m_txBuffer.removeElements( m_txSize );
     uint8_t* txPtr = m_txBuffer.peekNextRemoveItems( m_txSize );
@@ -247,7 +227,7 @@ void StreamDriver::su_txDoneIsr( void ) noexcept
 
 ///////////////////////////////////////////////////////////////////////////////
 
-bool StreamDriver::available( void ) const noexcept
+bool StreamDriverBase::available( void ) const noexcept
 {
     if ( m_uartHdl != nullptr )
     {
@@ -262,7 +242,7 @@ bool StreamDriver::available( void ) const noexcept
 }
 
 
-size_t StreamDriver::getRXErrorsCounts( bool clearCount ) noexcept
+size_t StreamDriverBase::getRXErrorsCounts( bool clearCount ) noexcept
 {
     // INTERRUPT/CRITICAL SECTION: Get RX Framing Error counts
     ENTER_CRITICAL_SECTION();
@@ -277,7 +257,7 @@ size_t StreamDriver::getRXErrorsCounts( bool clearCount ) noexcept
 }
 
 
-bool StreamDriver::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& numBytesRx ) noexcept
+bool StreamDriverBase::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& numBytesRx ) noexcept
 {
     numBytesRx = 0;
 
@@ -360,7 +340,25 @@ bool StreamDriver::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSi
     return true;
 }
 
-void StreamDriver::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
+void StreamDriverBase::su_onRxEvent( UART_HandleTypeDef* handle, uint16_t bytesReceived ) noexcept
+{
+    // Ignore callbacks not belonging to my UART
+    if ( handle == m_uartHdl )
+    {
+        su_rxDataAndErrorIsr( bytesReceived );
+    }
+}
+
+void StreamDriverBase::su_onError( UART_HandleTypeDef* handle ) noexcept
+{
+    // Ignore callbacks not belonging to my UART
+    if ( handle == m_uartHdl )
+    {
+        su_rxDataAndErrorIsr( 0 );
+    }
+}
+
+void StreamDriverBase::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
 {
     // Clear any/all RX Error Flags
     if ( __HAL_UART_GET_FLAG( m_uartHdl,
@@ -393,45 +391,5 @@ void StreamDriver::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
     else
     {
         m_rxActive = false;
-    }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void StreamDriver::su_txCompleteCallback( UART_HandleTypeDef* huart ) noexcept
-{
-    // Look-up the driver instance from the HAL handle
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].halHandle == huart && m_mappings[idx].driver != nullptr )
-        {
-            m_mappings[idx].driver->su_txDoneIsr();
-            break;
-        }
-    }
-}
-
-void StreamDriver::su_rxErrorCompleteCallback( UART_HandleTypeDef* huart ) noexcept
-{
-    // Look-up the driver instance from the HAL handle
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].halHandle == huart && m_mappings[idx].driver != nullptr )
-        {
-            m_mappings[idx].driver->su_rxDataAndErrorIsr( 0 );
-            return;
-        }
-    }
-}
-
-void StreamDriver::su_rxEventCompleteCallback( UART_HandleTypeDef* huart, uint16_t bytesReceived )
-{
-    // Look-up the driver instance from the HAL handle
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].halHandle == huart && m_mappings[idx].driver != nullptr )
-        {
-            m_mappings[idx].driver->su_rxDataAndErrorIsr( bytesReceived );
-            return;
-        }
     }
 }

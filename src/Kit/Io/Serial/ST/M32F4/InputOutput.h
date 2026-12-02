@@ -40,9 +40,8 @@ namespace M32F4 {
 class InputOutput : public Kit::Io::IInputOutput
 {
 public:
-    /// Constructor
-    InputOutput( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                 Kit::Container::RingBuffer<uint8_t>& rxBuffer );
+    /// Constructor.  The driver must outlive this object.
+    InputOutput( StreamDriverBase& driver ) noexcept;
 
     /// Destructor
     ~InputOutput( void );
@@ -53,10 +52,11 @@ public:
         and start is underlying drivers.  The application is responsible
         for fully initializing 'uartHdlToUse' BEFORE calling this method.
 
-        NOTE: The stream CAN be restarted (with a possibly different UART handle)
-              if close() has been called.
+        NOTE: The stream CAN be restarted (with a possibly different UART handle);
+              a running stream is implicitly stopped first.  Returns false if
+              the driver failed to start.
      */
-    void start( IRQn_Type           uartIrqNum,
+    bool start( IRQn_Type           uartIrqNum,
                 UART_HandleTypeDef* uartHdlToUse ) noexcept;
 
 
@@ -91,7 +91,7 @@ public:
 
 protected:
     /// Driver
-    StreamDriver m_driver;
+    StreamDriverBase& m_driver;
 };
 
 }  // end namespaces
