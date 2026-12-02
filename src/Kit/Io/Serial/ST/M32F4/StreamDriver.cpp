@@ -323,8 +323,9 @@ bool StreamDriverBase::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type:
         ENTER_CRITICAL_SECTION();
         if ( m_rxBuffer.getNumItems() == 0 )
         {
-            // Fail the read if I can't block
-            if ( myThread == nullptr )
+            // Fail the read if I can't block, or if the driver has been stopped
+            // (i.e. there is no callback left to wake me up)
+            if ( myThread == nullptr || m_uartHdl == nullptr )
             {
                 EXIT_CRITICAL_SECTION();
                 return false;

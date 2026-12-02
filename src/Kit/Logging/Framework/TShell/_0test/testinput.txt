@@ -104,5 +104,24 @@ logm create 4 1 0 0 "after clear"
 wait 500
 corrupt 1
 log
+echo - "*** TEST: the journal is reset while being displayed"
+logm create 4 1 0 0 "reset 01"
+logm create 4 1 0 0 "reset 02"
+wait 500
+armreset
+log 2
+echo - "*** TEST: the journal is reset while skipping entries"
+logm create 4 1 0 0 "reset 03"
+logm create 4 1 0 0 "reset 04"
+wait 500
+armreset
+log 1 1
+echo - "*** TEST: the journal is reset while searching for the newest readable entry"
+logm create 4 1 0 0 "reset 05"
+logm create 4 1 0 0 "reset 06"
+wait 500
+corrupt 1
+armreset
+log
 echo "LAST CHECKED LINE"
 bye

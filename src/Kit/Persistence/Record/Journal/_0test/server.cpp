@@ -212,6 +212,15 @@ TEST_CASE( "Server" )
         REQUIRE( marker5.timestamp == 1 );
 
         uut.close();
+
+        // While the Journal is stopped, ONLY the reset count is updated
+        IEntry::Marker_T stopped = marker;
+        stopped.resetCount       = 99;
+        REQUIRE( uut.retrieveLatest( appPayload, stopped ) == false );
+        REQUIRE( stopped.timestamp == marker.timestamp );
+        REQUIRE( stopped.mediaOffset == marker.mediaOffset );
+        REQUIRE( stopped.entryIndex == marker.entryIndex );
+        REQUIRE( stopped.resetCount == 0 );
     }
 
     SECTION( "Reset" )

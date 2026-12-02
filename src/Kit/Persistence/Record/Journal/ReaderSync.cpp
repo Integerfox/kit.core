@@ -30,7 +30,8 @@ void ReaderSync::setMarker( IEntry::Marker_T& dst, const IEntry::Marker_T& retri
 
 bool ReaderSync::retrieveLatest( IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept
 {
-    ReadRequest::LatestPayload     msgPayload( dst );
+    ReadRequest::LatestPayload msgPayload( dst );
+    msgPayload.m_markerEntryRetrieved = entryMarker;  // While the Journal is NOT started, only the reset count is updated (see IReader)
     Kit::Itc::SyncReturnHandler    srh;
     ReadRequest::RetrieveLatestMsg msg( *this, msgPayload, srh );
     m_myEventQueue.postSync( msg );

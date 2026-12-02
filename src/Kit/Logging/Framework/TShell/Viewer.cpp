@@ -92,7 +92,15 @@ enum class ProbeResult_T
     eFOUND,             //!< A readable entry was found
     eNO_OLDER_ENTRIES,  //!< There are no entries older than the unreadable newest entry
     eLIMIT_REACHED,     //!< No readable entry within OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES entries
+    eJOURNAL_RESET,     //!< The Journal was reset during the search
 };
+
+/// Reports that the Journal was reset while its entries were being read (i.e. the entries read so far are stale)
+static void reportJournalReset( Kit::TShell::IContext& context, Kit::Text::IString& outtext ) noexcept
+{
+    outtext.format( "The log was reset while being read." );
+    context.writeFrame( outtext );
+}
 
 /** Searches - by entry index - for the newest readable entry that precedes the
     unreadable newest entry 'marker'.  At most
@@ -100,6 +108,7 @@ enum class ProbeResult_T
     are read (the search does not depend on the Journal's corrupt-entry skip limit).
     On success 'logEntry' and 'marker' are updated.  'numUnreadable' returns the
     number of unreadable entries that were skipped (excluding the newest entry).
+    The search stops when the Journal's reset count no longer matches 'marker'.
  */
 static ProbeResult_T findNewestReadable( IReader& logReader, EntryData_T& logEntry, IEntry::Marker_T& marker, unsigned& numUnreadable ) noexcept
 {
@@ -116,7 +125,12 @@ static ProbeResult_T findNewestReadable( IReader& logReader, EntryData_T& logEnt
     {
         entryIndex = entryIndex == 0 ? numSlots - 1 : entryIndex - 1;
         IEntry::Marker_T probe;
-        if ( logReader.retrieveByEntryIndex( entryIndex, logEntry, probe ) )
+        bool             found = logReader.retrieveByEntryIndex( entryIndex, logEntry, probe );
+        if ( probe.resetCount != marker.resetCount )
+        {
+            return ProbeResult_T::eJOURNAL_RESET;
+        }
+        if ( found )
         {
             // An entry that is NOT older than the newest entry precedes the oldest entry (e.g. the Journal was reset)
             if ( probe.timestamp >= marker.timestamp )
@@ -233,6 +247,11 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
         uint64_t      latestTimestamp = marker.timestamp;
         unsigned      numUnreadable   = 0;
         ProbeResult_T result          = findNewestReadable( m_logReader, logEntry, marker, numUnreadable );
+        if ( result == ProbeResult_T::eJOURNAL_RESET )
+        {
+            reportJournalReset( context, outtext );
+            return Kit::TShell::Result_T::CMD_ERR_CMD_FAILED;
+        }
         if ( numUnreadable == 0 )
         {
             outtext.format( "Latest entry [%" PRIX64 "] could not be read.", latestTimestamp );
@@ -258,12 +277,22 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
         }
     }
 
+    // A reset of the Journal - while its entries are being read - invalidates the markers (i.e. the walk could return
+    // entries from before the reset, or mix entries from before and after the reset)
+    const uint32_t resetCount = marker.resetCount;
+
     // Skip over entries to display WHEN not starting with the latest.  NOTE: There is nothing to display when ANY skip
     // fails - including the last one (the entry before the oldest entry does not exist)
     for ( size_t i = 0; i < startNth; ++i )
     {
         Kit::Persistence::Record::Journal::IEntry::Marker_T previousMarker;
-        if ( !m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker ) )
+        bool                                                found = m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker );
+        if ( previousMarker.resetCount != resetCount )
+        {
+            reportJournalReset( context, outtext );
+            return Kit::TShell::Result_T::CMD_ERR_CMD_FAILED;
+        }
+        if ( !found )
         {
             outtext.format( "Unable to skip %" PRIu32 " log entries (only found %" PRIu32 " entries.).",
                             static_cast<uint32_t>( startNth ),
@@ -276,6 +305,7 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
 
     // Display the requested number of entries
     bool   io               = true;
+    bool   journalReset     = false;
     size_t entriesDisplayed = 0;
     for ( size_t i = 0; i < maxCount && io; ++i )
     {
@@ -295,7 +325,13 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
             break;
         }
         Kit::Persistence::Record::Journal::IEntry::Marker_T previousMarker;
-        if ( !m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker ) )
+        bool                                                found = m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker );
+        if ( previousMarker.resetCount != resetCount )
+        {
+            journalReset = true;
+            break;
+        }
+        if ( !found )
         {
             break;
         }
@@ -303,9 +339,17 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
     }
 
     // Summary of how many entries were displayed
+    if ( journalReset )
+    {
+        reportJournalReset( context, outtext );
+    }
     outtext.format( "log entries found = %zu.", entriesDisplayed );
     io &= context.writeFrame( outtext );
-    return io ? Kit::TShell::Result_T::CMD_SUCCESS : Kit::TShell::Result_T::CMD_ERR_IO;
+    if ( !io )
+    {
+        return Kit::TShell::Result_T::CMD_ERR_IO;
+    }
+    return journalReset ? Kit::TShell::Result_T::CMD_ERR_CMD_FAILED : Kit::TShell::Result_T::CMD_SUCCESS;
 }
 
 }  // end namespace

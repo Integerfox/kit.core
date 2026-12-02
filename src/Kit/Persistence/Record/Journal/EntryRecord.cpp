@@ -291,9 +291,15 @@ bool EntryRecord::addEntry( const IPayload& src ) noexcept
         return false;
     }
 
-    // Increment my head pointer/index.  The timestamp is consumed even if the add fails, i.e. a lost entry leaves a gap in the timestamps
+    // Increment my head pointer/index.  The timestamp is consumed even if the add fails, i.e. a lost entry leaves a gap
+    // in the timestamps - EXCEPT while there are no stored entries: the first stored entry (e.g. after a reset) MUST have
+    // a timestamp of one so that getPrevious() can tell it apart from the entries left over from before the reset
     Size_T latestOffset = incrementOffset( m_latestOffset );
-    m_entryTimestamp    = m_nextTimestamp++;
+    m_entryTimestamp    = m_nextTimestamp;
+    if ( m_latestTimestamp != 0 )
+    {
+        m_nextTimestamp++;
+    }
 
     // Set the application payload handler
     m_entryPayloadHandlerPtr = const_cast<IPayload*>( &src );
@@ -317,6 +323,7 @@ bool EntryRecord::addEntry( const IPayload& src ) noexcept
     }
     m_latestOffset    = latestOffset;
     m_latestTimestamp = m_entryTimestamp;
+    m_nextTimestamp   = m_entryTimestamp + 1;
     hookOnLatestTimestampUpdated( m_latestTimestamp );
     return true;
 }

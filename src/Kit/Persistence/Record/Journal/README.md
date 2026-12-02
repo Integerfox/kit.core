@@ -67,7 +67,11 @@ Here is a simplified class diagram for the Journal namespace
   - Each add consumes the next timestamp value - even when the add fails. The
     timestamps of the stored entries are therefore consecutive, except that a
     lost entry (failed write) leaves a gap. A reader can detect - and count -
-    missing entries from the timestamps alone.
+    missing entries from the timestamps alone. The exception is a failed add
+    while there are no stored entries (e.g. after `resetHead()`): it does not
+    consume a timestamp, i.e. the first stored entry always has a timestamp of
+    one. This is what allows `getPrevious()` to stop at the oldest entry
+    instead of returning entries left over from before a reset.
 
   - Each entry's `Marker_T` also reports its *entry index*, i.e. the index to
     use with `getByEntryIndex()`. Once the Journal has been started, the latest

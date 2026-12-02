@@ -195,6 +195,81 @@ protected:
     uint8_t m_garbage[ENTRY_REGION_SIZE];
 };
 
+/** Test-only reader: when armed, resets the Journal right after the next read,
+    i.e. simulates a reset while the Viewer is reading the Journal
+ */
+class ResettingReader : public Kit::Persistence::Record::Journal::IReader
+{
+public:
+    using IEntry = Kit::Persistence::Record::Journal::IEntry;
+
+    ResettingReader( IReader& reader, Kit::Persistence::Record::Journal::IReset& resetter ) noexcept
+        : m_armed( false ), m_reader( reader ), m_resetter( resetter )
+    {
+    }
+
+    bool retrieveLatest( Kit::Persistence::Record::IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept override
+    {
+        return afterRead( m_reader.retrieveLatest( dst, entryMarker ) );
+    }
+
+    bool retrieveNext( uint64_t newerThanTimestamp, const IEntry::Marker_T beginHereMarker, Kit::Persistence::Record::IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept override
+    {
+        return afterRead( m_reader.retrieveNext( newerThanTimestamp, beginHereMarker, dst, entryMarker ) );
+    }
+
+    bool retrievePrevious( uint64_t olderThanTimestamp, const IEntry::Marker_T beginHereMarker, Kit::Persistence::Record::IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept override
+    {
+        return afterRead( m_reader.retrievePrevious( olderThanTimestamp, beginHereMarker, dst, entryMarker ) );
+    }
+
+    bool retrieveByEntryIndex( Kit::Persistence::Size_T entryIndex, Kit::Persistence::Record::IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept override
+    {
+        return afterRead( m_reader.retrieveByEntryIndex( entryIndex, dst, entryMarker ) );
+    }
+
+    Kit::Persistence::Size_T maxIndex() const noexcept override { return m_reader.maxIndex(); }
+
+public:
+    bool m_armed;
+
+protected:
+    bool afterRead( bool result ) noexcept
+    {
+        if ( m_armed )
+        {
+            m_armed = false;
+            m_resetter.logicalReset();
+        }
+        return result;
+    }
+
+    IReader&                                   m_reader;
+    Kit::Persistence::Record::Journal::IReset& m_resetter;
+};
+
+static ResettingReader resettingReader_( journalServer_, journalServer_ );
+
+/// Test-only command: arms the ResettingReader (used by the Viewer command)
+class ArmResetCmd : public Kit::TShell::Command::Base
+{
+public:
+    ArmResetCmd( Kit::Container::OrderedList<Kit::TShell::ICommand>& commandList ) noexcept
+        : Base( commandList, "armreset", OPTION_KIT_TSHELL_SECURITY_DEFAULT_PERMISSIONS )
+    {
+    }
+
+    Kit::TShell::Result_T execute( Kit::TShell::IContext& context, char* cmdString ) noexcept override
+    {
+        resettingReader_.m_armed = true;
+        return writeLastFrame( context, "armed" );
+    }
+
+    const char* getUsage() const noexcept override { return "armreset"; }
+
+    const char* getHelp() const noexcept override { return nullptr; }
+};
+
 }  // end anonymous namespace
 
 static PersistenceShutdownHandler persistenceShutdownHandler_;
@@ -219,9 +294,10 @@ static Command::Trace                          traceCmd_( g_commandList );
 static Command::Wait                           waitCmd_( g_commandList );
 static Read                                    dmrCmd_( g_commandList, mpDatabase_ );
 static Write                                   dmwCmd_( g_commandList, mpDatabase_ );
-static Kit::Logging::Framework::TShell::Viewer viewerCmd_( g_commandList, appLogInfo_, journalServer_ );
+static Kit::Logging::Framework::TShell::Viewer viewerCmd_( g_commandList, appLogInfo_, resettingReader_ );
 static Kit::Logging::Framework::TShell::Manage manageCmd_( g_commandList, appLogInfo_, journalServer_ );
 static CorruptCmd                              corruptCmd_( g_commandList );
+static ArmResetCmd                             armResetCmd_( g_commandList );
 
 // All timestamps WILL BE ZERO.  This makes it possible to compare the actual output against a 'golden' expected output file for the test's Pass/Fail criteria.
 uint64_t Kit::Time::getBootTime() noexcept

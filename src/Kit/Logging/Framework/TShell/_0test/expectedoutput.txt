@@ -7,7 +7,8 @@
 
 
 $ *** TEST: help
-$ bye [<exitcode>]
+$ armreset
+bye [<exitcode>]
 bye tshell
 corrupt <n>
 dmr [- <filter>]
@@ -309,3 +310,33 @@ $ Waiting for 500 msec ...
 $ corrupted
 $ Latest entry [1] could not be read.
 log entries found = 0.
+$ *** TEST: the journal is reset while being displayed
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 01
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 02
+Log Record: added
+$ Waiting for 500 msec ...
+$ armed
+$ [3] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 02
+The log was reset while being read.
+log entries found = 1.
+CMD_ERR_CMD_FAILED: [log]
+$ *** TEST: the journal is reset while skipping entries
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 03
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 04
+Log Record: added
+$ Waiting for 500 msec ...
+$ armed
+$ The log was reset while being read.
+CMD_ERR_CMD_FAILED: [log]
+$ *** TEST: the journal is reset while searching for the newest readable entry
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 05
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: reset 06
+Log Record: added
+$ Waiting for 500 msec ...
+$ corrupted
+$ armed
+$ The log was reset while being read.
+CMD_ERR_CMD_FAILED: [log]

@@ -159,7 +159,11 @@ public:
               fails.  This means the timestamps of the stored entries are
               consecutive, except that a failed add leaves a gap, i.e. a reader
               can detect - and count - the entries that were lost.  The
-              consumed values are not persistently stored, i.e. after a
+              exception is a failed add while there are NO stored entries (e.g.
+              after resetHead()): it does NOT consume a timestamp, i.e. the
+              first stored entry always has a timestamp of one (which is what
+              distinguishes it from the entries left over from before a reset).
+              The consumed values are not persistently stored, i.e. after a
               restart the timestamps continue from the latest stored entry.
      */
     virtual bool addEntry( const IPayload& src ) noexcept = 0;

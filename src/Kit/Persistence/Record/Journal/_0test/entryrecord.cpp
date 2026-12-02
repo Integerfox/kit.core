@@ -495,6 +495,62 @@ TEST_CASE( "EntryRecord" )
         uutFaulty.stop();
     }
 
+    SECTION( "failed adds after a reset - getPrevious() does not return entries from before the reset" )
+    {
+        Kit::Io::File::System::remove( MEDIA_FILE_NAME );
+        Kit::Io::File::System::remove( MEDIA_IDX_FILE_NAME );
+
+        FaultyMedia faultyMedia( entryFd1 );
+        Chunk::Crc  faultyChunk( faultyMedia, entryCrc );
+        EntryRecord uutFaulty( faultyChunk, ENTRY_MAX_SIZE, faultyMedia, headRecord );
+        REQUIRE( uutFaulty.start( mockEventQueue ) );
+        Size_T numSlots = uutFaulty.getMaxIndex() + 1;
+
+        // Fill the Journal, i.e. every slot holds an entry from before the reset
+        appPayload.appSet( ENTRY1 );
+        for ( Size_T i = 0; i < numSlots; i++ )
+        {
+            REQUIRE( uutFaulty.addEntry( appPayload ) );
+        }
+        REQUIRE( uutFaulty.resetHead() );
+
+        // Failed adds while there are no stored entries do NOT consume timestamps
+        faultyMedia.m_failWrites = true;
+        for ( Size_T i = 0; i < numSlots; i++ )
+        {
+            REQUIRE( uutFaulty.addEntry( appPayload ) == false );
+        }
+        faultyMedia.m_failWrites = false;
+        appPayload.appSet( ENTRY2 );
+        REQUIRE( uutFaulty.addEntry( appPayload ) );
+        IEntry::Marker_T latest;
+        REQUIRE( uutFaulty.getLatest( appPayload, latest ) );
+        REQUIRE( latest.timestamp == 1 );
+        IEntry::Marker_T found;
+        REQUIRE( uutFaulty.getPrevious( latest.timestamp, latest, appPayload, found ) == false );
+
+        // Once there is a stored entry, a failed add consumes its timestamp
+        faultyMedia.m_failWrites = true;
+        REQUIRE( uutFaulty.addEntry( appPayload ) == false );
+        faultyMedia.m_failWrites = false;
+        appPayload.appSet( ENTRY3 );
+        REQUIRE( uutFaulty.addEntry( appPayload ) );
+
+        // Same result after a restart (i.e. when the reset is no longer known)
+        for ( int pass = 0; pass < 2; pass++ )
+        {
+            REQUIRE( uutFaulty.getLatest( appPayload, latest ) );
+            REQUIRE( latest.timestamp == 3 );
+            REQUIRE( uutFaulty.getPrevious( latest.timestamp, latest, appPayload, found ) );
+            REQUIRE( found.timestamp == 1 );
+            REQUIRE( strncmp( appPayload.m_buffer, ENTRY2, strlen( ENTRY2 ) ) == 0 );
+            REQUIRE( uutFaulty.getPrevious( found.timestamp, found, appPayload, found ) == false );
+            uutFaulty.stop();
+            REQUIRE( uutFaulty.start( mockEventQueue ) );
+        }
+        uutFaulty.stop();
+    }
+
     SECTION( "getLatest - the marker is reported when the entry is unreadable" )
     {
         Kit::Io::File::System::remove( MEDIA_FILE_NAME );
