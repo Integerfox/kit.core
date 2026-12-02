@@ -14,26 +14,14 @@
 
 /** Host-only subset of the STM32F4 UART HAL and BSP used by StreamDriver.
     The build-specific kit_map.h includes this shim instead of the STM32 BSP.
-    The state values, flag values, and flag macros mirror the ST HAL; the
-    handle models only the fields needed by the tests.
+    The state values mirror the ST HAL; the handle models only the fields
+    needed by the tests.
  */
-#define USE_HAL_UART_REGISTER_CALLBACKS               1
-#define Bsp_yield_on_exit_MAP( value )                ( (void)( value ) )
-#define Bsp_NVIC_disable_irq( irqNum )                HAL_NVIC_DisableIRQ( irqNum )
-#define Bsp_NVIC_enable_irq( irqNum )                 HAL_NVIC_EnableIRQ( irqNum )
+#define USE_HAL_UART_REGISTER_CALLBACKS 1
+#define Bsp_yield_on_exit_MAP( value )  ( (void)( value ) )
+#define Bsp_NVIC_disable_irq( irqNum )  HAL_NVIC_DisableIRQ( irqNum )
+#define Bsp_NVIC_enable_irq( irqNum )   HAL_NVIC_EnableIRQ( irqNum )
 
-#define UART_FLAG_PE                                  0x01u
-#define UART_FLAG_FE                                  0x02u
-#define UART_FLAG_NE                                  0x04u
-#define UART_FLAG_ORE                                 0x08u
-#define __HAL_UART_GET_FLAG( __HANDLE__, __FLAG__ )   ( ( ( __HANDLE__ )->Instance->SR & ( __FLAG__ ) ) == ( __FLAG__ ) )
-#define __HAL_UART_CLEAR_FLAG( __HANDLE__, __FLAG__ ) ( ( __HANDLE__ )->Instance->SR = ~( __FLAG__ ) )
-
-enum FlagStatus
-{
-    RESET = 0,
-    SET   = 1
-};
 enum IRQn_Type
 {
     WWDG_IRQn   = 0,
@@ -76,6 +64,7 @@ struct UART_HandleTypeDef
     uint16_t                     TxXferSize;
     uint8_t*                     pRxBuffPtr;
     uint16_t                     RxXferSize;
+    uint16_t                     RxXferCount;
     pUART_CallbackTypeDef        TxCpltCallback;
     pUART_CallbackTypeDef        ErrorCallback;
     pUART_RxEventCallbackTypeDef RxEventCallback;

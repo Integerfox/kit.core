@@ -45,24 +45,38 @@ void completeTransmit( UART_HandleTypeDef& handle )
     handle.TxCpltCallback( &handle );
 }
 
+// Append bytes to the armed receive buffer the way the HAL's RXNE handling does
+static void append( UART_HandleTypeDef& handle, const char* data )
+{
+    size_t   len   = strlen( data );
+    uint16_t count = len < handle.RxXferCount ? static_cast<uint16_t>( len ) : handle.RxXferCount;
+    memcpy( handle.pRxBuffPtr + ( handle.RxXferSize - handle.RxXferCount ), data, count );
+    handle.RxXferCount -= count;
+}
+
 uint16_t receive( UART_HandleTypeDef& handle, const char* data )
 {
     if ( handle.RxState != HAL_UART_STATE_BUSY_RX )
     {
         return 0;
     }
-    size_t   len   = strlen( data );
-    uint16_t count = len < handle.RxXferSize ? static_cast<uint16_t>( len ) : handle.RxXferSize;
-    memcpy( handle.pRxBuffPtr, data, count );
+    append( handle, data );
+    uint16_t count = handle.RxXferSize - handle.RxXferCount;
     handle.RxState = HAL_UART_STATE_READY;
     handle.RxEventCallback( &handle, count );
     return count;
 }
 
-void error( UART_HandleTypeDef& handle )
+void error( UART_HandleTypeDef& handle, bool overrun, const char* data )
 {
-    // A receive error ends the reception before the callback is invoked
-    handle.RxState = HAL_UART_STATE_READY;
+    if ( handle.RxState == HAL_UART_STATE_BUSY_RX )
+    {
+        append( handle, data );
+    }
+    if ( overrun )
+    {
+        handle.RxState = HAL_UART_STATE_READY;
+    }
     handle.ErrorCallback( &handle );
 }
 }
@@ -107,9 +121,10 @@ HAL_StatusTypeDef HAL_UARTEx_ReceiveToIdle_IT( UART_HandleTypeDef* handle, uint8
     {
         return HAL_ERROR;
     }
-    handle->pRxBuffPtr = data;
-    handle->RxXferSize = size;
-    handle->RxState    = HAL_UART_STATE_BUSY_RX;
+    handle->pRxBuffPtr  = data;
+    handle->RxXferSize  = size;
+    handle->RxXferCount = size;
+    handle->RxState     = HAL_UART_STATE_BUSY_RX;
     return HAL_OK;
 }
 

@@ -373,21 +373,28 @@ void StreamDriverBase::su_onError( UART_HandleTypeDef* handle ) noexcept
     // Ignore callbacks not belonging to my UART
     if ( handle == m_uartHdl )
     {
-        su_rxDataAndErrorIsr( 0 );
+        // The HAL only calls this callback after it has latched the error(s)
+        // in the handle - and it has already cleared the hardware error flags
+        m_errCount++;
+
+        // A blocking error (i.e. an overrun) aborts the reception without the
+        // HAL reporting the bytes already received into my FIFO - which
+        // includes the still-valid byte that was in the data register.  Commit
+        // them before restarting the receiver.  Other errors leave the reception
+        // running (its bytes are reported by the next receive event).  Note: if
+        // the HAL has already reported a completed reception (that filled the
+        // FIFO) the receiver is not active and there is nothing to commit.
+        uint16_t bytesReceived = 0;
+        if ( m_rxActive && handle->RxState == HAL_UART_STATE_READY )
+        {
+            bytesReceived = static_cast<uint16_t>( handle->RxXferSize - handle->RxXferCount );
+        }
+        su_rxDataAndErrorIsr( bytesReceived );
     }
 }
 
 void StreamDriverBase::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
 {
-    // Clear any/all RX Error Flags
-    if ( __HAL_UART_GET_FLAG( m_uartHdl,
-                              ( UART_FLAG_PE | UART_FLAG_FE | UART_FLAG_NE | UART_FLAG_ORE ) ) != RESET )
-    {
-        __HAL_UART_CLEAR_FLAG( m_uartHdl, ( UART_FLAG_PE | UART_FLAG_FE | UART_FLAG_NE | UART_FLAG_ORE ) );
-        m_errCount++;
-    }
-
-
     // Update the FIFO's meta data for the received data
     m_rxBuffer.addElements( bytesReceived );
 

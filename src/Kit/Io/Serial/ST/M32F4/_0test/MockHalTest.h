@@ -45,14 +45,18 @@ void initHandle( UART_HandleTypeDef& handle, USART_TypeDef& registers );
 /// Model the transmit-complete interrupt of the in-progress transmit.
 void completeTransmit( UART_HandleTypeDef& handle );
 
-/** Model a receive-to-idle event: copies 'data' (truncated to the armed
-    buffer size) into the armed receive buffer and invokes the registered
-    callback.  Returns the number of bytes delivered (zero when the receiver
-    is not armed).
+/** Model a receive-to-idle event: appends 'data' (truncated to the remaining
+    armed buffer space) to the armed receive buffer and invokes the registered
+    callback with the total number of bytes received by the reception.
+    Returns the number of bytes reported (zero when the receiver is not armed).
  */
 uint16_t receive( UART_HandleTypeDef& handle, const char* data );
 
-/// Model an error interrupt that terminates the in-progress reception.
-void error( UART_HandleTypeDef& handle );
+/** Model an RX error interrupt, after the HAL has appended 'data' to the
+    armed receive buffer.  Like the HAL, an overrun aborts the in-progress
+    reception (without reporting its bytes) before the callback is invoked;
+    parity, noise, and framing errors leave the reception running.
+ */
+void error( UART_HandleTypeDef& handle, bool overrun, const char* data = "" );
 }
 #endif

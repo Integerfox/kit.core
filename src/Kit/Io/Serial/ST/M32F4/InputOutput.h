@@ -70,7 +70,9 @@ public:
     /// See Kit::Io::Input
     bool available() noexcept override;
 
-    /// This method is used to retrieve and optionally clear the RX Error counter
+    /** This method is used to retrieve and optionally clear the RX Error
+        counter.  See StreamDriverBase::getRXErrorsCounts()
+     */
     size_t getRxErrorsCounts( bool clearCount = true ) noexcept;
 
 public:

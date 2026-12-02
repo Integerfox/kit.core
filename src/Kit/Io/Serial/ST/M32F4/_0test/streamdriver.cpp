@@ -122,6 +122,7 @@ TEST_CASE( "StreamDriver" )
         handle.ErrorCallback( &foreign );
         REQUIRE_FALSE( driver.available() );
         REQUIRE( receiveCount == 1 );
+        REQUIRE( driver.getRXErrorsCounts( false ) == 0 );
 
         // Received data is committed to the RX FIFO and the receiver is re-armed
         REQUIRE( receive( handle, "ab" ) == 2 );
@@ -130,8 +131,8 @@ TEST_CASE( "StreamDriver" )
         REQUIRE( numRx == 2 );
         REQUIRE( memcmp( buf, "ab", 2 ) == 0 );
 
-        // An error re-arms the receiver without adding data
-        error( handle );
+        // An overrun re-arms the receiver without adding data
+        error( handle, true );
         REQUIRE( receiveCount == 3 );
         REQUIRE_FALSE( driver.available() );
 
@@ -147,6 +148,66 @@ TEST_CASE( "StreamDriver" )
         REQUIRE( transmitCount == 2 );
         REQUIRE( handle.TxXferSize == 2 );
         REQUIRE( memcmp( handle.pTxBuffPtr, "jk", 2 ) == 0 );
+    }
+
+    SECTION( "RX error events are counted" )
+    {
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+
+        // A framing/parity/noise error leaves the reception running
+        error( handle, false );
+        REQUIRE( driver.getRXErrorsCounts( false ) == 1 );
+        REQUIRE( receive( handle, "ab" ) == 2 );
+        REQUIRE( driver.available() );
+
+        // An overrun aborts the reception, which the driver restarts
+        error( handle, true );
+        REQUIRE( handle.RxState == HAL_UART_STATE_BUSY_RX );
+        REQUIRE( driver.getRXErrorsCounts() == 2 );
+        REQUIRE( driver.getRXErrorsCounts() == 0 );
+
+        // Restarting the driver clears the counter
+        error( handle, false );
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        REQUIRE( driver.getRXErrorsCounts() == 0 );
+    }
+
+    SECTION( "bytes received before an overrun are kept" )
+    {
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+
+        // The overrun aborts the reception: its bytes are committed and the receiver restarted
+        error( handle, true, "xy" );
+        REQUIRE( handle.RxState == HAL_UART_STATE_BUSY_RX );
+        REQUIRE( receiveCount == 2 );
+        REQUIRE( receive( handle, "z" ) == 1 );
+        REQUIRE( driver.read( buf, sizeof( buf ), numRx ) );
+        REQUIRE( numRx == 3 );
+        REQUIRE( memcmp( buf, "xyz", 3 ) == 0 );
+
+        // Other errors leave the bytes in the running reception for the next receive event
+        error( handle, false, "ab" );
+        REQUIRE_FALSE( driver.available() );
+        REQUIRE( receive( handle, "c" ) == 3 );
+        REQUIRE( driver.read( buf, sizeof( buf ), numRx ) );
+        REQUIRE( numRx == 3 );
+        REQUIRE( memcmp( buf, "abc", 3 ) == 0 );
+    }
+
+    SECTION( "an overrun after a reception that filled the FIFO commits nothing" )
+    {
+        // The HAL reports the completed reception and then the overrun of the same interrupt
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        REQUIRE( receive( handle, "abcdefgh" ) == FIFO_SIZE );
+        REQUIRE( receiveCount == 1 );
+        error( handle, true );
+        REQUIRE( driver.read( buf, sizeof( buf ), numRx ) );
+        REQUIRE( numRx == FIFO_SIZE );
+        REQUIRE( memcmp( buf, "abcdefgh", FIFO_SIZE ) == 0 );
+        REQUIRE_FALSE( driver.available() );
+
+        // Reading restarted the receiver
+        REQUIRE( handle.RxState == HAL_UART_STATE_BUSY_RX );
     }
 
     SECTION( "drivers with different instance numbers are independent" )

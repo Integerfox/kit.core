@@ -110,10 +110,13 @@ public:
         not  return until at least one byte is available in the inbound buffer.
         The  method returns true if successful; else false is returned.
 
-        NOTE: UART Framing errors are silents discarded, i.e. an incoming
-              byte that is received with an associated framing error is
-              NOT put into the inbound buffer.  A free running counter is
-              maintain of the number of framing errors encountered.
+        NOTE: RX errors are NOT reported to the reader.  A byte received with
+              a parity, noise, or framing error is still put into the inbound
+              buffer.  An overrun error loses the incoming byte(s) that arrived
+              while the UART's data register was full; the bytes received
+              before the overrun are still put into the inbound buffer.
+              A free running counter is maintained of the number of RX error
+              events (see getRXErrorsCounts()).
      */
     bool read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& numBytesRx ) noexcept;
 
@@ -125,7 +128,9 @@ public:
 
 
     /** This method returns and optionally clears the driver's RX error
-        counter.
+        counter, i.e. the number of RX error events (parity, noise, framing,
+        and/or overrun) reported by the HAL.  The counter is cleared when the
+        driver is started.
      */
     size_t getRXErrorsCounts( bool clearCount = true ) noexcept;
 
@@ -139,7 +144,7 @@ protected:
     /// Handle an error interrupt (ISR context)
     void su_onError( UART_HandleTypeDef* handle ) noexcept;
 
-    /// Helper method: Commit received data, clear RX errors, and restart the receiver (ISR context)
+    /// Helper method: Commit received data, wake the reader, and restart the receiver (ISR context)
     void su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept;
 
 protected:
