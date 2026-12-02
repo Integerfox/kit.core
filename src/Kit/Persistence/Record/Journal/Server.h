@@ -61,6 +61,11 @@ public:
               to be created with the 'initializeMemory' constructor flags set to
               false - which is NOT the default behavior. This is because ENTRY
               is not struct - but a class with a vtable pointer.
+
+        NOTE: The constructor does NOT access 'myEventQueue' - the observer is
+              bound to the event queue when the server is opened.  This allows
+              the server to be statically constructed in any order with respect
+              to its event queue (see Kit::Dm::ObserverBase).
      */
     Server( Kit::EventQueue::IQueue&             myEventQueue,
             IEntry&                              entryRecord,
@@ -69,7 +74,6 @@ public:
         , ReaderSync( myEventQueue )
         , ResetSync( myEventQueue )
         , m_record( entryRecord )
-        , m_obBuffer( myEventQueue )
         , m_buffer( incomingEntriesBuffer )
         , m_opened( false )
     {
@@ -85,6 +89,7 @@ public:
             m_opened = m_record.start( m_eventQueue );
             if ( m_opened )
             {
+                m_obBuffer.setEventQueue( m_eventQueue );
                 m_buffer.m_mpElementCount.attach( m_obBuffer );
             }
         }
@@ -245,7 +250,7 @@ protected:
     /// Indexed Entry Record that handles the actual work to read/write the data
     IEntry& m_record;
 
-    /// Observer for change notification (to the RingBuffer)
+    /// Observer for change notification (to the RingBuffer).  NOTE: Bound to the event queue when opened
     Kit::Dm::ObserverCallback<Dm::Mp::Uint32> m_obBuffer;
 
     /// The incoming entries RingBuffer

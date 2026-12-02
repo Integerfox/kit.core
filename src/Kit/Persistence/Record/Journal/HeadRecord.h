@@ -31,8 +31,8 @@ class HeadRecord : public IHead
 public:
     /// Constructor.
     HeadRecord( Kit::Persistence::Record::IChunk& chunkHandler ) noexcept
-        : m_chunk( chunkHandler )
-        , m_latestTimestamp( 0 )
+        : m_latestTimestamp( 0 )
+        , m_chunk( chunkHandler )
         , m_latestOffset( 0 )
         , m_validLatest( false )
         , m_started( false )
@@ -83,11 +83,11 @@ public:
     bool processNoValidData() noexcept override;
 
 protected:
-    /// Reference to the chunk handler for this record
-    Kit::Persistence::Record::IChunk& m_chunk;
-
     /// Timestamp of the latest entry
     uint64_t m_latestTimestamp;
+
+    /// Reference to the chunk handler for this record
+    Kit::Persistence::Record::IChunk& m_chunk;
 
     /// Offset for the latest entry
     Size_T m_latestOffset;

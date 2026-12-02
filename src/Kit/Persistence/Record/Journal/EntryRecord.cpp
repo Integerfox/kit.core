@@ -10,6 +10,7 @@
 
 #include "EntryRecord.h"
 #include "Kit/Persistence/Types.h"
+#include "Kit/System/Assert.h"
 #include "Kit/System/Trace.h"
 #include <inttypes.h>
 
@@ -26,6 +27,12 @@ bool EntryRecord::start( Kit::EventQueue::IQueue& myEventQueue ) noexcept
 {
     if ( !m_started )
     {
+        // Resolve the entry geometry (NOT done in the constructor, i.e. the chunk handler and media may not have been constructed yet)
+        m_entrySize  = computeEntrySize();
+        m_maxEntries = computeMaxEntries();
+        KIT_SYSTEM_ASSERT( m_maxEntries > 1 );
+        m_maxOffset = ( m_maxEntries - 1 ) * m_entrySize;
+
         m_started = m_chunk.start( myEventQueue );
         if ( m_started )
         {
@@ -40,6 +47,7 @@ bool EntryRecord::start( Kit::EventQueue::IQueue& myEventQueue ) noexcept
                 // Load the head record
                 m_headRecord.readFromMedia();  // NOTE: If the Head data is corrupt, then the Head record will be 'reset' and the head pointer is set to zero
                 verifyIndex();
+                m_nextTimestamp = m_latestTimestamp + 1;
                 hookOnLatestTimestampUpdated( m_latestTimestamp );
             }
         }
@@ -59,7 +67,7 @@ void EntryRecord::stop() noexcept
 
 Size_T EntryRecord::getSize() const noexcept
 {
-    return m_entrySize;
+    return computeEntrySize();
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -113,13 +121,28 @@ bool EntryRecord::copyFrom( const void* src, Size_T srcLen ) noexcept
 
 Size_T EntryRecord::getMaxPayloadSize() const noexcept
 {
-    return m_entrySize;
+    return computeEntrySize();
 }
 
 ////////////////////////////////////////////////////////////////////////////
 bool EntryRecord::getLatest( IPayload& dst, Marker_T& entryMarker ) noexcept
 {
-    // Read the latest record
+    entryMarker.resetCount = m_resetCount;
+    if ( !m_started )
+    {
+        return false;
+    }
+
+    // The latest entry's marker is known without reading the entry, i.e. it is reported even when the read fails
+    entryMarker.timestamp   = m_latestTimestamp;
+    entryMarker.mediaOffset = m_latestOffset;
+    entryMarker.entryIndex  = offsetToEntryIndex( m_latestOffset );
+
+    // A latest timestamp of zero means there are no entries (e.g. erased media, or after resetHead())
+    if ( m_latestTimestamp == 0 )
+    {
+        return false;
+    }
     return getByOffset( m_latestOffset, dst, entryMarker );
 }
 
@@ -128,14 +151,29 @@ bool EntryRecord::getNext( uint64_t       newerThanTimestamp,
                            IPayload&      dst,
                            Marker_T&      entryMarker ) noexcept
 {
-    // Set the starting offset to on where to begin the search
-    Size_T offset             = incrementOffset( beginHereMarker.mediaOffset );
-    Size_T consecutiveCorrupt = 0;
+    entryMarker.resetCount = m_resetCount;
+    if ( !m_started )
+    {
+        return false;
+    }
 
-    // Loop through all possible entries
+    // No entry is newer than the latest entry (or follows it)
+    if ( newerThanTimestamp >= m_latestTimestamp || beginHereMarker.mediaOffset == m_latestOffset )
+    {
+        return false;
+    }
+
+    // Set the starting offset to on where to begin the search.  NOTE: 'entryMarker' is only updated when an entry is found
+    Size_T   offset             = incrementOffset( beginHereMarker.mediaOffset );
+    Size_T   consecutiveCorrupt = 0;
+    Marker_T candidate;
+    candidate.resetCount = m_resetCount;
+
+    // Loop through the entries up to - and including - the latest entry (the entries after it are older, or are from
+    // before a reset), i.e. the search does not walk the entire Journal
     for ( Size_T i = 0; i < m_maxEntries - 1; i++, offset = incrementOffset( offset ) )
     {
-        if ( !getByOffset( offset, dst, entryMarker ) )
+        if ( !getByOffset( offset, dst, candidate ) )
         {
             // Corrupt entry: abort if too many consecutive corrupt entries are encountered
             if ( ++consecutiveCorrupt > m_maxConsecutiveCorruptSkip )
@@ -148,8 +186,14 @@ bool EntryRecord::getNext( uint64_t       newerThanTimestamp,
             consecutiveCorrupt = 0;
             if ( m_entryTimestamp > newerThanTimestamp )
             {
+                entryMarker = candidate;
                 return true;
             }
+        }
+
+        if ( offset == m_latestOffset )
+        {
+            return false;
         }
     }
 
@@ -162,14 +206,27 @@ bool EntryRecord::getPrevious( uint64_t       olderThanTimestamp,
                                IPayload&      dst,
                                Marker_T&      entryMarker ) noexcept
 {
-    // Set the starting offset to on where to begin the search
-    Size_T offset             = decrementOffset( beginHereMarker.mediaOffset );
-    Size_T consecutiveCorrupt = 0;
+    entryMarker.resetCount = m_resetCount;
+    if ( !m_started )
+    {
+        return false;
+    }
+
+    // Set the starting offset to on where to begin the search.  NOTE: 'entryMarker' is only updated when an entry is found
+    Size_T   offset             = decrementOffset( beginHereMarker.mediaOffset );
+    Size_T   consecutiveCorrupt = 0;
+    Marker_T candidate;
+    candidate.resetCount = m_resetCount;
+
+    // Walking backwards, the timestamps of the entries decrease - until the walk passes the oldest entry (the slot
+    // before it holds the newest entry, or an entry from before a reset), i.e. the search stops when the order breaks
+    // instead of walking the entire Journal.  NOTE: A timestamp of zero is not an entry (i.e. no starting timestamp)
+    uint64_t newerTimestamp = beginHereMarker.timestamp;
 
     // Loop through all possible entries
     for ( Size_T i = 0; i < m_maxEntries - 1; i++, offset = decrementOffset( offset ) )
     {
-        if ( !getByOffset( offset, dst, entryMarker ) )
+        if ( !getByOffset( offset, dst, candidate ) )
         {
             // Corrupt entry: abort if too many consecutive corrupt entries are encountered
             if ( ++consecutiveCorrupt > m_maxConsecutiveCorruptSkip )
@@ -180,10 +237,16 @@ bool EntryRecord::getPrevious( uint64_t       olderThanTimestamp,
         else
         {
             consecutiveCorrupt = 0;
+            if ( newerTimestamp != 0 && m_entryTimestamp >= newerTimestamp )
+            {
+                return false;
+            }
             if ( m_entryTimestamp < olderThanTimestamp )
             {
+                entryMarker = candidate;
                 return true;
             }
+            newerTimestamp = m_entryTimestamp;
         }
     }
 
@@ -195,8 +258,10 @@ bool EntryRecord::getByEntryIndex( Size_T    entryIndex,
                                    IPayload& dst,
                                    Marker_T& entryMarker ) noexcept
 {
-    // Fail request with a bad buffer index
-    if ( entryIndex > getMaxIndex() )
+    entryMarker.resetCount = m_resetCount;
+
+    // Fail request when not started, or with a bad buffer index
+    if ( !m_started || entryIndex > getMaxIndex() )
     {
         return false;
     }
@@ -214,14 +279,21 @@ bool EntryRecord::getByEntryIndex( Size_T    entryIndex,
 
 Size_T EntryRecord::getMaxIndex() const noexcept
 {
-    return m_maxEntries - 1;
+    // NOTE: Computed (instead of using m_maxEntries) so that the value is available before start() - and from any thread
+    Size_T maxEntries = computeMaxEntries();
+    return maxEntries > 0 ? maxEntries - 1 : 0;
 }
 
 bool EntryRecord::addEntry( const IPayload& src ) noexcept
 {
-    // Increment my head pointer/index
+    if ( !m_started )
+    {
+        return false;
+    }
+
+    // Increment my head pointer/index.  The timestamp is consumed even if the add fails, i.e. a lost entry leaves a gap in the timestamps
     Size_T latestOffset = incrementOffset( m_latestOffset );
-    m_entryTimestamp    = m_latestTimestamp + 1;
+    m_entryTimestamp    = m_nextTimestamp++;
 
     // Set the application payload handler
     m_entryPayloadHandlerPtr = const_cast<IPayload*>( &src );
@@ -251,6 +323,11 @@ bool EntryRecord::addEntry( const IPayload& src ) noexcept
 
 bool EntryRecord::resetHead() noexcept
 {
+    if ( !m_started )
+    {
+        return false;
+    }
+
     m_latestOffset        = 0;
     m_latestTimestamp     = 0;
     auto currentHeadState = m_headRecord.getCurrentState();
@@ -264,6 +341,8 @@ bool EntryRecord::resetHead() noexcept
         return false;
     }
 
+    m_nextTimestamp = 1;
+    m_resetCount++;
     hookOnLatestTimestampUpdated( m_latestTimestamp );
     return true;
 }
@@ -413,6 +492,12 @@ Size_T EntryRecord::decrementOffset( Size_T offsetToDecrement ) const noexcept
     return offsetToDecrement;
 }
 
+Size_T EntryRecord::offsetToEntryIndex( Size_T offset ) const noexcept
+{
+    // Inverse of getByEntryIndex(): index-zero maps to offset: entrySize, and the last index maps to offset: 0
+    return offset == 0 ? m_maxEntries - 1 : offset / m_entrySize - 1;
+}
+
 bool EntryRecord::getByOffset( Size_T            offset,
                                IPayload&         dst,
                                IEntry::Marker_T& entryMarker ) noexcept
@@ -431,6 +516,7 @@ bool EntryRecord::getByOffset( Size_T            offset,
 
     entryMarker.timestamp   = m_entryTimestamp;
     entryMarker.mediaOffset = offset;
+    entryMarker.entryIndex  = offsetToEntryIndex( offset );
     return true;
 }
 

@@ -12,7 +12,6 @@
 
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
-#include "Kit/Itc/SAP.h"
 
 ///
 namespace Kit {
@@ -24,10 +23,6 @@ namespace Itc {
  */
 class IOpenRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<IOpenRequest> SAP;
-
 public:
     /** Payload for Message.
         IN --> data passed to the service

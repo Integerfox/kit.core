@@ -196,7 +196,7 @@ public:
         , m_currentValue( startValue )
         , m_endValue( endValue )
         , m_stepSize( stepSize )
-        , m_timer( *this, &Writer::timerExpired, myMbox )
+        , m_timer( *this, &Writer::timerExpired )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_, "WRITER(%p). mp1=%s, endVal=%" PRIu32 ", interval=%" PRIu32, this, mp1.getName(), endValue, intervalMsec );
     }
@@ -212,6 +212,7 @@ public:
 
         KIT_SYSTEM_TRACE_MSG( SECT_, "WRITER(%p): Starting interval timer (%" PRIu32 ")", this, m_intervalMsec );
         m_opened = true;
+        m_timer.setTimingSource( m_eventQueue );
         m_timer.start( m_intervalMsec );
         msg.returnToSender();
     }
@@ -328,9 +329,6 @@ public:
         , m_mp2AtEnd( false )
         , m_mp3AtEnd( false )
         , m_mpNotificationCount( 0 )
-        , m_observerMp1( myMbox )
-        , m_observerMp2( myMbox )
-        , m_observerMp3( myMbox )
         , m_lastSeqNumber( IModelPoint::SEQUENCE_NUMBER_UNKNOWN )
         , m_lastValid( false )
         , m_done( false )
@@ -355,6 +353,9 @@ public:
         KIT_SYSTEM_TRACE_MSG( SECT_, "GENERIC SUBSCRIBING (%p) for Change notification. current value =%u", this, m_mpNotificationCount );
 
         // Subscribe to my model point
+        m_observerMp1.setEventQueue( m_eventQueue );
+        m_observerMp2.setEventQueue( m_eventQueue );
+        m_observerMp3.setEventQueue( m_eventQueue );
         m_mp1.genericAttach( m_observerMp1 );
         m_mp2.genericAttach( m_observerMp2 );
         m_mp3.genericAttach( m_observerMp3 );

@@ -15,6 +15,7 @@ src/Kit/Io
 src/Kit/Io/File
 src/Kit/Itc
 src/Kit/Dm
+src/Kit/Dm/Mp
 src/Kit/EventQueue
 src/Kit/Memory
 

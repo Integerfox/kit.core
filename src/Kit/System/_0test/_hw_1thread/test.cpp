@@ -53,7 +53,7 @@ public:
 public:
     ///
     MyEventLoop( Tls& tlsKey, uint8_t ledNum, size_t maxCount )
-        : Kit::System::Timer( static_cast<Kit::System::TimerManager*>( this ) )
+        : Kit::System::Timer()
         , m_ledNum( ledNum )
         , m_tlsKey( tlsKey )
         , m_tlsCounter( ledNum )
@@ -69,6 +69,9 @@ public:
     {
         // Call base class method
         EventLoop::startEventLoop();
+
+        // Bind my timer to my own timing source (i.e. my event loop)
+        setTimingSource( *this );
 
         // Verify the many of the thread scheduling APIs work as expected
         if ( isSchedulingEnabled() == false )

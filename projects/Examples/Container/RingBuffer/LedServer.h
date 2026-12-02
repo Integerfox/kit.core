@@ -40,7 +40,6 @@ public:
                Kit::Container::RingBufferMP<FlashCode_T>& flashCodeQueue )
         : Kit::Itc::OpenCloseSync( myEventQueue )
         , m_flashCodeQueue( flashCodeQueue )
-        , m_obFlashCodeQueue( myEventQueue )
         , m_opened( false )
     {
         m_obFlashCodeQueue.setCallback<LedServer, &LedServer::queueElementCountChanged>( this );
@@ -55,6 +54,9 @@ public:
         {
             // Housekeeping
             m_opened = true;
+
+            // Bind the observer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            m_obFlashCodeQueue.setEventQueue( m_eventQueue );
 
             // Subscribe for the Flash Code Queue change notifications
             m_flashCodeQueue.m_mpElementCount.attach( m_obFlashCodeQueue );

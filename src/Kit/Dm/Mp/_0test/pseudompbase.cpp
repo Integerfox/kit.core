@@ -216,7 +216,8 @@ TEST_CASE( "PseudoMpBase" )
 
     SECTION( "observers attach to the data MP" )
     {
-        ObserverCallback<Uint32> observer( eventQ_ );
+        ObserverCallback<Uint32> observer;
+        observer.setEventQueue( eventQ_ );
         mp_data_.write( 42 );
 
         mp_pseudo_.attach( observer, mp_data_.getSequenceNumber() );

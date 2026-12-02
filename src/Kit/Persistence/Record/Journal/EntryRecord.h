@@ -15,7 +15,6 @@
 #include "Kit/Persistence/Record/Journal/IHead.h"
 #include "Kit/Persistence/Record/IMedia.h"
 #include "Kit/Persistence/Record/IChunk.h"
-#include "Kit/System/Assert.h"
 
 /** The maximum number of consecutive corrupt entries to scan during recovery
     of the Record.  The larger this number, the more resilient the recovery
@@ -66,6 +65,12 @@ public:
                                           before declaring a failure.
 
         NOTE: The Application MUST allocate storage for at least 2 entries
+
+        NOTE: The constructor only stores its arguments, i.e. it does NOT access
+              the chunk handler, media, or head record.  This allows the Entry
+              Record to be statically constructed in any order with respect to
+              them (including in different translation units).  The entry
+              geometry is resolved by start().
     */
     EntryRecord( IChunk& entryChunkHandler,
                  Size_T  singleEntrySizeInBytes,
@@ -77,14 +82,15 @@ public:
         , m_headRecord( headRecord )
         , m_entryMedia( entryMedia )
         , m_entryPayloadHandlerPtr( nullptr )
-        , m_entrySize( singleEntrySizeInBytes + getEntryMetadataSize() + entryChunkHandler.getMetadataLength() )
-        , m_maxEntries( entryMedia.getMaxSize() / ( m_entrySize ) )
-        , m_maxOffset( ( m_maxEntries - 1 ) * m_entrySize )
+        , m_singleEntrySize( singleEntrySizeInBytes )
+        , m_entrySize( 0 )
+        , m_maxEntries( 0 )
+        , m_maxOffset( 0 )
         , m_maxCorruptScan( maxCorruptScan )
         , m_maxConsecutiveCorruptSkip( maxConsecutiveCorruptSkip )
+        , m_resetCount( 0 )
         , m_started( false )
     {
-        KIT_SYSTEM_ASSERT( m_maxEntries > 1 );
     }
 
 public:
@@ -163,6 +169,9 @@ protected:
     /// Helper method: 'decrements' the offset by the size of entry (and handles the 'roll-over' case)
     Size_T decrementOffset( Size_T offsetToDecrement ) const noexcept;
 
+    /// Helper method: converts a media offset to its 'entry index' (see getByEntryIndex())
+    Size_T offsetToEntryIndex( Size_T offset ) const noexcept;
+
     /// Helper method: get an entry by its offset
     bool getByOffset( Size_T            offset,
                       IPayload&         dst,
@@ -174,15 +183,33 @@ protected:
         return sizeof( m_latestTimestamp );
     }
 
-protected:
-    /// Reference to the chunk handler for this record
-    Kit::Persistence::Record::IChunk& m_chunk;
+    /** Helper method - returns the size, in bytes, of an entry including all
+        meta data.  It is computed from the chunk handler (i.e. it does not
+        depend on start()), and has no side effects (i.e. it is thread safe)
+     */
+    inline Size_T computeEntrySize() const noexcept
+    {
+        return m_singleEntrySize + getEntryMetadataSize() + m_chunk.getMetadataLength();
+    }
 
+    /// Helper method - returns the number of entries the media can hold.  See computeEntrySize()
+    inline Size_T computeMaxEntries() const noexcept
+    {
+        return m_entryMedia.getMaxSize() / computeEntrySize();
+    }
+
+protected:
     /// Timestamp value of the latest record
     uint64_t m_latestTimestamp;
 
+    /// Timestamp value for the next entry added (a failed add consumes its timestamp, i.e. it is NOT always m_latestTimestamp+1)
+    uint64_t m_nextTimestamp;
+
     /// Timestamp value to store/push when reading/writing an entry to persistent storage
     uint64_t m_entryTimestamp;
+
+    /// Reference to the chunk handler for this record
+    Kit::Persistence::Record::IChunk& m_chunk;
 
     /// Head record
     IHead& m_headRecord;
@@ -193,13 +220,16 @@ protected:
     /// Application specific Payload handler for an entry
     IPayload* m_entryPayloadHandlerPtr;
 
-    /// Size, in bytes, of individual Entry W/the EntryRecord's meta data
+    /// Size, in bytes, of the application payload of an individual Entry
+    Size_T m_singleEntrySize;
+
+    /// Size, in bytes, of individual Entry W/the EntryRecord's meta data (resolved by start())
     Size_T m_entrySize;
 
-    /// Maximum number of entry that can be stored in the allocated space
+    /// Maximum number of entry that can be stored in the allocated space (resolved by start())
     Size_T m_maxEntries;
 
-    /// The maximum offset value that can be used to store entry without exceeded the allocate entry space
+    /// The maximum offset value that can be used to store entry without exceeded the allocate entry space (resolved by start())
     Size_T m_maxOffset;
 
     /// Offset of the latest record
@@ -210,6 +240,9 @@ protected:
 
     /// Maximum consecutive corrupt entries to skip during getNext()/getPrevious() traversal
     Size_T m_maxConsecutiveCorruptSkip;
+
+    /// Number of successful resetHead() calls (see IEntry::Marker_T::resetCount).  NOT changed by start()/stop()
+    uint32_t m_resetCount;
 
     /// Track the started state
     bool m_started;

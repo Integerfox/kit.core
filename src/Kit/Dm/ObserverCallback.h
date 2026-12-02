@@ -25,16 +25,28 @@ namespace Dm {
     Usage:
         class MyClass
         {
+            Kit::EventQueue::IQueue&              m_myEventQueue;
             ObserverCallback<Kit::Dm::Mp::Uint32> m_sub1;
 
             void onM1(Kit::Dm::Mp::Uint32& mp, Kit::Dm::IObserver& sub) { ... }
 
-            MyClass(Kit::EventQueue::IChangeNotification& eventQueServer)
-            : m_sub1(eventQueServer)
+            MyClass(Kit::EventQueue::IQueue& myEventQueue)
+            : m_myEventQueue(myEventQueue)
             {
                 m_sub1.setCallback<MyClass, &MyClass::onM1>(this);
             }
+
+            void start()    // Executes in the event queue's thread
+            {
+                m_sub1.setEventQueue(m_myEventQueue);
+                mp_m1.attach(m_sub1);
+            }
         };
+
+    NOTE: The observer MUST be bound to the event queue in start() - NOT in
+          the constructor - so that MyClass can be statically constructed in
+          any order with respect to its event queue (see ObserverBase 'Binding
+          to an event queue').
 
     Template Arguments:
         MP      - The concrete Model Point Type
@@ -55,15 +67,7 @@ protected:
     CallbackFunc_T m_callback;
 
 public:
-    /// Constructor
-    ObserverCallback( Kit::EventQueue::IChangeNotification& myEventLoop )
-        : Observer<MP>( myEventLoop )
-        , m_context( 0 )
-        , m_callback( 0 )
-    {
-    }
-
-    /// Default Constructor
+    /// Constructor.  NOTE: setEventQueue() MUST be called before the Observer is attached
     ObserverCallback()
         : Observer<MP>()
         , m_context( 0 )

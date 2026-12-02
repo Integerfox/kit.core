@@ -12,7 +12,6 @@
 
 #include "Kit/Io/Types.h"
 #include "Kit/Itc/RequestMessage.h"
-#include "Kit/Itc/SAP.h"
 
 
 ///
@@ -29,11 +28,6 @@ namespace Socket {
 
 class IListenerClientRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<IListenerClientRequest> SAP;
-
-
 public:
     /// Payload for Message: newConnection
     struct Payload_T

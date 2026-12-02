@@ -44,5 +44,65 @@ log 0 2
 log 2 4
 log 6 *
 log 10 2
+log 7 1
+echo - "*** TEST: unreadable newest entry"
+log 3
+corrupt 1
+log 2
+log 1 2
+echo - "*** TEST: unreadable newest entries - search limit reached"
+corrupt 4
+log
+echo - "*** TEST: no entries (latest timestamp is zero)"
+logm CLEAR
+log
+echo - "*** TEST: wrap the journal (more entries than slots)"
+logm class enable 4
+logm pkg enable 1
+logm create 4 1 0 0 "wrap 01"
+logm create 4 1 0 0 "wrap 02"
+logm create 4 1 0 0 "wrap 03"
+logm create 4 1 0 0 "wrap 04"
+logm create 4 1 0 0 "wrap 05"
+logm create 4 1 0 0 "wrap 06"
+logm create 4 1 0 0 "wrap 07"
+logm create 4 1 0 0 "wrap 08"
+wait 500
+logm create 4 1 0 0 "wrap 09"
+logm create 4 1 0 0 "wrap 10"
+logm create 4 1 0 0 "wrap 11"
+logm create 4 1 0 0 "wrap 12"
+logm create 4 1 0 0 "wrap 13"
+logm create 4 1 0 0 "wrap 14"
+logm create 4 1 0 0 "wrap 15"
+logm create 4 1 0 0 "wrap 16"
+wait 500
+logm create 4 1 0 0 "wrap 17"
+logm create 4 1 0 0 "wrap 18"
+logm create 4 1 0 0 "wrap 19"
+logm create 4 1 0 0 "wrap 20"
+logm create 4 1 0 0 "wrap 21"
+logm create 4 1 0 0 "wrap 22"
+logm create 4 1 0 0 "wrap 23"
+logm create 4 1 0 0 "wrap 24"
+wait 500
+logm create 4 1 0 0 "wrap 25"
+logm create 4 1 0 0 "wrap 26"
+logm create 4 1 0 0 "wrap 27"
+logm create 4 1 0 0 "wrap 28"
+logm create 4 1 0 0 "wrap 29"
+logm create 4 1 0 0 "wrap 30"
+wait 500
+log *
+log 3 2
+echo - "*** TEST: unreadable newest entries - found after skipping unreadable entries"
+corrupt 2
+log 2
+echo - "*** TEST: unreadable newest entry - no older entries (the journal was reset)"
+logm CLEAR
+logm create 4 1 0 0 "after clear"
+wait 500
+corrupt 1
+log
 echo "LAST CHECKED LINE"
 bye

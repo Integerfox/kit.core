@@ -43,9 +43,8 @@ static FlashPattern_T flashRatesMs[] = { { OPTION_EXAMPLES_ITC_ASYNCCANCEL_SERVE
 static int                     exitCode_;
 static Kit::EventQueue::Server mbox_;
 static Server                  myServer_( mbox_ );
-static IFlashRequest::SAP      serverSAP_( myServer_, mbox_ );
 static Kit::System::Semaphore  shutdownSignal_;
-static Client                  client_( mbox_, serverSAP_, flashRatesMs, sizeof( flashRatesMs ) / sizeof( flashRatesMs[0] ), shutdownSignal_ );
+static Client                  client_( mbox_, myServer_, mbox_, flashRatesMs, sizeof( flashRatesMs ) / sizeof( flashRatesMs[0] ), shutdownSignal_ );
 
 //
 int runExample( unsigned numCycles ) noexcept

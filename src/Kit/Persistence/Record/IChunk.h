@@ -26,6 +26,30 @@ namespace Record {
     reading and writing the Record's data from/to persistent storage
 
     There is a one-to-one relationship between a IChunk and IRecord instances.
+
+    Read errors and retries:
+        The IChunk instance is responsible for detecting data that is
+        corrupted WITHOUT a transfer error, i.e. data that IMedia::read()
+        reported as successfully read, but that fails the chunk's integrity
+        check (e.g. CRC).  Such data was either corrupted while being
+        transferred (e.g. a bit flipped by noise), or is corrupted in the
+        persistent storage.  The two cases can only be distinguished by
+        reading the data again, so the IChunk instance is REQUIRED to perform
+        bounded, immediate re-reads of data that fails the integrity check
+        BEFORE reporting the failure.  The bound MUST keep the worst-case
+        duration of loadData() short, since the call is synchronous and
+        executes in the Record Server's thread.  Data whose meta-data is not
+        plausible (e.g. erased media) does not need to be re-read.
+
+        The IChunk instance does NOT retry a failed IMedia::read() or
+        IMedia::write() - the IMedia instance owns retrying transfer errors.
+        Writes are not re-tried or verified by the chunk.
+
+        A failure reported by loadData() is therefore treated as final by the
+        layers above IChunk, i.e. they do NOT re-try the load.
+
+        See Kit::Persistence::Record::Chunk::Common for the implementation used
+        by the KIT chunk classes.
  */
 class IChunk
 {
@@ -62,7 +86,9 @@ public:
         a single IMedia storage.
 
         The method returns true if the read operation was successful and that
-        the data is 'valid'; else false is returned
+        the data is 'valid'; else false is returned.  Data that fails the
+        integrity check is re-read before false is returned (see the class
+        description).
      */
     virtual bool loadData( IPayload& destination,
                            Size_T    index = 0 ) noexcept = 0;

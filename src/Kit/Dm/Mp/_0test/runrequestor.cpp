@@ -160,7 +160,8 @@ TEST_CASE( "RunRequestor" )
 
     SECTION( "readStatusAndSync" )
     {
-        ObserverCallback<RunControl> observer( eventQ_ );
+        ObserverCallback<RunControl> observer;
+        observer.setEventQueue( eventQ_ );
 
         // Invalid MP: outputs not updated, but the observer is still synchronized
         REQUIRE( mp_requestor_.readStatusAndSync( status, state, id, observer, &seqNum ) == false );

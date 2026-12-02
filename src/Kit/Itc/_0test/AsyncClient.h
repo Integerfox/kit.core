@@ -21,7 +21,7 @@ class AsyncClient : public Kit::Itc::OpenCloseSync, public ITestResponse
 {
 public:
     static constexpr const char* MYSECT = "_0test";
-    ITestRequest::SAP&           m_serverSAP;
+    Kit::EventQueue::IQueue&     m_serversEventQueue;
     ITestRequest::ReadData_T     m_readPayload;
     ITestResponse::ReadMsg       m_readResponseMsg;
     ITestRequest::WriteData_T    m_writePayload;
@@ -36,15 +36,16 @@ public:
 public:
     /// Constructor
     AsyncClient( Kit::EventQueue::IQueue& clientsEventQueue,
-                 ITestRequest::SAP&       serverSAP,
+                 ITestRequest&            server,
+                 Kit::EventQueue::IQueue& serversEventQueue,
                  Kit::System::ISignable&  testCaseThread,
                  bool                     testAbandon = false ) noexcept
         : Kit::Itc::OpenCloseSync( clientsEventQueue )
-        , m_serverSAP( serverSAP )
+        , m_serversEventQueue( serversEventQueue )
         , m_readPayload()
-        , m_readResponseMsg( *this, clientsEventQueue, serverSAP, m_readPayload )
+        , m_readResponseMsg( *this, clientsEventQueue, server, m_readPayload )
         , m_writePayload( 0 )
-        , m_writeResponseMsg( *this, clientsEventQueue, serverSAP, m_writePayload )
+        , m_writeResponseMsg( *this, clientsEventQueue, server, m_writePayload )
         , m_mainThread( testCaseThread )
         , m_data( 0 )
         , m_opened( false )
@@ -74,7 +75,7 @@ public:
             m_data                   = (uint8_t)( (size_t)( msg.getPayload().args ) );
 
             m_writeResponseMsg.getRequestMsg().getPayload().srcData = m_data;
-            m_serverSAP.post( m_writeResponseMsg.getRequestMsg() );
+            m_serversEventQueue.post( m_writeResponseMsg.getRequestMsg() );
         }
 
         msg.returnToSender();
@@ -119,7 +120,7 @@ public:
         }
 
         // Issue a read request
-        m_serverSAP.post( m_readResponseMsg.getRequestMsg() );
+        m_serversEventQueue.post( m_readResponseMsg.getRequestMsg() );
     }
 };
 

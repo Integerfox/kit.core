@@ -106,18 +106,32 @@ static Kit::Persistence::Record::Chunk::Crc         entriesChunk( entriesFd, ent
 static AppEntryPayload                               memoryEntryBuffer_[MAX_BUFFER_SIZE];
 static Kit::Container::RingBufferMP<AppEntryPayload> entriesBuffer_( mp_elemCount_, memoryEntryBuffer_, MAX_BUFFER_SIZE, false );  // NOTE: Very important to set 'initializeMemory' to false since AppEntryPayload is a class type with vtable pointer
 
+/// The server is constructed BEFORE its event queue (e.g. static construction in a different translation unit)
+struct Fixture_T
+{
+    Server<AppEntryPayload> m_uut;
+    Kit::EventQueue::Server m_eventQueue;
+
+    Fixture_T( EntryRecord& entryRecord )
+        : m_uut( m_eventQueue, entryRecord, entriesBuffer_ )
+        , m_eventQueue()
+    {
+    }
+};
+
 ////////////////////////////////////////////////////////////////////////////////
 TEST_CASE( "Server" )
 {
     KIT_SYSTEM_TRACE_SCOPE( SECT_, "Server test" );
     Kit::System::ShutdownUnitTesting::clearAndUseCounter();
 
-    Kit::EventQueue::Server persistentEventQueue;
-    AppEntryPayload         appPayload;
-    HeadRecord              headRecord( indexRecChunk );
-    EntryRecord             entryRecord( entriesChunk, ENTRY_MAX_SIZE, entriesFd, headRecord );
-    Server<AppEntryPayload> uut( persistentEventQueue, entryRecord, entriesBuffer_ );
-    Kit::System::Thread*    t1 = Kit::System::Thread::create( persistentEventQueue, "UUT" );
+    AppEntryPayload          appPayload;
+    HeadRecord               headRecord( indexRecChunk );
+    EntryRecord              entryRecord( entriesChunk, ENTRY_MAX_SIZE, entriesFd, headRecord );
+    Fixture_T                fixture( entryRecord );
+    Kit::EventQueue::Server& persistentEventQueue = fixture.m_eventQueue;
+    Server<AppEntryPayload>& uut                  = fixture.m_uut;
+    Kit::System::Thread*     t1                   = Kit::System::Thread::create( persistentEventQueue, "UUT" );
     REQUIRE( t1 );
 
     size_t actualEntrySize = entryRecord.getSize();
@@ -167,9 +181,11 @@ TEST_CASE( "Server" )
         REQUIRE( strncmp( appPayload.m_buffer, ENTRY3, strlen( ENTRY3 ) ) == 0 );
 
         appPayload.appSet( "" );
-        IEntry::Marker_T marker2;
-        result = uut.retrieveNext( marker.timestamp, marker, appPayload, marker2 );
+        IEntry::Marker_T marker2 = marker;  // A failed search does NOT change the output marker
+        result                   = uut.retrieveNext( marker.timestamp, marker, appPayload, marker2 );
         REQUIRE( result == false );
+        REQUIRE( marker2.timestamp == marker.timestamp );
+        REQUIRE( marker2.mediaOffset == marker.mediaOffset );
 
         appPayload.appSet( "" );
         IEntry::Marker_T marker4;
@@ -189,6 +205,11 @@ TEST_CASE( "Server" )
         REQUIRE( strncmp( appPayload.m_buffer, ENTRY1, strlen( ENTRY1 ) ) == 0 );
         Size_T expectedMaxIndex = ( ENTRY_REGION_SIZE / actualEntrySize ) - 1;
         REQUIRE( uut.maxIndex() == expectedMaxIndex );
+
+        // An invalid entry index does NOT change the output marker
+        result = uut.retrieveByEntryIndex( expectedMaxIndex + 1, appPayload, marker5 );
+        REQUIRE( result == false );
+        REQUIRE( marker5.timestamp == 1 );
 
         uut.close();
     }

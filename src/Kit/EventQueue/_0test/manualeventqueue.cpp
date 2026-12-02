@@ -89,12 +89,12 @@ public:
     IOpenRequest::OpenMsg*      m_openMsg;
 
     Widget( ManualEventQueue& queue ) noexcept
-        : m_oneShot( *this, &Widget::oneShotExpired, queue )
-        , m_periodic( *this, &Widget::periodicExpired, queue )
-        , m_timerA( *this, &Widget::aExpired, queue )
-        , m_timerB( *this, &Widget::bExpired, queue )
-        , m_timerC( *this, &Widget::cExpired, queue )
-        , m_opener( *this, &Widget::openerExpired, queue )
+        : m_oneShot( *this, &Widget::oneShotExpired )
+        , m_periodic( *this, &Widget::periodicExpired )
+        , m_timerA( *this, &Widget::aExpired )
+        , m_timerB( *this, &Widget::bExpired )
+        , m_timerC( *this, &Widget::cExpired )
+        , m_opener( *this, &Widget::openerExpired )
         , m_oneShotCount( 0 )
         , m_periodicCount( 0 )
         , m_periodicExpiredAt{}
@@ -103,6 +103,17 @@ public:
         , m_queue( queue )
         , m_openMsg( nullptr )
     {
+    }
+
+    /// Binds the timers to the queue (i.e. what a 'real' component does when it is opened/started)
+    void bindTimers() noexcept
+    {
+        m_oneShot.setTimingSource( m_queue );
+        m_periodic.setTimingSource( m_queue );
+        m_timerA.setTimingSource( m_queue );
+        m_timerB.setTimingSource( m_queue );
+        m_timerC.setTimingSource( m_queue );
+        m_opener.setTimingSource( m_queue );
     }
 
     void oneShotExpired() noexcept { m_oneShotCount++; }
@@ -171,6 +182,7 @@ TEST_CASE( "ManualEventQueue" )
     ManualEventQueue queue;
     MockService      service( queue );
     Widget           widget( queue );
+    widget.bindTimers();
 
     SECTION( "idle queue" )
     {

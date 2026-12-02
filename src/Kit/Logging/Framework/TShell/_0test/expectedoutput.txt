@@ -9,6 +9,7 @@
 $ *** TEST: help
 $ bye [<exitcode>]
 bye tshell
+corrupt <n>
 dmr [- <filter>]
 dmr <mpname>
 dmw {<mp-json-obj>}
@@ -50,6 +51,9 @@ log pkg
                        remaining log entries.
   - 'log <skip> <max>' skips the first <skip> entries, then displays at most
                        <max> log entries.
+  - When the newest entry can not be read, it is reported, and the display
+    starts with the newest readable entry (searching a limited number of
+    entries).
   - 'log class' displays classifications IDs and mask status.
   - 'log pkg'   displays packages IDs and mask status.
  
@@ -170,3 +174,138 @@ $ [1] (0:00 00:00:00.000) WARNING-KIT-SYSTEM-SHUTDOWN: persisted entry ONE
 log entries found = 1.
 $ Unable to skip 10 log entries (only found 7 entries.).
 CMD_ERR_CMD_FAILED: [log]
+$ Unable to skip 7 log entries (only found 7 entries.).
+CMD_ERR_CMD_FAILED: [log]
+$ *** TEST: unreadable newest entry
+$ [7] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: bob's your uncle - NOT FILTERED
+[6] (0:00 00:00:00.000) FATAL-KIT-LOGGING-QUEUE_OVERFLOW: NOT-filtered package ID
+[5] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: bob's your uncle
+log entries found = 3.
+$ corrupted
+$ Latest entry [7] could not be read.
+[6] (0:00 00:00:00.000) FATAL-KIT-LOGGING-QUEUE_OVERFLOW: NOT-filtered package ID
+[5] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: bob's your uncle
+log entries found = 2.
+$ Latest entry [7] could not be read.
+[5] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: bob's your uncle
+[4] (0:00 00:00:00.000) WARNING-KIT-DRIVER-START_ERR: persisted entry FOUR
+log entries found = 2.
+$ *** TEST: unreadable newest entries - search limit reached
+$ corrupted
+$ Latest entry [7] and the 3 entries before it could not be read.
+No readable entry found (searched 3 entries).
+CMD_ERR_CMD_FAILED: [log]
+$ *** TEST: no entries (latest timestamp is zero)
+$ Log cleared
+$ No log entries found
+$ *** TEST: wrap the journal (more entries than slots)
+$ Classification IDs: 0x0000000B
+$ Package IDs: 0x00000001
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 01
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 02
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 03
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 04
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 05
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 06
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 07
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 08
+Log Record: added
+$ Waiting for 500 msec ...
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 09
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 10
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 11
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 12
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 13
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 14
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 15
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 16
+Log Record: added
+$ Waiting for 500 msec ...
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 17
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 18
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 19
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 20
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 21
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 22
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 23
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 24
+Log Record: added
+$ Waiting for 500 msec ...
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 25
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 26
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 27
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 28
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 29
+Log Record: added
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 30
+Log Record: added
+$ Waiting for 500 msec ...
+$ [1E] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 30
+[1D] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 29
+[1C] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 28
+[1B] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 27
+[1A] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 26
+[19] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 25
+[18] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 24
+[17] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 23
+[16] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 22
+[15] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 21
+[14] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 20
+[13] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 19
+[12] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 18
+[11] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 17
+[10] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 16
+[F] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 15
+[E] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 14
+[D] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 13
+[C] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 12
+[B] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 11
+[A] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 10
+[9] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 09
+[8] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 08
+[7] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 07
+[6] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 06
+[5] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 05
+log entries found = 26.
+$ [1B] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 27
+[1A] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 26
+log entries found = 2.
+$ *** TEST: unreadable newest entries - found after skipping unreadable entries
+$ corrupted
+$ Latest entry [1E] and the 1 entries before it could not be read.
+[1C] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 28
+[1B] (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: wrap 27
+log entries found = 2.
+$ *** TEST: unreadable newest entry - no older entries (the journal was reset)
+$ Log cleared
+$ 00 00:00:00.000 (INFO) (0:00 00:00:00.000) INFO-KIT-LOGGING-QUEUE_OVERFLOW: after clear
+Log Record: added
+$ Waiting for 500 msec ...
+$ corrupted
+$ Latest entry [1] could not be read.
+log entries found = 0.

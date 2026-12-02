@@ -8,7 +8,6 @@
 
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
-#include "Kit/Itc/SAP.h"
 #include "Kit/Job/IJob.h"
 
 ///
@@ -22,10 +21,6 @@ namespace Job {
  */
 class IManagerRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<IManagerRequest> SAP;
-
 public:
     /// Payload for Message: Start Job
     class StartJobPayload

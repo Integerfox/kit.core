@@ -18,6 +18,16 @@ namespace Persistence {
 namespace Record {
 namespace Journal {
 
+void ReaderSync::setMarker( IEntry::Marker_T& dst, const IEntry::Marker_T& retrieved, bool found ) noexcept
+{
+    // The reset count is always reported, the other fields only when an entry was found (see IReader)
+    if ( found )
+    {
+        dst = retrieved;
+    }
+    dst.resetCount = retrieved.resetCount;
+}
+
 bool ReaderSync::retrieveLatest( IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept
 {
     ReadRequest::LatestPayload     msgPayload( dst );
@@ -40,7 +50,7 @@ bool ReaderSync::retrieveNext( uint64_t               newerThanTimestamp,
     ReadRequest::RetrieveNextMsg msg( *this, msgPayload, srh );
     m_myEventQueue.postSync( msg );
 
-    entryMarker = msgPayload.m_markerEntryRetrieved;
+    setMarker( entryMarker, msgPayload.m_markerEntryRetrieved, msgPayload.m_success );
     return msgPayload.m_success;
 }
 
@@ -56,7 +66,7 @@ bool ReaderSync::retrievePrevious( uint64_t               olderThanTimestamp,
     ReadRequest::RetrievePreviousMsg msg( *this, msgPayload, srh );
     m_myEventQueue.postSync( msg );
 
-    entryMarker = msgPayload.m_markerEntryRetrieved;
+    setMarker( entryMarker, msgPayload.m_markerEntryRetrieved, msgPayload.m_success );
     return msgPayload.m_success;
 }
 
@@ -69,7 +79,7 @@ bool ReaderSync::retrieveByEntryIndex( Size_T            entryIndex,
     ReadRequest::RetrieveByEntryIndexMsg msg( *this, msgPayload, srh );
     m_myEventQueue.postSync( msg );
 
-    entryMarker = msgPayload.m_markerEntryRetrieved;
+    setMarker( entryMarker, msgPayload.m_markerEntryRetrieved, msgPayload.m_success );
     return msgPayload.m_success;
 }
 

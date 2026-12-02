@@ -48,7 +48,6 @@ public:
     Server( Kit::EventQueue::IQueue& myEventQueue,
             uint32_t                 initialFlashRateMs = 500 ) noexcept  // default to 1Hz
         : RateSync( myEventQueue )
-        , Timer( myEventQueue )
         , Kit::Itc::OpenCloseSync( myEventQueue )
         , m_flashRateMs( initialFlashRateMs )
         , m_opened( false )
@@ -65,6 +64,9 @@ public:
             // Housekeeping
             m_opened     = true;
             m_timeMarker = Kit::System::ElapsedTime::milliseconds();
+
+            // Bind the timer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            Timer::setTimingSource( OpenCloseSync::m_eventQueue );
 
             // Start the timer to begin flashing the LED
             // Call the software timer expired function to start the flashing

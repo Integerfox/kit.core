@@ -43,12 +43,6 @@ public:
     {
     }
 
-    /// Constructor
-    ResponseMessage( CLIENT& client, EventQueue::IQueue& clientsEventQueue, SAP<SERVICE>& serverSap, PAYLOAD& payload )
-        : m_client( &client ), m_rh( clientsEventQueue, *this ), m_request( serverSap, payload, m_rh )
-    {
-    }
-
 public:
     /** This method is use to ABANDON the response message. In this context 'abandoned'
         means the client's 'response(msg)' method will NEVER be called.  It does

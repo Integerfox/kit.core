@@ -39,11 +39,24 @@ public:
     {
         uint64_t timestamp;    //!< The timestamp value for the entry (Note: this is free-running counter, i.e. is NOT elapsed based)
         Size_T   mediaOffset;  //!< Offset, within the IMedia storage to the start of the Entry
+        Size_T   entryIndex;   //!< The entry's 'entry index', i.e. the index to use with getByEntryIndex()
+
+        /** The number of times the Journal has been reset (see resetHead()) when
+            the marker was reported.  The timestamps restart at one after a
+            reset, i.e. a timestamp identifies an entry ONLY together with its
+            reset count.  The reset count is NOT persistently stored, i.e. it
+            starts at zero each time the Journal is constructed (typically:
+            each boot cycle).  NOTE: The getXxx() methods ALWAYS set the reset
+            count - EVEN when they fail.
+         */
+        uint32_t resetCount;
 
         /// Constructor
         Marker_T()
             : timestamp( 0 )
             , mediaOffset( 0 )
+            , entryIndex( 0 )
+            , resetCount( 0 )
         {
         }
     };
@@ -55,10 +68,17 @@ public:
         the persistent media.
 
         Returns true if the latest entry is valid and has been read into 'dst';
-        else false is returned.
+        else false is returned, i.e. there are NO entries stored, or the latest
+        entry could not be read.
 
-        NOTE: When getLatest() returns false, this means there are NO entries
-              stored.
+        NOTE: Once the Journal has been started, 'entryMarker' is ALWAYS
+              updated with the latest entry's marker - EVEN when the entry
+              could not be read (the marker is known without reading the
+              entry).  When there are no entries stored, the marker's
+              timestamp is zero.  While the Journal is NOT started (i.e. before
+              start() or after stop()), ONLY the marker's reset count is
+              updated, i.e. its timestamp, media offset, and entry index are
+              NOT changed.
 
         NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst'
               is used as a work buffer when traversing the list.
@@ -66,9 +86,9 @@ public:
     virtual bool getLatest( IPayload& dst, Marker_T& entryMarker ) noexcept = 0;
 
 public:
-    /** This method walks the entire 'list of entries' and returns the next
-        newer entry as specified by the 'newerThan' value.  The traversal
-        starts with the 'beginHereMarker' The method is synchronous in that the
+    /** This method walks the list of entries - starting after the
+        'beginHereMarker' - and returns the next newer entry as specified by
+        the 'newerThan' value.  The method is synchronous in that the
         method does not return until the entry has been 'read' from the persistent
         media.
 
@@ -78,6 +98,14 @@ public:
         NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst'
               is used as a work buffer when traversing the list.
 
+        NOTE: The traversal stops at the latest entry, i.e. it does NOT walk
+              the entire Journal: its duration is bounded by the number of
+              entries between 'beginHereMarker' and the latest entry.
+
+        NOTE: 'entryMarker' is only updated when an entry is found (except its
+              reset count, which is always updated), i.e. on failure it is NOT
+              changed.
+
      */
     virtual bool getNext( uint64_t       newerThanTimestamp,
                           const Marker_T beginHereMarker,
@@ -86,6 +114,13 @@ public:
 
     /** This method is similar to getNext(), except that it returns the next
         oldest entry.
+
+        NOTE: The traversal stops when it passes the oldest entry, i.e. when the
+              timestamps of the entries stop decreasing (the slot before the
+              oldest entry holds the newest entry, or an entry from before a
+              reset): it does NOT walk the entire Journal.  A 'beginHereMarker'
+              with a timestamp of zero has no starting timestamp, i.e. the
+              order is checked from the first entry that is read.
      */
     virtual bool getPrevious( uint64_t       olderThanTimestamp,
                               const Marker_T beginHereMarker,
@@ -119,6 +154,13 @@ public:
 
         Returns true on success; else if an error occurred (e.g. IO error while
         writing) false is returned.
+
+        NOTE: Each call consumes the next timestamp value - EVEN when the add
+              fails.  This means the timestamps of the stored entries are
+              consecutive, except that a failed add leaves a gap, i.e. a reader
+              can detect - and count - the entries that were lost.  The
+              consumed values are not persistently stored, i.e. after a
+              restart the timestamps continue from the latest stored entry.
      */
     virtual bool addEntry( const IPayload& src ) noexcept = 0;
 
@@ -131,6 +173,10 @@ public:
                need to either logical or physical the entries, since the the
                design always guarantees that the latest N entries are persistently
                stored.
+
+         NOTE: A successful reset increments the reset count (see
+               Marker_T::resetCount), i.e. a reader can detect the reset -
+               even after new entries have reused the timestamps.
      */
     virtual bool resetHead() noexcept = 0;
 };

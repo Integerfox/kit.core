@@ -10,9 +10,20 @@
  *----------------------------------------------------------------------------*/
 /** @file */
 
+#include "kit_config.h"
 #include "Kit/TShell/Command/Base.h"
 #include "Kit/Persistence/Record/Journal/IReader.h"
 #include "Kit/Logging/Framework/IApplication.h"
+
+/** The maximum number of entries - preceding an unreadable newest entry - that
+    the 'log' command reads (one at a time, by entry index) to find the newest
+    readable entry.  This bounds the command's duration independently of the
+    Journal's corrupt-entry skip limit (see
+    OPTION_KIT_PERSISTENCE_JOURNAL_ENTRY_RECORD_MAX_CONSECUTIVE_CORRUPT_SKIP).
+ */
+#ifndef OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES
+#define OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES 3
+#endif
 
 ///
 namespace Kit {
@@ -63,6 +74,9 @@ public:
         "                       remaining log entries.\n"
         "  - 'log <skip> <max>' skips the first <skip> entries, then displays at most\n"
         "                       <max> log entries.\n"
+        "  - When the newest entry can not be read, it is reported, and the display\n"
+        "    starts with the newest readable entry (searching a limited number of\n"
+        "    entries).\n"
         "  - 'log class' displays classifications IDs and mask status.\n"
         "  - 'log pkg'   displays packages IDs and mask status.";
 

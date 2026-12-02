@@ -32,16 +32,16 @@ class Client : public IRateResponse, public Kit::Itc::OpenCloseSync, public Kit:
 {
 public:
     /// Constructor
-    Client( Kit::EventQueue::IQueue&             clientsEventQueue,
-            Itc::Synchronous::IRateRequest::SAP& serverSAP,
-            uint32_t                             flashRatesMs[],
-            unsigned                             flashRatesCount,
-            Kit::System::Semaphore&              shutdownSignal )
+    Client( Kit::EventQueue::IQueue&        clientsEventQueue,
+            Itc::Synchronous::IRateRequest& server,
+            Kit::EventQueue::IQueue&        serversEventQueue,
+            uint32_t                        flashRatesMs[],
+            unsigned                        flashRatesCount,
+            Kit::System::Semaphore&         shutdownSignal )
         : Kit::Itc::OpenCloseSync( clientsEventQueue )
-        , Kit::System::Timer( clientsEventQueue )
         , m_shutdownSignal( shutdownSignal )
-        , m_serverSAP( serverSAP )
-        , m_rateResponseMsg( *this, clientsEventQueue, serverSAP, m_ratePayload )
+        , m_serversEventQueue( serversEventQueue )
+        , m_rateResponseMsg( *this, clientsEventQueue, server, m_ratePayload )
         , m_flashRatesMs( flashRatesMs )
         , m_flashRatesCount( flashRatesCount )
         , m_maxNumberOfRequests( 0 )
@@ -60,6 +60,9 @@ public:
             // Housekeeping
             m_opened         = true;
             m_flashRateIndex = 0;
+
+            // Bind the timer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            Timer::setTimingSource( m_eventQueue );
 
             // Get the maximum number of requests from the message payload
             m_maxNumberOfRequests = static_cast<int>( reinterpret_cast<size_t>( msg.getPayload().args ) );
@@ -151,7 +154,7 @@ protected:
         incrementFlashRateIndex();
 
         // Send the request to the server
-        m_serverSAP.post( m_rateResponseMsg.getRequestMsg() );
+        m_serversEventQueue.post( m_rateResponseMsg.getRequestMsg() );
     }
 
     /// Helper
@@ -164,8 +167,8 @@ protected:
     /// Used to signal the main thread that the client has finished its work.
     Kit::System::Semaphore& m_shutdownSignal;
 
-    /// Server Widget's SAP (aka its fully qualified 'handle')
-    Examples::Itc::Synchronous::IRateRequest::SAP& m_serverSAP;
+    /// Server Widget's event queue (i.e. where the server's request messages are posted)
+    Kit::EventQueue::IQueue& m_serversEventQueue;
 
     /// Rate Msg: Payload
     Examples::Itc::Synchronous::IRateRequest::RatePayload_T m_ratePayload;

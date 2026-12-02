@@ -48,7 +48,7 @@ ModelPointBase::ModelPointBase( IModelDatabase& myModelBase,
     // Automagically add myself to the Model Database
     m_modelDatabase.insert_( *this );
 
-    // Make sure that I process the 'transition' to the invalid state
+    // Make sure that I process the 'transition' to the invalid state.  NOTE: This always calls ModelPointBase's implementation (see hookSetInvalid())
     if ( !m_valid )
     {
         hookSetInvalid();

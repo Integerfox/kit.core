@@ -10,7 +10,6 @@
  *----------------------------------------------------------------------------*/
 /** @file */
 
-#include "Kit/Itc/SAP.h"
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
 #include "Kit/Persistence/Record/IPayload.h"
@@ -37,19 +36,21 @@ namespace Journal {
 class ReadRequest
 {
 public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<ReadRequest> SAP;
-
-public:
     /// Payload for Message: RetrieveLatest
     class LatestPayload
     {
     public:
+        /** OUTPUT (response field): The 'marker' associated with the latest
+            entry.  NOTE: Once the Journal has been started, the marker is
+            ALWAYS set - even when the entry could not be read.  While the
+            Journal is NOT started, only its reset count is set, i.e. the
+            other fields keep their previous values (see
+            IReader::retrieveLatest())
+         */
+        IEntry::Marker_T m_markerEntryRetrieved;
+
         /// INPUT/OUTPUT: Memory to hold the retrieved entry
         Kit::Persistence::Record::IPayload& m_entryDst;
-
-        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
-        IEntry::Marker_T m_markerEntryRetrieved;
 
         /** GET results (response field)
             true  = entry was successfully retrieved/found
@@ -79,14 +80,14 @@ public:
         /// INPUT: newer timestamp to search criteria
         uint64_t m_newerThan;
 
+        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
+        IEntry::Marker_T m_markerEntryRetrieved;
+
         /// INPUT/OUTPUT: Memory to hold the retrieved entry
         Kit::Persistence::Record::IPayload& m_entryDst;
 
         /// INPUT: The 'marker' on where to begin searching from
         IEntry::Marker_T& m_beginHereMarker;
-
-        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
-        IEntry::Marker_T m_markerEntryRetrieved;
 
         /** GET results (response field)
             true  = entry was successfully retrieved/found
@@ -116,14 +117,14 @@ public:
         /// INPUT: newer timestamp to search criteria
         uint64_t m_olderThan;
 
+        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
+        IEntry::Marker_T m_markerEntryRetrieved;
+
         /// INPUT: The 'marker' on where to begin searching from
         IEntry::Marker_T& m_beginHereMarker;
 
         /// INPUT/OUTPUT: Memory to hold the retrieved entry
         Kit::Persistence::Record::IPayload& m_entryDst;
-
-        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
-        IEntry::Marker_T m_markerEntryRetrieved;
 
         /** GET results (response field)
             true  = entry was successfully retrieved/found
@@ -150,14 +151,14 @@ public:
     class ByEntryIndexPayload
     {
     public:
-        /// INPUT: entry index
-        Size_T m_index;
+        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
+        IEntry::Marker_T m_markerEntryRetrieved;
 
         /// INPUT/OUTPUT: Memory to hold the retrieved entry
         Kit::Persistence::Record::IPayload& m_entryDst;
 
-        /// OUTPUT (response field): The 'marker' associated with the found/retrieved entry
-        IEntry::Marker_T m_markerEntryRetrieved;
+        /// INPUT: entry index
+        Size_T m_index;
 
         /** GET results (response field)
             true  = entry was successfully retrieved/found
@@ -168,7 +169,7 @@ public:
     public:
         /// Constructor. Use for retrieveByEntryIndex() message
         ByEntryIndexPayload( Kit::Persistence::Record::IPayload& entryDst, Size_T index )
-            : m_index( index ), m_entryDst( entryDst ), m_success( false )
+            : m_entryDst( entryDst ), m_index( index ), m_success( false )
         {
         }
     };

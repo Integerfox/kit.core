@@ -10,7 +10,6 @@
  *----------------------------------------------------------------------------*/
 /** @file */
 
-#include "Kit/Itc/SAP.h"
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
 #include "Kit/Persistence/Record/IPayload.h"
@@ -35,10 +34,6 @@ namespace Journal {
  */
 class LogicalResetRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<LogicalResetRequest> SAP;
-
 public:
     /// Payload for Message
     class Payload

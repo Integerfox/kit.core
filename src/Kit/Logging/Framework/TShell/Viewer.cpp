@@ -86,6 +86,51 @@ static Kit::TShell::Result_T displayPackageInfo( IApplication& appLogInfo, Kit::
     return io ? Kit::TShell::Result_T::CMD_SUCCESS : Kit::TShell::Result_T::CMD_ERR_IO;
 }
 
+/// Result of searching for the newest readable entry
+enum class ProbeResult_T
+{
+    eFOUND,             //!< A readable entry was found
+    eNO_OLDER_ENTRIES,  //!< There are no entries older than the unreadable newest entry
+    eLIMIT_REACHED,     //!< No readable entry within OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES entries
+};
+
+/** Searches - by entry index - for the newest readable entry that precedes the
+    unreadable newest entry 'marker'.  At most
+    OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES entries
+    are read (the search does not depend on the Journal's corrupt-entry skip limit).
+    On success 'logEntry' and 'marker' are updated.  'numUnreadable' returns the
+    number of unreadable entries that were skipped (excluding the newest entry).
+ */
+static ProbeResult_T findNewestReadable( IReader& logReader, EntryData_T& logEntry, IEntry::Marker_T& marker, unsigned& numUnreadable ) noexcept
+{
+    Kit::Persistence::Size_T numSlots  = logReader.maxIndex() + 1;
+    Kit::Persistence::Size_T maxProbes = OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES;
+    if ( maxProbes > numSlots - 1 )
+    {
+        maxProbes = numSlots - 1;
+    }
+
+    Kit::Persistence::Size_T entryIndex = marker.entryIndex;
+    numUnreadable                       = 0;
+    for ( Kit::Persistence::Size_T i = 0; i < maxProbes; i++ )
+    {
+        entryIndex = entryIndex == 0 ? numSlots - 1 : entryIndex - 1;
+        IEntry::Marker_T probe;
+        if ( logReader.retrieveByEntryIndex( entryIndex, logEntry, probe ) )
+        {
+            // An entry that is NOT older than the newest entry precedes the oldest entry (e.g. the Journal was reset)
+            if ( probe.timestamp >= marker.timestamp )
+            {
+                return ProbeResult_T::eNO_OLDER_ENTRIES;
+            }
+            marker = probe;
+            return ProbeResult_T::eFOUND;
+        }
+        numUnreadable++;
+    }
+    return ProbeResult_T::eLIMIT_REACHED;
+}
+
 }  // end anonymous namespace
 // end anonymous namespace
 
@@ -176,15 +221,49 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
     IEntry::Marker_T marker;
     if ( !m_logReader.retrieveLatest( logEntry, marker ) )
     {
-        bool io = context.writeFrame( "No log entries found" );
-        return io ? Kit::TShell::Result_T::CMD_SUCCESS : Kit::TShell::Result_T::CMD_ERR_IO;
+        // A zero timestamp means there are no entries (or the Journal has not been started)
+        if ( marker.timestamp == 0 )
+        {
+            bool io = context.writeFrame( "No log entries found" );
+            return io ? Kit::TShell::Result_T::CMD_SUCCESS : Kit::TShell::Result_T::CMD_ERR_IO;
+        }
+
+        // The latest entry could not be read: report it, and start with the newest readable entry.  NOTE: Unreadable
+        // entries are NOT counted as entries, i.e. <skip> and <max> apply to the readable entries
+        uint64_t      latestTimestamp = marker.timestamp;
+        unsigned      numUnreadable   = 0;
+        ProbeResult_T result          = findNewestReadable( m_logReader, logEntry, marker, numUnreadable );
+        if ( numUnreadable == 0 )
+        {
+            outtext.format( "Latest entry [%" PRIX64 "] could not be read.", latestTimestamp );
+        }
+        else
+        {
+            outtext.format( "Latest entry [%" PRIX64 "] and the %u entries before it could not be read.", latestTimestamp, numUnreadable );
+        }
+        if ( !context.writeFrame( outtext ) )
+        {
+            return Kit::TShell::Result_T::CMD_ERR_IO;
+        }
+
+        if ( result == ProbeResult_T::eNO_OLDER_ENTRIES )
+        {
+            return writeLastFrame( context, "log entries found = 0." );
+        }
+        if ( result == ProbeResult_T::eLIMIT_REACHED )
+        {
+            outtext.format( "No readable entry found (searched %u entries).", numUnreadable );
+            context.writeFrame( outtext );
+            return Kit::TShell::Result_T::CMD_ERR_CMD_FAILED;
+        }
     }
 
-    // Skip over entries to display WHEN not starting with the latest
+    // Skip over entries to display WHEN not starting with the latest.  NOTE: There is nothing to display when ANY skip
+    // fails - including the last one (the entry before the oldest entry does not exist)
     for ( size_t i = 0; i < startNth; ++i )
     {
         Kit::Persistence::Record::Journal::IEntry::Marker_T previousMarker;
-        if ( !m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker ) && ( i + 1 ) < startNth )
+        if ( !m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker ) )
         {
             outtext.format( "Unable to skip %" PRIu32 " log entries (only found %" PRIu32 " entries.).",
                             static_cast<uint32_t>( startNth ),
@@ -210,7 +289,11 @@ Kit::TShell::Result_T Viewer::execute( Kit::TShell::IContext& context, char* cmd
         io &= context.writeFrame( outtext );
         ++entriesDisplayed;
 
-        // Get the next older entry
+        // Get the next older entry - NOT after the last requested entry (it would read at least one more entry)
+        if ( i + 1 >= maxCount )
+        {
+            break;
+        }
         Kit::Persistence::Record::Journal::IEntry::Marker_T previousMarker;
         if ( !m_logReader.retrievePrevious( marker.timestamp, marker, logEntry, previousMarker ) )
         {

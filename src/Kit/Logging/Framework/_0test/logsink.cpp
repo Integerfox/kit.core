@@ -53,6 +53,19 @@ public:
 }  // end anonymous namespace
 ////////////////////////////////////////////////////////////////////////////////
 
+/// The sink is constructed BEFORE its event queue (e.g. static construction in a different translation unit)
+struct Fixture_T
+{
+    MyUtt            m_uut;
+    ManualEventQueue m_eventQueue;
+
+    Fixture_T( Kit::Container::RingBufferMPAllocate<EntryData_T, NUM_LOG_ENTRIES + 1>& logFifo )
+        : m_uut( m_eventQueue, logFifo )
+        , m_eventQueue()
+    {
+    }
+};
+
 static void addEntries( Kit::Container::RingBufferMP<EntryData_T>& logFifo, unsigned numEntries, unsigned firstTimestamp = 0 )
 {
     EntryData_T entry;
@@ -84,8 +97,9 @@ TEST_CASE( "LogSink" )
     Kit::Dm::ModelDatabase                                                     modelDb;
     Kit::Dm::Mp::Uint32                                                        mp_logFifoCount_( modelDb, "logFIFO" );
     Kit::Container::RingBufferMPAllocate<EntryData_T, ( NUM_LOG_ENTRIES + 1 )> logFifo( mp_logFifoCount_, false );  // IMPORTANT: Must set the initialize-memory flag to FALSE since the EntryData_T type has a non-trivial constructor
-    ManualEventQueue                                                           eventQueue;
-    MyUtt                                                                      uut( eventQueue, logFifo );
+    Fixture_T                                                                  fixture( logFifo );
+    ManualEventQueue&                                                          eventQueue = fixture.m_eventQueue;
+    MyUtt&                                                                     uut        = fixture.m_uut;
     mp_logFifoCount_.setInvalid();
 
     SECTION( "open/close - redundant calls succeed" )
