@@ -109,6 +109,11 @@ static void reportJournalReset( Kit::TShell::IContext& context, Kit::Text::IStri
     On success 'logEntry' and 'marker' are updated.  'numUnreadable' returns the
     number of unreadable entries that were skipped (excluding the newest entry).
     The search stops when the Journal's reset count no longer matches 'marker'.
+
+    KNOWN LIMITATION: The search relies on the timestamp order to stop at the
+    oldest entry, i.e. when the first entry after a Journal reset is unreadable
+    AND failed adds have left a timestamp gap after it, an entry from before the
+    reset can be returned (see the Kit::Persistence::Record::Journal README).
  */
 static ProbeResult_T findNewestReadable( IReader& logReader, EntryData_T& logEntry, IEntry::Marker_T& marker, unsigned& numUnreadable ) noexcept
 {

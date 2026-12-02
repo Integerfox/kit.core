@@ -73,6 +73,18 @@ Here is a simplified class diagram for the Journal namespace
     one. This is what allows `getPrevious()` to stop at the oldest entry
     instead of returning entries left over from before a reset.
 
+  - **KNOWN LIMITATION**: The boundary between the entries stored since the
+    last reset and the entries left over from before it is derived from the
+    timestamp order only (it is not persistently stored). When the first
+    entry after a reset is unreadable (i.e. corrupt) **and** failed adds have
+    left a timestamp gap after it, an entry from before the reset can have a
+    smaller timestamp than the entries stored after the reset. In that case
+    `getPrevious()` (when skipping the corrupt entry) and the TShell `log`
+    viewer (when the newest entries cannot be read) can return the entry from
+    before the reset as if it were an older entry. The reset count does not
+    detect this, because a read reports the *current* reset count, not the
+    reset count from when the entry was written.
+
   - Each entry's `Marker_T` also reports its *entry index*, i.e. the index to
     use with `getByEntryIndex()`. Once the Journal has been started, the latest
     entry's marker is always reported by `getLatest()` - even when the latest

@@ -121,6 +121,11 @@ public:
               reset): it does NOT walk the entire Journal.  A 'beginHereMarker'
               with a timestamp of zero has no starting timestamp, i.e. the
               order is checked from the first entry that is read.
+
+        KNOWN LIMITATION: When the first entry after a reset is corrupt AND
+              failed adds have left a timestamp gap after it, skipping the
+              corrupt entry can return an entry from before the reset (see the
+              Journal README).
      */
     virtual bool getPrevious( uint64_t       olderThanTimestamp,
                               const Marker_T beginHereMarker,
