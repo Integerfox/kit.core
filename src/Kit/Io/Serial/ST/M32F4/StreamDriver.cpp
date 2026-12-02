@@ -41,9 +41,12 @@ StreamDriverBase::StreamDriverBase( Kit::Container::RingBuffer<uint8_t>& txBuffe
     , m_errorCallback( errorCallback )
     , m_txWaiterPtr( nullptr )
     , m_rxWaiterPtr( nullptr )
+    , m_uartIrqNum( static_cast<IRQn_Type>( 0 ) )
     , m_txBuffer( txBuffer )
     , m_rxBuffer( rxBuffer )
     , m_errCount( 0 )
+    , m_txSize( 0 )
+    , m_rxActive( false )
 {
 }
 
@@ -89,6 +92,12 @@ bool StreamDriverBase::start( IRQn_Type           uartIrqNum,
 
 void StreamDriverBase::stop( void ) noexcept
 {
+    // Nothing to do if not started
+    if ( m_uartHdl == nullptr )
+    {
+        return;
+    }
+
     // Stop any in-progress transactions
     HAL_UART_Abort_IT( m_uartHdl );
 
@@ -244,14 +253,24 @@ bool StreamDriverBase::available( void ) const noexcept
 
 size_t StreamDriverBase::getRXErrorsCounts( bool clearCount ) noexcept
 {
+    // The UART IRQ number is only valid - and the ISR can only update the
+    // counter - while the driver is started
+    bool started = m_uartHdl != nullptr;
+
     // INTERRUPT/CRITICAL SECTION: Get RX Framing Error counts
-    ENTER_CRITICAL_SECTION();
+    if ( started )
+    {
+        ENTER_CRITICAL_SECTION();
+    }
     size_t count = m_errCount;
     if ( clearCount )
     {
         m_errCount = 0;
     }
-    EXIT_CRITICAL_SECTION();
+    if ( started )
+    {
+        EXIT_CRITICAL_SECTION();
+    }
 
     return count;
 }

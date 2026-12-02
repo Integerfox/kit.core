@@ -41,7 +41,7 @@ class InputOutput : public Kit::Io::IInputOutput
 {
 public:
     /// Constructor.  The driver must outlive this object.
-    InputOutput( StreamDriverBase& driver ) noexcept;
+    explicit InputOutput( StreamDriverBase& driver ) noexcept;
 
     /// Destructor
     ~InputOutput( void );

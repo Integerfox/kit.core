@@ -1,0 +1,58 @@
+#ifndef KIT_IO_SERIAL_ST_M32F4_TEST_MOCKHALTEST_H_
+#define KIT_IO_SERIAL_ST_M32F4_TEST_MOCKHALTEST_H_
+/*------------------------------------------------------------------------------
+ * Copyright Integer Fox Authors
+ *
+ * Distributed under the BSD 3 Clause License. See the license agreement at:
+ * https://github.com/Integerfox/kit.core/blob/main/LICENSE
+ *
+ * Redistributions of the source code must retain the above copyright notice.
+ *----------------------------------------------------------------------------*/
+/** @file */
+
+#include "MockHal.h"
+
+namespace MockHal {
+
+/// Callback registration that the mock HAL rejects
+enum class Fail
+{
+    none,
+    txComplete,
+    rxEvent,
+    error
+};
+
+/// Registration to fail (Fail::none permits all registrations)
+extern Fail failRegistration;
+/// Number of HAL_UART_Abort_IT calls
+extern unsigned abortCount;
+/// Number of HAL_UART_Transmit_IT calls (including rejected calls)
+extern unsigned transmitCount;
+/// Number of HAL_UARTEx_ReceiveToIdle_IT calls (including rejected calls)
+extern unsigned receiveCount;
+/// Number of HAL_NVIC_DisableIRQ calls
+extern unsigned nvicDisableCount;
+/// Number of HAL_NVIC_EnableIRQ calls
+extern unsigned nvicEnableCount;
+
+/// Reset the observations and failure injection before each test section.
+void resetMock();
+
+/// Initialize an idle UART handle that uses the specified registers.
+void initHandle( UART_HandleTypeDef& handle, USART_TypeDef& registers );
+
+/// Model the transmit-complete interrupt of the in-progress transmit.
+void completeTransmit( UART_HandleTypeDef& handle );
+
+/** Model a receive-to-idle event: copies 'data' (truncated to the armed
+    buffer size) into the armed receive buffer and invokes the registered
+    callback.  Returns the number of bytes delivered (zero when the receiver
+    is not armed).
+ */
+uint16_t receive( UART_HandleTypeDef& handle, const char* data );
+
+/// Model an error interrupt that terminates the in-progress reception.
+void error( UART_HandleTypeDef& handle );
+}
+#endif

@@ -33,8 +33,9 @@ namespace ST {
 ///
 namespace M32F4 {
 
-/** This concrete class implements a non-busy-wait blocking Transmit/Receive Stream
-    UART driver with a SOFTWARE FIFO.
+/** This abstract base class implements a non-busy-wait blocking Transmit/Receive
+    Stream UART driver with a SOFTWARE FIFO.  The concrete StreamDriver<INSTANCE>
+    child class routes the HAL UART callbacks to the started driver instance.
 
     This driver ASSUMES that at most there is only ONE client (per TX/RX operations)
     attempting to use the driver at any given time.  The TX and RX clients can
@@ -74,11 +75,10 @@ public:
         RESPONSIBLE for performing the low level initialization (Baud Rate,
         framing, etc.) of the UART BEFORE this method is called. For the
         application to change the Baud rate, framing, etc - it must first stop
-        the driver and then restart it.  Returns false if the HAL callbacks
-        could not be registered.
-
-        Note: Called by the child class - but only when the driver is NOT yet
-        started.
+        the driver and then restart it.  Calling start() on a started driver
+        implicitly stops it first.  Returns false if the HAL callbacks could
+        not be registered (e.g. the UART is not idle); the driver is left
+        stopped.
      */
     virtual bool start( IRQn_Type           uartIrqNum,
                         UART_HandleTypeDef* uartHdl ) noexcept;
@@ -86,8 +86,7 @@ public:
     /** This method will stop/disable the driver.  The driver can be restarted
         by call start() again.  The state of the contents of the outbound buffer
         and the byte(s) 'in transmit' when the driver is stop is undetermined.
-
-        Note: Called by the child class - but only when the driver is started.
+        Calling stop() on a driver that is not started does nothing.
      */
     virtual void stop( void ) noexcept;
 
@@ -202,8 +201,10 @@ public:
     {
     }
 
+    /// Destructor.  Stops the driver
     ~StreamDriver() noexcept override { stop(); }
 
+    /// See StreamDriverBase::start()
     bool start( IRQn_Type           uartIrqNum,
                 UART_HandleTypeDef* uartHdl ) noexcept override
     {
@@ -219,14 +220,12 @@ public:
         return true;
     }
 
+    /// See StreamDriverBase::stop()
     void stop() noexcept override
     {
         StreamDriver* expected = this;
         g_instance.compare_exchange_strong( expected, nullptr );
-        if ( m_uartHdl != nullptr )
-        {
-            StreamDriverBase::stop();
-        }
+        StreamDriverBase::stop();
     }
 
 private:
