@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -47,7 +47,8 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#namespaces">Namespaces</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#define-members">Macros</a>  </div>
   <div class="headertitle"><div class="title">Viewer.h File Reference</div></div>
 </div><!--header-->
 <div class="contents">
@@ -56,7 +57,7 @@ $(function() {
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" frameborder="0" src="_viewer_8h__incl.svg" width="3426" height="856"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="_viewer_8h__incl.svg" width="3518" height="856"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="_viewer_8h_source.html">Go to the source code of this file.</a></p>
@@ -81,11 +82,35 @@ Namespaces</h2></td></tr>
 <tr class="memitem:namespace_kit_1_1_logging_1_1_framework_1_1_t_shell" id="r_namespace_kit_1_1_logging_1_1_framework_1_1_t_shell"><td class="memItemLeft" align="right" valign="top">namespace &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespace_kit_1_1_logging_1_1_framework_1_1_t_shell.html">Kit::Logging::Framework::TShell</a></td></tr>
 <tr class="memdesc:namespace_kit_1_1_logging_1_1_framework_1_1_t_shell"><td class="mdescLeft">&#160;</td><td class="mdescRight">The '<a class="el" href="namespace_kit_1_1_logging_1_1_framework_1_1_t_shell.html" title="The &#39;TShell&#39; namespace contains TShell command(s), infra-structure, etc. to view and manage Log entri...">TShell</a>' namespace contains <a class="el" href="namespace_kit_1_1_logging_1_1_framework_1_1_t_shell.html" title="The &#39;TShell&#39; namespace contains TShell command(s), infra-structure, etc. to view and manage Log entri...">TShell</a> command(s), infra-structure, etc. to view and manage Log entries. <br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:a9a84c30988121b110cbe66d4f2ddac06" id="r_a9a84c30988121b110cbe66d4f2ddac06"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9a84c30988121b110cbe66d4f2ddac06">OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES</a>&#160;&#160;&#160;3</td></tr>
+<tr class="memdesc:a9a84c30988121b110cbe66d4f2ddac06"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum number of entries - preceding an unreadable newest entry - that the 'log' command reads (one at a time, by entry index) to find the newest readable entry.  <br /></td></tr>
+<tr class="separator:a9a84c30988121b110cbe66d4f2ddac06"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="a9a84c30988121b110cbe66d4f2ddac06" name="a9a84c30988121b110cbe66d4f2ddac06"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9a84c30988121b110cbe66d4f2ddac06">&#9670;&#160;</a></span>OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define OPTION_KIT_LOGGING_FRAMEWORK_TSHELL_VIEWER_MAX_UNREADABLE_PROBES&#160;&#160;&#160;3</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The maximum number of entries - preceding an unreadable newest entry - that the 'log' command reads (one at a time, by entry index) to find the newest readable entry. </p>
+<p>This bounds the command's duration independently of the Journal's corrupt-entry skip limit (see OPTION_KIT_PERSISTENCE_JOURNAL_ENTRY_RECORD_MAX_CONSECUTIVE_CORRUPT_SKIP). </p>
+
+</div>
+</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

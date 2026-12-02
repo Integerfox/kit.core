@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -181,6 +181,9 @@ Functions</h2></td></tr>
 <tr class="memitem:aaaf10d7b2ba64ba90e57bdd88c1ea666" id="r_aaaf10d7b2ba64ba90e57bdd88c1ea666"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaaf10d7b2ba64ba90e57bdd88c1ea666">enableScheduling</a> () noexcept</td></tr>
 <tr class="memdesc:aaaf10d7b2ba64ba90e57bdd88c1ea666"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function is used to initiate thread scheduling.  <br /></td></tr>
 <tr class="separator:aaaf10d7b2ba64ba90e57bdd88c1ea666"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a43f2a284e92f06aab150fadda7b509c6" id="r_a43f2a284e92f06aab150fadda7b509c6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_kit_1_1_system_1_1_thread.html">Thread</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a43f2a284e92f06aab150fadda7b509c6">getBlockableThread</a> () noexcept</td></tr>
+<tr class="memdesc:a43f2a284e92f06aab150fadda7b509c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function returns the calling thread if the caller can block, i.e.  <br /></td></tr>
+<tr class="separator:a43f2a284e92f06aab150fadda7b509c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a09af4e2eba5e8a0b986cebe0d2bbe9cb" id="r_a09af4e2eba5e8a0b986cebe0d2bbe9cb"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09af4e2eba5e8a0b986cebe0d2bbe9cb">initialize</a> () noexcept</td></tr>
 <tr class="memdesc:a09af4e2eba5e8a0b986cebe0d2bbe9cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function initializes the KIT C++ class library.  <br /></td></tr>
 <tr class="separator:a09af4e2eba5e8a0b986cebe0d2bbe9cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -290,6 +293,37 @@ Functions</h2></td></tr>
 <p>This function is used to initiate thread scheduling. </p>
 <p>The semantics of this call is that thread scheduling is guarantied to occur AFTER this call. However thread scheduling could have already begun/started PRIOR to this call. The actual behavior is platform specific.</p>
 <p>NOTE: This function MAY or MAY NOT return. The specific behavior is platform specific. It is the application's responsible to properly handle the function's 'return behavior' </p>
+
+</div>
+</div>
+<a id="a43f2a284e92f06aab150fadda7b509c6" name="a43f2a284e92f06aab150fadda7b509c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a43f2a284e92f06aab150fadda7b509c6">&#9670;&#160;</a></span>getBlockableThread()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="class_kit_1_1_system_1_1_thread.html">Thread</a> * Kit::System::getBlockableThread </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>This function returns the calling thread if the caller can block, i.e. </p>
+<p>it is a KIT thread AND scheduling has been enabled (see <a class="el" href="#a9aa4f2aa7d6133fc710a14cfc1a56f2f" title="This function returns true if scheduling has enabled using the enableScheduling() functions.">isSchedulingEnabled()</a>). Otherwise nullptr is returned. This function is intended for code (e.g. drivers) that can be called from a non-KIT thread and/or before scheduling has been enabled, and that must only block (e.g. <a class="el" href="class_kit_1_1_system_1_1_thread.html#a6aad4e1a48414c26ecb60b2c1a72ee1e" title="This method causes the CURRENT thread to wait until its &#39;thread semaphore&#39; is signal/set.">Thread::wait()</a>) when the caller can block.</p>
+<p>NOTE: Before scheduling has been enabled the platform's 'current thread' is not necessarily the caller (e.g. on <a class="el" href="namespace_kit_1_1_system_1_1_free_r_t_o_s.html" title="Concrete implementation of the platform specific classes/features of the Kit::System namespace interf...">FreeRTOS</a> it is the highest priority task created so far) - so no caller can block.</p>
+<p>NOTE: This function must only be called from thread context, i.e. NOT from an ISR. When called from an ISR it returns the interrupted thread - which can not block on behalf of the ISR.</p>
+<p>NOTE: The default implementation is provided in the Thread2.cpp file. A build (e.g. a unit test) can provide its own implementation by excluding the file, i.e. 'src/Kit/System &gt; Thread2.cpp' in its libdirs.b file. </p>
 
 </div>
 </div>
@@ -467,7 +501,7 @@ o This method should only be called ONCE!
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

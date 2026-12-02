@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -46,6 +46,7 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
+<a href="#pro-types">Protected Types</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common-members.html">List of all members</a>  </div>
@@ -72,6 +73,15 @@ $(function() {
 <div class="center"><iframe scrolling="no" frameborder="0" src="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common__coll__graph.svg" width="475" height="176"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-types" name="pro-types"></a>
+Protected Types</h2></td></tr>
+<tr class="memitem:a945addf1d255c8bdbb41e256b3474dca" id="r_a945addf1d255c8bdbb41e256b3474dca"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a945addf1d255c8bdbb41e256b3474dca">ReadResult_T</a> { <a class="el" href="#a945addf1d255c8bdbb41e256b3474dcaa44b3a48aaec46075c97d96b40e8dd9a8">eVALID</a>
+, <a class="el" href="#a945addf1d255c8bdbb41e256b3474dcaabe6775a5a187184d7f155d88ffae83f5">eFAILED</a>
+, <a class="el" href="#a945addf1d255c8bdbb41e256b3474dcaa8aef1e7d3dbb34edd86b933a235c9f57">eEDC_MISMATCH</a>
+ }</td></tr>
+<tr class="memdesc:a945addf1d255c8bdbb41e256b3474dca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of a single read of a chunk.  <a href="#a945addf1d255c8bdbb41e256b3474dca">More...</a><br /></td></tr>
+<tr class="separator:a945addf1d255c8bdbb41e256b3474dca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
 <tr class="memitem:a4be0127cbe37f1fc9172bab5e181ed5d" id="r_a4be0127cbe37f1fc9172bab5e181ed5d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4be0127cbe37f1fc9172bab5e181ed5d">Common</a> (<a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html">IMedia</a> &amp;media, <a class="el" href="class_kit_1_1_checksum_1_1_i_edc.html">Kit::Checksum::IEdc</a> &amp;edc, uint8_t *workBuffer, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> workBufferSize) noexcept</td></tr>
@@ -86,6 +96,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:af591d66a7bfd8ba2ab47abef92fc0dda" id="r_af591d66a7bfd8ba2ab47abef92fc0dda"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af591d66a7bfd8ba2ab47abef92fc0dda">readChunk</a> (<a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html">IMedia</a> &amp;media, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> index, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> headerLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> expectedDataLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> &amp;dataLen) noexcept</td></tr>
 <tr class="memdesc:af591d66a7bfd8ba2ab47abef92fc0dda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method that reads an entire chunk (header + record data + EDC) from 'media' at 'index' into m_workBuffer and validates its EDC.  <br /></td></tr>
 <tr class="separator:af591d66a7bfd8ba2ab47abef92fc0dda"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a22cda14cf729a10ec4c6e077076c27b2" id="r_a22cda14cf729a10ec4c6e077076c27b2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="#a945addf1d255c8bdbb41e256b3474dca">ReadResult_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22cda14cf729a10ec4c6e077076c27b2">readChunkOnce</a> (<a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html">IMedia</a> &amp;media, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> index, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> headerLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> expectedDataLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> &amp;dataLen) noexcept</td></tr>
+<tr class="memdesc:a22cda14cf729a10ec4c6e077076c27b2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: reads and validates a chunk ONCE. See <a class="el" href="#af591d66a7bfd8ba2ab47abef92fc0dda" title="Helper method that reads an entire chunk (header + record data + EDC) from &#39;media&#39; at &#39;index&#39; into m_...">readChunk()</a>  <br /></td></tr>
+<tr class="separator:a22cda14cf729a10ec4c6e077076c27b2"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e0d0a8f7704415d43768812e34947cc" id="r_a8e0d0a8f7704415d43768812e34947cc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e0d0a8f7704415d43768812e34947cc">resetChunkOnBadData</a> ()</td></tr>
 <tr class="memdesc:a8e0d0a8f7704415d43768812e34947cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method. Encapsulates actions that occur when there is NO VALID data.  <br /></td></tr>
 <tr class="separator:a8e0d0a8f7704415d43768812e34947cc"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -136,9 +149,43 @@ Additional Inherited Members</h2></td></tr>
 <ul>
 <li>All child classes will use a checksum to detect corrupted data.</li>
 <li>There is sufficiently large temporary buffer to hold a <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Record</a>'s data plus ALL of the chunk's meta data (i.e. the entire chunk is assembled in the buffer so it can be transferred with a single <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> call). Note: The <a class="el" href="private___8h.html">private_.h</a> header file provides a default buffer. See <a class="el" href="private___8h.html">private_.h</a> for additional details about the default buffer.</li>
-<li>Some of helper methods (e.g. <a class="el" href="#a5b2bd4554ca3716d6f79515fe1574f66" title="Helper method.">pushToRecord()</a> and <a class="el" href="#a3db5de7509bdfa69dc60bccce19003a5" title="Helper method.">pullFromRecord()</a>) are virtual wrapper methods. By having a virtual wrapper - pushing/pulling to/from the data record facilitates future child classes to extend existing chunk classes with the ability to decrypt/encrypt the record data </li>
+<li>Some of helper methods (e.g. <a class="el" href="#a5b2bd4554ca3716d6f79515fe1574f66" title="Helper method.">pushToRecord()</a> and <a class="el" href="#a3db5de7509bdfa69dc60bccce19003a5" title="Helper method.">pullFromRecord()</a>) are virtual wrapper methods. By having a virtual wrapper - pushing/pulling to/from the data record facilitates future child classes to extend existing chunk classes with the ability to decrypt/encrypt the record data</li>
+<li><a class="el" href="#af591d66a7bfd8ba2ab47abef92fc0dda" title="Helper method that reads an entire chunk (header + record data + EDC) from &#39;media&#39; at &#39;index&#39; into m_...">readChunk()</a> implements the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_chunk.html" title="This abstract class defines the interface for managing a &#39;chunk&#39;.">IChunk</a> requirement to re-read data that fails the integrity check (see OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES). </li>
 </ul>
-</div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
+</div><h2 class="groupheader">Member Enumeration Documentation</h2>
+<a id="a945addf1d255c8bdbb41e256b3474dca" name="a945addf1d255c8bdbb41e256b3474dca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a945addf1d255c8bdbb41e256b3474dca">&#9670;&#160;</a></span>ReadResult_T</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">enum class <a class="el" href="#a945addf1d255c8bdbb41e256b3474dca">Kit::Persistence::Record::Chunk::Common::ReadResult_T</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">strong</span><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Result of a single read of a chunk. </p>
+<table class="fieldtable">
+<tr><th colspan="2">Enumerator</th></tr><tr><td class="fieldname"><a id="a945addf1d255c8bdbb41e256b3474dcaa44b3a48aaec46075c97d96b40e8dd9a8" name="a945addf1d255c8bdbb41e256b3474dcaa44b3a48aaec46075c97d96b40e8dd9a8"></a>eVALID&#160;</td><td class="fielddoc"><p>The chunk is valid. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a945addf1d255c8bdbb41e256b3474dcaabe6775a5a187184d7f155d88ffae83f5" name="a945addf1d255c8bdbb41e256b3474dcaabe6775a5a187184d7f155d88ffae83f5"></a>eFAILED&#160;</td><td class="fielddoc"><p>A media read failed, or the stored data length is out of range. </p>
+</td></tr>
+<tr><td class="fieldname"><a id="a945addf1d255c8bdbb41e256b3474dcaa8aef1e7d3dbb34edd86b933a235c9f57" name="a945addf1d255c8bdbb41e256b3474dcaa8aef1e7d3dbb34edd86b933a235c9f57"></a>eEDC_MISMATCH&#160;</td><td class="fielddoc"><p>The chunk was read, but its EDC check failed. </p>
+</td></tr>
+</table>
+
+</div>
+</div>
+<h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a4be0127cbe37f1fc9172bab5e181ed5d" name="a4be0127cbe37f1fc9172bab5e181ed5d"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a4be0127cbe37f1fc9172bab5e181ed5d">&#9670;&#160;</a></span>Common()</h2>
 
@@ -301,7 +348,54 @@ Additional Inherited Members</h2></td></tr>
 <p>The chunk layout in m_workBuffer is: </p><pre class="fragment">[header: 'headerLen' bytes][record data: 'dataLen' bytes][EDC]
 </pre><p> The LAST field of the header MUST be the Size_T record data length.</p>
 <p>The 'expectedDataLen' is used to read the entire chunk with a SINGLE <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html#a1ee5066be93933f19725c0e3f9a0269a" title="This method reads &#39;bytesToRead&#39; bytes from the media at the specified offset.">IMedia::read()</a> call. Additional reads are only issued when the stored data length is larger than 'expectedDataLen', or when the single read fails (e.g. the media is shorter than the expected chunk length).</p>
+<p>When the chunk is transferred successfully, but its EDC check fails, the chunk is re-read up to OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES times.</p>
 <p>Returns true and sets 'dataLen' if the chunk is valid; else false is returned. NOTE: m_workBuffer is overwritten, i.e. any previous chunk (or pointers into it) are invalidated. </p>
+
+</div>
+</div>
+<a id="a22cda14cf729a10ec4c6e077076c27b2" name="a22cda14cf729a10ec4c6e077076c27b2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22cda14cf729a10ec4c6e077076c27b2">&#9670;&#160;</a></span>readChunkOnce()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="#a945addf1d255c8bdbb41e256b3474dca">ReadResult_T</a> Kit::Persistence::Record::Chunk::Common::readChunkOnce </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html">IMedia</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>media</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a></td>          <td class="paramname"><span class="paramname"><em>index</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a></td>          <td class="paramname"><span class="paramname"><em>headerLen</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a></td>          <td class="paramname"><span class="paramname"><em>expectedDataLen</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>dataLen</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Helper method: reads and validates a chunk ONCE. See <a class="el" href="#af591d66a7bfd8ba2ab47abef92fc0dda" title="Helper method that reads an entire chunk (header + record data + EDC) from &#39;media&#39; at &#39;index&#39; into m_...">readChunk()</a> </p>
 
 </div>
 </div>
@@ -478,7 +572,7 @@ Additional Inherited Members</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

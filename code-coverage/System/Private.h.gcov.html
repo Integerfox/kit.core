@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryMed">50.0&nbsp;%</td>
@@ -106,15 +106,15 @@
 <span id="L44"><span class="lineNum">      44</span>                 :             : {</span>
 <span id="L45"><span class="lineNum">      45</span>                 :             : public:</span>
 <span id="L46"><span class="lineNum">      46</span>                 :             :     ///</span>
-<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">         182 :     NeverDestroyed() noexcept</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">         184 :     NeverDestroyed() noexcept</span></span>
 <span id="L48"><span class="lineNum">      48</span>                 :             :     {</span>
 <span id="L49"><span class="lineNum">      49</span>                 :             :         static_assert( std::is_trivially_destructible&lt;NeverDestroyed&gt;::value,</span>
 <span id="L50"><span class="lineNum">      50</span>                 :             :                        &quot;NeverDestroyed&lt;T&gt; must stay trivially destructible - do NOT add a destructor&quot; );</span>
-<span id="L51"><span class="lineNum">      51</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 182 times"> + </span>]:<span class="tlaGNC">         182 :         ::new ( m_storage ) T();</span></span>
-<span id="L52"><span class="lineNum">      52</span>                 :<span class="tlaGNC">         182 :     }</span></span>
+<span id="L51"><span class="lineNum">      51</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 184 times"> + </span>]:<span class="tlaGNC">         184 :         ::new ( m_storage ) T();</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :<span class="tlaGNC">         184 :     }</span></span>
 <span id="L53"><span class="lineNum">      53</span>                 :             : </span>
 <span id="L54"><span class="lineNum">      54</span>                 :             :     /// Returns the wrapped instance</span>
-<span id="L55"><span class="lineNum">      55</span>                 :<span class="tlaGNC">     6272328 :     T&amp; get() noexcept { return *reinterpret_cast&lt;T*&gt;( m_storage ); }</span></span>
+<span id="L55"><span class="lineNum">      55</span>                 :<span class="tlaGNC">     2434791 :     T&amp; get() noexcept { return *reinterpret_cast&lt;T*&gt;( m_storage ); }</span></span>
 <span id="L56"><span class="lineNum">      56</span>                 :             : </span>
 <span id="L57"><span class="lineNum">      57</span>                 :             : protected:</span>
 <span id="L58"><span class="lineNum">      58</span>                 :             :     /// Raw memory for the class</span>

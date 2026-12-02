@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryMed">50.0&nbsp;%</td>
@@ -81,25 +81,25 @@
 <span id="L19"><span class="lineNum">      19</span>                 :             : namespace Command {</span>
 <span id="L20"><span class="lineNum">      20</span>                 :             : </span>
 <span id="L21"><span class="lineNum">      21</span>                 :             : </span>
-<span id="L22"><span class="lineNum">      22</span>                 :<span class="tlaGNC">           2 : Result_T Wait::execute( IContext&amp; context, char* cmdString ) noexcept</span></span>
+<span id="L22"><span class="lineNum">      22</span>                 :<span class="tlaGNC">          10 : Result_T Wait::execute( IContext&amp; context, char* cmdString ) noexcept</span></span>
 <span id="L23"><span class="lineNum">      23</span>                 :             : {</span>
-<span id="L24"><span class="lineNum">      24</span>                 :<span class="tlaGNC">           2 :     Kit::Text::Tokenizer::TextBlock tokens( cmdString );</span></span>
-<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">           2 :     Kit::Text::IString&amp;             outtext = context.getOutputBuffer();</span></span>
+<span id="L24"><span class="lineNum">      24</span>                 :<span class="tlaGNC">          10 :     Kit::Text::Tokenizer::TextBlock tokens( cmdString );</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">          10 :     Kit::Text::IString&amp;             outtext = context.getOutputBuffer();</span></span>
 <span id="L26"><span class="lineNum">      26</span>                 :             : </span>
 <span id="L27"><span class="lineNum">      27</span>                 :             :     // Error Checking</span>
-<span id="L28"><span class="lineNum">      28</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:<span class="tlaGNC">           2 :     if ( tokens.numParameters() != 2 )</span></span>
+<span id="L28"><span class="lineNum">      28</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 10 times"> + </span>]:<span class="tlaGNC">          10 :     if ( tokens.numParameters() != 2 )</span></span>
 <span id="L29"><span class="lineNum">      29</span>                 :             :     {</span>
 <span id="L30"><span class="lineNum">      30</span>                 :<span class="tlaUNC">           0 :         return +Result_T::CMD_ERR_BAD_SYNTAX;</span></span>
 <span id="L31"><span class="lineNum">      31</span>                 :             :     }</span>
 <span id="L32"><span class="lineNum">      32</span>                 :             : </span>
 <span id="L33"><span class="lineNum">      33</span>                 :             :     // Get the wait time</span>
-<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">           2 :     uint32_t waitTime = 0;</span></span>
-<span id="L35"><span class="lineNum">      35</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">           2 :     if ( Kit::Text::StringTo::unsignedInt( waitTime, tokens.getParameter( 1 ) ) )</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">          10 :     uint32_t waitTime = 0;</span></span>
+<span id="L35"><span class="lineNum">      35</span>         [<span class="tlaGBC" title="Branch 0 was taken 10 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">          10 :     if ( Kit::Text::StringTo::unsignedInt( waitTime, tokens.getParameter( 1 ) ) )</span></span>
 <span id="L36"><span class="lineNum">      36</span>                 :             :     {</span>
-<span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaGNC">           2 :         outtext.format( &quot;Waiting for %s msec ...&quot;, tokens.getParameter( 1 ) );</span></span>
-<span id="L38"><span class="lineNum">      38</span>                 :<span class="tlaGNC">           2 :         bool io = context.writeFrame( outtext );</span></span>
-<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">           2 :         Kit::System::sleep( waitTime );</span></span>
-<span id="L40"><span class="lineNum">      40</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">           2 :         return io ? Result_T::CMD_SUCCESS : Result_T::CMD_ERR_IO;</span></span>
+<span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaGNC">          10 :         outtext.format( &quot;Waiting for %s msec ...&quot;, tokens.getParameter( 1 ) );</span></span>
+<span id="L38"><span class="lineNum">      38</span>                 :<span class="tlaGNC">          10 :         bool io = context.writeFrame( outtext );</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">          10 :         Kit::System::sleep( waitTime );</span></span>
+<span id="L40"><span class="lineNum">      40</span>         [<span class="tlaGBC" title="Branch 0 was taken 10 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">          10 :         return io ? Result_T::CMD_SUCCESS : Result_T::CMD_ERR_IO;</span></span>
 <span id="L41"><span class="lineNum">      41</span>                 :             :     }</span>
 <span id="L42"><span class="lineNum">      42</span>                 :             : </span>
 <span id="L43"><span class="lineNum">      43</span>                 :             :     // If I get here, the argument was bad</span>

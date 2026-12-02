@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
           </tr>
                   <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
@@ -84,20 +84,20 @@
 <span id="L26"><span class="lineNum">      26</span>              : {</span>
 <span id="L27"><span class="lineNum">      27</span>              : public:</span>
 <span id="L28"><span class="lineNum">      28</span>              :     /// Constructor</span>
-<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">         296 :     ServerMessage( IReturnHandler&amp; rh ) noexcept</span></span>
-<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">         296 :         : m_rh( rh )</span></span>
+<span id="L29"><span class="lineNum">      29</span> <span class="tlaGNC">         370 :     ServerMessage( IReturnHandler&amp; rh ) noexcept</span></span>
+<span id="L30"><span class="lineNum">      30</span> <span class="tlaGNC">         370 :         : m_rh( rh )</span></span>
 <span id="L31"><span class="lineNum">      31</span>              :     {</span>
-<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">         296 :     }</span></span>
+<span id="L32"><span class="lineNum">      32</span> <span class="tlaGNC">         370 :     }</span></span>
 <span id="L33"><span class="lineNum">      33</span>              : </span>
 <span id="L34"><span class="lineNum">      34</span>              :     /** This operation is invoked by the server when it has completed the</span>
 <span id="L35"><span class="lineNum">      35</span>              :         operation implemented as a part of this message. Use of this operation</span>
 <span id="L36"><span class="lineNum">      36</span>              :         relinquishes the ownership of the message from the server (which invokes</span>
 <span id="L37"><span class="lineNum">      37</span>              :         the operation) to the client.</span>
 <span id="L38"><span class="lineNum">      38</span>              :      */</span>
-<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">         295 :     void returnToSender() noexcept</span></span>
+<span id="L39"><span class="lineNum">      39</span> <span class="tlaGNC">         369 :     void returnToSender() noexcept</span></span>
 <span id="L40"><span class="lineNum">      40</span>              :     {</span>
-<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">         295 :         m_rh.rts();</span></span>
-<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">         295 :     }</span></span>
+<span id="L41"><span class="lineNum">      41</span> <span class="tlaGNC">         369 :         m_rh.rts();</span></span>
+<span id="L42"><span class="lineNum">      42</span> <span class="tlaGNC">         369 :     }</span></span>
 <span id="L43"><span class="lineNum">      43</span>              : </span>
 <span id="L44"><span class="lineNum">      44</span>              : protected:</span>
 <span id="L45"><span class="lineNum">      45</span>              :     /** References the handler which is invoked by the ITC framework when the</span>

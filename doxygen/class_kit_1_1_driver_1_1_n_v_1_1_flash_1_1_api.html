@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -279,7 +279,8 @@ template&lt;size_t MAX_LOGICAL_PAGES&gt; </div>
 
 <p>Constructor. </p>
 <p>The 'flashDriver' and 'crcAlgo' references must remain valid for the lifetime of this object. The 'workBuffer' must be at least config.nvPageSize bytes and must remain valid for the lifetime of this object.</p>
-<p>The 'crcAlgo' MUST be a 32-bit wide CRC algorithm. </p>
+<p>The 'crcAlgo' MUST be a 32-bit wide CRC algorithm (checked by <a class="el" href="#ae61f498f7cf58b428c3d15051078c170" title="This method is used to start/initialize the driver at run time.">start()</a>).</p>
+<p>NOTE: The constructor does NOT access 'flashDriver' or 'crcAlgo', i.e. they can be statically constructed in any order with respect to this object (including in different translation units). However, 'config' is copied, i.e. a statically allocated 'config' must be constant initialized (e.g. an aggregate of constants), or be constructed before this object. </p>
 
 </div>
 </div>
@@ -1198,7 +1199,7 @@ template&lt;size_t MAX_LOGICAL_PAGES&gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

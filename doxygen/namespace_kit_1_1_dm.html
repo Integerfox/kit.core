@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -122,8 +122,27 @@ Enumerations</h2></td></tr>
 <li>Model points have atomic operations for accessing their value or state. This means that accessing model point values is a thread-safe operation.</li>
 <li>Model points have a valid or invalid state independent of their value.</li>
 <li>Model points provide a subscription mechanism for clients to receive change notifications when a model point's value changes or if the <br  />
- model point's validity changes. </li>
+ model point's validity changes.</li>
 </ul>
+<h1><a class="anchor" id="autotoc_md13"></a>
+Observers and static construction</h1>
+<p>Observers are <b>not</b> bound to an event queue when they are constructed. An observer's owner must bind it with <code>setEventQueue()</code> when the owner is started or opened (i.e. in the event queue's thread), <b>before</b> the observer is attached to a model point.</p>
+<p>This is by design. An event queue (<code><a class="el" href="class_kit_1_1_event_queue_1_1_i_queue.html" title="This abstract class represents an Event Queue where events can be delivered to.">Kit::EventQueue::IQueue</a></code>) inherits <code>IChangeNotification</code> <em>virtually</em>, i.e. converting a reference to an event queue (e.g. an <code>IQueue&amp;</code> argument, or a <code><a class="el" href="class_kit_1_1_event_queue_1_1_server.html" title="This concrete class extends the Kit::System::EventLoop interface to include processing events from Ev...">Kit::EventQueue::Server</a></code> object) to an <code>IChangeNotification&amp;</code> reads the event queue object - and fails, typically a crash, when the event queue has not been constructed yet. Since the construction order of statically allocated objects is unspecified across translation units, the binding must NOT be done in a constructor - including calling <code>setEventQueue()</code> from the owner's constructor.</p>
+<div class="fragment"><div class="line">MyServer::MyServer( <a class="code hl_class" href="class_kit_1_1_event_queue_1_1_i_queue.html">Kit::EventQueue::IQueue</a>&amp; myEventQueue )</div>
+<div class="line">    : <a class="code hl_namespace" href="namespace_kit.html">Kit</a>::Itc::OpenCloseSync( myEventQueue )   <span class="comment">// Only binds the IQueue&amp; (no conversion)</span></div>
+<div class="line">{</div>
+<div class="line">    m_observer.setCallback&lt;MyServer, &amp;MyServer::changed&gt;( this );</div>
+<div class="line">}</div>
+<div class="line"> </div>
+<div class="line"><span class="keywordtype">void</span> MyServer::request( OpenMsg&amp; msg ) <span class="keyword">noexcept</span></div>
+<div class="line">{</div>
+<div class="line">    m_observer.setEventQueue( m_eventQueue );   <span class="comment">// NOT in the constructor</span></div>
+<div class="line">    mp_foo.attach( m_observer );</div>
+<div class="line">    ...</div>
+<div class="line">}</div>
+<div class="ttc" id="aclass_kit_1_1_event_queue_1_1_i_queue_html"><div class="ttname"><a href="class_kit_1_1_event_queue_1_1_i_queue.html">Kit::EventQueue::IQueue</a></div><div class="ttdoc">This abstract class represents an Event Queue where events can be delivered to.</div><div class="ttdef"><b>Definition</b> IQueue.h:51</div></div>
+<div class="ttc" id="anamespace_kit_html"><div class="ttname"><a href="namespace_kit.html">Kit</a></div><div class="ttdoc">The Kit namespace is the root name space for the KIT C++ class library that is specifically target fo...</div></div>
+</div><!-- fragment --><p>See <code><a class="el" href="class_kit_1_1_dm_1_1_observer_base.html" title="This mostly concrete class defines the Observer interface - for change notifications - to a Model Poi...">Kit::Dm::ObserverBase</a></code> ("Binding to an event queue"). The same applies to <code><a class="el" href="class_kit_1_1_system_1_1_timer.html" title="This mostly concrete interface defines the operations that can be performed on a software timer.">Kit::System::Timer</a></code>, whose timing source (<code><a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html" title="This abstract class defines the interface for a timing source.">Kit::System::ITimingSource</a></code>) is also inherited virtually by an event queue: call <code>setTimingSource()</code> when the owner is started, NOT in a constructor. </p>
 </div><h2 class="groupheader">Enumeration Type Documentation</h2>
 <a id="a760f8adf5e44f6edd3bacbbcc5d71490" name="a760f8adf5e44f6edd3bacbbcc5d71490"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a760f8adf5e44f6edd3bacbbcc5d71490">&#9670;&#160;</a></span>ChangeNotice_T</h2>
@@ -194,7 +213,7 @@ Enumerations</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

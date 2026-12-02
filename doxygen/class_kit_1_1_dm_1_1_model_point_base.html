@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -1043,7 +1043,8 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Helper method that a child a class can override to change behavior when an MP is set to the invalid state. </p>
-<p>The default behavior is to zero out the data (i.e. perform a memset(m_dataPtr,0, m_dataSize) call on the data) </p>
+<p>The default behavior is to zero out the data (i.e. perform a memset(m_dataPtr,0, m_dataSize) call on the data)</p>
+<p>NOTE: When the MP is constructed in the invalid state, the constructor calls this method. During construction a virtual call resolves to <a class="el" href="class_kit_1_1_dm_1_1_model_point_base.html" title="This concrete class provide common infrastructure for a Model Point.">ModelPointBase</a>'s implementation, i.e. a child class's override is NOT called for the initial invalid state. A child class that needs its own initial-invalid behavior must perform it in its own constructor. </p>
 
 </div>
 </div>
@@ -1837,7 +1838,7 @@ Additional Inherited Members</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

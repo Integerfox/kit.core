@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -77,7 +77,7 @@ Public Attributes</h2></td></tr>
 <tr class="memdesc:ac02377715c0e11405725c5eca7258bf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">INPUT/OUTPUT: <a class="el" href="namespace_kit_1_1_memory.html" title="The Memory namespace provides a collection interfaces that deal with memory specific/related behavior...">Memory</a> to hold the retrieved entry.  <br /></td></tr>
 <tr class="separator:ac02377715c0e11405725c5eca7258bf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae6c3bcc68a439d9af242ae2730604983" id="r_ae6c3bcc68a439d9af242ae2730604983"><td class="memItemLeft" align="right" valign="top"><a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae6c3bcc68a439d9af242ae2730604983">m_markerEntryRetrieved</a></td></tr>
-<tr class="memdesc:ae6c3bcc68a439d9af242ae2730604983"><td class="mdescLeft">&#160;</td><td class="mdescRight">OUTPUT (response field): The 'marker' associated with the found/retrieved entry.  <br /></td></tr>
+<tr class="memdesc:ae6c3bcc68a439d9af242ae2730604983"><td class="mdescLeft">&#160;</td><td class="mdescRight">OUTPUT (response field): The 'marker' associated with the latest entry.  <br /></td></tr>
 <tr class="separator:ae6c3bcc68a439d9af242ae2730604983"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8f8732f3539e3318e355e27712a58598" id="r_a8f8732f3539e3318e355e27712a58598"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f8732f3539e3318e355e27712a58598">m_success</a></td></tr>
 <tr class="memdesc:a8f8732f3539e3318e355e27712a58598"><td class="mdescLeft">&#160;</td><td class="mdescRight">GET results (response field) true = entry was successfully retrieved/found false = no valid entry (that met the getXxx() criteria)  <br /></td></tr>
@@ -142,7 +142,8 @@ Public Attributes</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>OUTPUT (response field): The 'marker' associated with the found/retrieved entry. </p>
+<p>OUTPUT (response field): The 'marker' associated with the latest entry. </p>
+<p>NOTE: Once the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> has been started, the marker is ALWAYS set - even when the entry could not be read. While the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> is NOT started, only its reset count is set, i.e. the other fields keep their previous values (see <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_reader.html#aba716fe61d2abbae0cf5b024c81286d9" title="This method reads/retrieves the latest entry (from the list of Journal Entries) stored in the persist...">IReader::retrieveLatest()</a>) </p>
 
 </div>
 </div>
@@ -168,7 +169,7 @@ Public Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

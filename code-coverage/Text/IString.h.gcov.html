@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -208,7 +208,7 @@
 <span id="L146"><span class="lineNum">     146</span>                 :             :     virtual const char* getString() const noexcept = 0;</span>
 <span id="L147"><span class="lineNum">     147</span>                 :             : </span>
 <span id="L148"><span class="lineNum">     148</span>                 :             :     /// Cast to read-only character string pointer.</span>
-<span id="L149"><span class="lineNum">     149</span>                 :<span class="tlaGNC">       15245 :     inline operator const char*() const noexcept { return getString(); }</span></span>
+<span id="L149"><span class="lineNum">     149</span>                 :<span class="tlaGNC">       15879 :     inline operator const char*() const noexcept { return getString(); }</span></span>
 <span id="L150"><span class="lineNum">     150</span>                 :             : </span>
 <span id="L151"><span class="lineNum">     151</span>                 :             :     /// Returns a Read-only pointer to the &quot;raw&quot; (short-hand for getString())</span>
 <span id="L152"><span class="lineNum">     152</span>                 :<span class="tlaGNC">         124 :     inline const char* operator()() const noexcept { return getString(); }</span></span>
@@ -468,11 +468,11 @@
 <span id="L406"><span class="lineNum">     406</span>                 :             : </span>
 <span id="L407"><span class="lineNum">     407</span>                 :             : public:</span>
 <span id="L408"><span class="lineNum">     408</span>                 :             :     /// Virtual destructor!</span>
-<span id="L409"><span class="lineNum">     409</span>                 :<span class="tlaGNC">        1281 :     virtual ~IString() noexcept {}</span></span>
+<span id="L409"><span class="lineNum">     409</span>                 :<span class="tlaGNC">        1329 :     virtual ~IString() noexcept {}</span></span>
 <span id="L410"><span class="lineNum">     410</span>                 :             : </span>
 <span id="L411"><span class="lineNum">     411</span>                 :             : public:</span>
 <span id="L412"><span class="lineNum">     412</span>                 :             :     /// Default constructor</span>
-<span id="L413"><span class="lineNum">     413</span>                 :<span class="tlaGNC">        1346 :     IString() noexcept = default;</span></span>
+<span id="L413"><span class="lineNum">     413</span>                 :<span class="tlaGNC">        1396 :     IString() noexcept = default;</span></span>
 <span id="L414"><span class="lineNum">     414</span>                 :             : </span>
 <span id="L415"><span class="lineNum">     415</span>                 :             :     /// Delete move constructor to prevent moving</span>
 <span id="L416"><span class="lineNum">     416</span>                 :             :     IString( IString&amp;&amp; ) = delete;</span>

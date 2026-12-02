@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -80,6 +80,9 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_logical_reset_response.html">LogicalResetResponse</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This abstract class define ITC message type and payload for asynchronous response (to the application) of a LogicalReset message.  <a href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_logical_reset_response.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_observable_entry_record.html">ObservableEntryRecord</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This concrete class extends the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record.html" title="This concrete class implements the IRecord interface that manages a collection of Entries that are ti...">EntryRecord</a> class to publish the <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Record</a>'s timestamps via Model Points, i.e.  <a href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_observable_entry_record.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync.html">ReaderSync</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This concrete class provides synchronous ITC wrapper functions for the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_reader.html" title="This abstract class defines interface for reading &#39;entries&#39; from a a Journal Entry Record.">IReader</a> interface.  <a href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -98,14 +101,14 @@ Classes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The '<a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a>' namespace extends the basic Persistent::Record interface with the ability for a single <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Record</a> to contain N entries in chronological order, where an entry content is defined by a Kit::Persistence::IPayload instance. An example usage for <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> entries is to persistently store log entries. </p>
-<h1><a class="anchor" id="autotoc_md162"></a>
+<h1><a class="anchor" id="autotoc_md165"></a>
 Class Diagram</h1>
 <p>Here is a simplified class diagram for the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> namespace</p>
 <div class="image">
 <img src="class-diagram_kitpersistencerecordjournal.png" alt=""/>
 <div class="caption">
 Kit Persistence Record Journal Class Diagram</div></div>
-    <h1><a class="anchor" id="autotoc_md163"></a>
+    <h1><a class="anchor" id="autotoc_md166"></a>
 Details</h1>
 <p><b>NOTE</b>: The core implementation is <b>not</b> thread safe. See the <em>Application Interfaces</em> section below for how clients/the-application safely read and write journal entries.</p>
 <ul>
@@ -132,11 +135,16 @@ Details</h1>
 </li>
 <li>A 64 bit 'timestamp' is associated with each entry. The timestamp value is a free running counter that is used to determine the <b>relative</b> age between entries.<ul>
 <li>The larger an timestamp value is, the newer the entry is.</li>
+<li>Each add consumes the next timestamp value - even when the add fails. The timestamps of the stored entries are therefore consecutive, except that a lost entry (failed write) leaves a gap. A reader can detect - and count - missing entries from the timestamps alone. The exception is a failed add while there are no stored entries (e.g. after <code>resetHead()</code>): it does not consume a timestamp, i.e. the first stored entry always has a timestamp of one. This is what allows <code>getPrevious()</code> to stop at the oldest entry instead of returning entries left over from before a reset.</li>
+<li><b>KNOWN LIMITATION</b>: The boundary between the entries stored since the last reset and the entries left over from before it is derived from the timestamp order only (it is not persistently stored). When the first entry after a reset is unreadable (i.e. corrupt) <b>and</b> failed adds have left a timestamp gap after it, an entry from before the reset can have a smaller timestamp than the entries stored after the reset. In that case <code>getPrevious()</code> (when skipping the corrupt entry) and the <a class="el" href="namespace_kit_1_1_t_shell.html" title="The TShell namespace provides a text based shell that can be used interact with an Application....">TShell</a> <code>log</code> viewer (when the newest entries cannot be read) can return the entry from before the reset as if it were an older entry. The reset count does not detect this, because a read reports the <em>current</em> reset count, not the reset count from when the entry was written.</li>
+<li>Each entry's <code>Marker_T</code> also reports its <em>entry index</em>, i.e. the index to use with <code>getByEntryIndex()</code>. Once the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> has been started, the latest entry's marker is always reported by <code>getLatest()</code> - even when the latest entry cannot be read. While the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> is not started, only the marker's reset count is updated (its timestamp is not).</li>
+<li>The timestamps restart at one after <code>resetHead()</code>, so a timestamp identifies an entry only together with the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a>'s <em>reset count</em>. Each successful reset increments the count, and every <code>Marker_T</code> returned by a read reports it - even when the read fails. The count is kept in RAM only (it starts at zero when the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> is constructed), i.e. a reader can detect a reset that happened while it was reading.</li>
 </ul>
 </li>
+<li>The <code><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_observable_entry_record.html" title="This concrete class extends the EntryRecord class to publish the Record&#39;s timestamps via Model Points...">ObservableEntryRecord</a></code> class extends <code><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record.html" title="This concrete class implements the IRecord interface that manages a collection of Entries that are ti...">EntryRecord</a></code> to publish the record's starting timestamp and its latest timestamp via Model Points, i.e. readers in other threads can monitor the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> for new entries.</li>
 <li>On-startup - only the "head record" is loaded into the RAM</li>
 </ul>
-<h1><a class="anchor" id="autotoc_md164"></a>
+<h1><a class="anchor" id="autotoc_md167"></a>
 Application Interfaces</h1>
 <ul>
 <li>For thread safety, the application interfaces with the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> records using ITC messaging and model points. This is so that the physical reading and writing of persistence storage can be done in separate or dedicated thread from the Application threads.</li>
@@ -150,7 +158,7 @@ Application Interfaces</h1>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

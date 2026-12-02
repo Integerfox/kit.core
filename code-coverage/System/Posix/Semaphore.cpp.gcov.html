@@ -31,13 +31,13 @@
             <td class="headerValue">.coverage.info</td>
             <td></td>
             <td class="headerItem">Lines:</td>
-            <td class="headerCovTableEntryHi">88.9&nbsp;%</td>
+            <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
             <td class="headerCovTableEntry">18</td>
-            <td class="headerCovTableEntry">16</td>
+            <td class="headerCovTableEntry">18</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">75.0&nbsp;%</td>
@@ -81,31 +81,31 @@
 <span id="L19"><span class="lineNum">      19</span>                 :             : </span>
 <span id="L20"><span class="lineNum">      20</span>                 :             : </span>
 <span id="L21"><span class="lineNum">      21</span>                 :             : //////////////////////////////////////////////////</span>
-<span id="L22"><span class="lineNum">      22</span>                 :<span class="tlaGNC">         212 : Semaphore::Semaphore( unsigned initialCount ) noexcept</span></span>
+<span id="L22"><span class="lineNum">      22</span>                 :<span class="tlaGNC">         213 : Semaphore::Semaphore( unsigned initialCount ) noexcept</span></span>
 <span id="L23"><span class="lineNum">      23</span>                 :             : {</span>
-<span id="L24"><span class="lineNum">      24</span>                 :<span class="tlaGNC">         212 :     sem_init( &amp;m_sema, 0, initialCount );</span></span>
-<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">         212 : }</span></span>
+<span id="L24"><span class="lineNum">      24</span>                 :<span class="tlaGNC">         213 :     sem_init( &amp;m_sema, 0, initialCount );</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">         213 : }</span></span>
 <span id="L26"><span class="lineNum">      26</span>                 :             : </span>
 <span id="L27"><span class="lineNum">      27</span>                 :<span class="tlaGNC">         158 : Semaphore::~Semaphore() noexcept</span></span>
 <span id="L28"><span class="lineNum">      28</span>                 :             : {</span>
 <span id="L29"><span class="lineNum">      29</span>                 :<span class="tlaGNC">         158 :     sem_destroy( &amp;m_sema );</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :<span class="tlaGNC">         158 : }</span></span>
 <span id="L31"><span class="lineNum">      31</span>                 :             : </span>
-<span id="L32"><span class="lineNum">      32</span>                 :<span class="tlaGNC">        6260 : int Semaphore::signal() noexcept</span></span>
+<span id="L32"><span class="lineNum">      32</span>                 :<span class="tlaGNC">        6336 : int Semaphore::signal() noexcept</span></span>
 <span id="L33"><span class="lineNum">      33</span>                 :             : {</span>
-<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">        6260 :     return sem_post( &amp;m_sema );</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">        6336 :     return sem_post( &amp;m_sema );</span></span>
 <span id="L35"><span class="lineNum">      35</span>                 :             : }</span>
 <span id="L36"><span class="lineNum">      36</span>                 :             : </span>
-<span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaUNC">           0 : int Semaphore::su_signal() noexcept</span></span>
+<span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaGNC">           2 : int Semaphore::su_signal() noexcept</span></span>
 <span id="L38"><span class="lineNum">      38</span>                 :             : {</span>
 <span id="L39"><span class="lineNum">      39</span>                 :             :     // TODO: Add log unexpected error/event since this isn't really supported</span>
-<span id="L40"><span class="lineNum">      40</span>                 :<span class="tlaUNC">           0 :     return sem_post( &amp;m_sema );</span></span>
+<span id="L40"><span class="lineNum">      40</span>                 :<span class="tlaGNC">           2 :     return sem_post( &amp;m_sema );</span></span>
 <span id="L41"><span class="lineNum">      41</span>                 :             : }</span>
 <span id="L42"><span class="lineNum">      42</span>                 :             : </span>
-<span id="L43"><span class="lineNum">      43</span>                 :<span class="tlaGNC">        1535 : bool Semaphore::tryWait() noexcept</span></span>
+<span id="L43"><span class="lineNum">      43</span>                 :<span class="tlaGNC">        1609 : bool Semaphore::tryWait() noexcept</span></span>
 <span id="L44"><span class="lineNum">      44</span>                 :             : {</span>
-<span id="L45"><span class="lineNum">      45</span>                 :<span class="tlaGNC">        1535 :     int result = sem_trywait( &amp;m_sema );</span></span>
-<span id="L46"><span class="lineNum">      46</span>   [<span class="tlaGBC" title="Branch 0 was taken 1518 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 17 times"> + </span><span class="tlaUNC" title="Branch 2 was not taken"> - </span><span class="tlaGBC" title="Branch 3 was taken 1518 times"> + </span>]:<span class="tlaGNC">        1535 :     return result == -1 &amp;&amp; errno == EAGAIN ? false : true;</span></span>
+<span id="L45"><span class="lineNum">      45</span>                 :<span class="tlaGNC">        1609 :     int result = sem_trywait( &amp;m_sema );</span></span>
+<span id="L46"><span class="lineNum">      46</span>   [<span class="tlaGBC" title="Branch 0 was taken 1592 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 17 times"> + </span><span class="tlaUNC" title="Branch 2 was not taken"> - </span><span class="tlaGBC" title="Branch 3 was taken 1592 times"> + </span>]:<span class="tlaGNC">        1609 :     return result == -1 &amp;&amp; errno == EAGAIN ? false : true;</span></span>
 <span id="L47"><span class="lineNum">      47</span>                 :             : }</span>
 <span id="L48"><span class="lineNum">      48</span>                 :             : </span>
 <span id="L49"><span class="lineNum">      49</span>                 :<span class="tlaGNC">        5942 : void Semaphore::waitInRealTime() noexcept</span></span>

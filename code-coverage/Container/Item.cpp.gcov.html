@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -79,23 +79,23 @@
 <span id="L17"><span class="lineNum">      17</span>                 :             : namespace Kit {</span>
 <span id="L18"><span class="lineNum">      18</span>                 :             : namespace Container {</span>
 <span id="L19"><span class="lineNum">      19</span>                 :             : </span>
-<span id="L20"><span class="lineNum">      20</span>                 :<span class="tlaGNC">        1377 : Item::Item() noexcept</span></span>
-<span id="L21"><span class="lineNum">      21</span>                 :<span class="tlaGNC">        1377 :     : m_inListPtr_( nullptr )</span></span>
+<span id="L20"><span class="lineNum">      20</span>                 :<span class="tlaGNC">        1459 : Item::Item() noexcept</span></span>
+<span id="L21"><span class="lineNum">      21</span>                 :<span class="tlaGNC">        1459 :     : m_inListPtr_( nullptr )</span></span>
 <span id="L22"><span class="lineNum">      22</span>                 :             : {</span>
-<span id="L23"><span class="lineNum">      23</span>                 :<span class="tlaGNC">        1377 : }</span></span>
+<span id="L23"><span class="lineNum">      23</span>                 :<span class="tlaGNC">        1459 : }</span></span>
 <span id="L24"><span class="lineNum">      24</span>                 :             : </span>
-<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">       38874 : bool Item::isInContainer_( const void* containerPtr ) const noexcept</span></span>
+<span id="L25"><span class="lineNum">      25</span>                 :<span class="tlaGNC">       39041 : bool Item::isInContainer_( const void* containerPtr ) const noexcept</span></span>
 <span id="L26"><span class="lineNum">      26</span>                 :             : {</span>
-<span id="L27"><span class="lineNum">      27</span>         [<span class="tlaGBC" title="Branch 0 was taken 19353 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 19521 times"> + </span>]:<span class="tlaGNC">       38874 :     if ( m_inListPtr_ != containerPtr )</span></span>
+<span id="L27"><span class="lineNum">      27</span>         [<span class="tlaGBC" title="Branch 0 was taken 19420 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 19621 times"> + </span>]:<span class="tlaGNC">       39041 :     if ( m_inListPtr_ != containerPtr )</span></span>
 <span id="L28"><span class="lineNum">      28</span>                 :             :     {</span>
-<span id="L29"><span class="lineNum">      29</span>                 :<span class="tlaGNC">       19353 :         return false;</span></span>
+<span id="L29"><span class="lineNum">      29</span>                 :<span class="tlaGNC">       19420 :         return false;</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :             :     }</span>
-<span id="L31"><span class="lineNum">      31</span>                 :<span class="tlaGNC">       19521 :     return true;</span></span>
+<span id="L31"><span class="lineNum">      31</span>                 :<span class="tlaGNC">       19621 :     return true;</span></span>
 <span id="L32"><span class="lineNum">      32</span>                 :             : }</span>
 <span id="L33"><span class="lineNum">      33</span>                 :             : </span>
-<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">       13935 : bool Item::insert_( void* newContainerPtr ) noexcept</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">       14108 : bool Item::insert_( void* newContainerPtr ) noexcept</span></span>
 <span id="L35"><span class="lineNum">      35</span>                 :             : {</span>
-<span id="L36"><span class="lineNum">      36</span>         [<span class="tlaGBC" title="Branch 0 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 13930 times"> + </span>]:<span class="tlaGNC">       13935 :     if ( m_inListPtr_ )</span></span>
+<span id="L36"><span class="lineNum">      36</span>         [<span class="tlaGBC" title="Branch 0 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 14103 times"> + </span>]:<span class="tlaGNC">       14108 :     if ( m_inListPtr_ )</span></span>
 <span id="L37"><span class="lineNum">      37</span>                 :             :     {</span>
 <span id="L38"><span class="lineNum">      38</span>                 :<span class="tlaGNC">           5 :         Kit::System::FatalError::logf( Kit::System::Shutdown::eCONTAINER,</span></span>
 <span id="L39"><span class="lineNum">      39</span>                 :             :                                        &quot;Container Error: Double Insert. item=%p, prev container=%p, new container=%p&quot;,</span>
@@ -106,21 +106,21 @@
 <span id="L44"><span class="lineNum">      44</span>                 :             :     }</span>
 <span id="L45"><span class="lineNum">      45</span>                 :             :     else</span>
 <span id="L46"><span class="lineNum">      46</span>                 :             :     {</span>
-<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">       13930 :         m_inListPtr_ = newContainerPtr;</span></span>
-<span id="L48"><span class="lineNum">      48</span>                 :<span class="tlaGNC">       13930 :         return true;</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">       14103 :         m_inListPtr_ = newContainerPtr;</span></span>
+<span id="L48"><span class="lineNum">      48</span>                 :<span class="tlaGNC">       14103 :         return true;</span></span>
 <span id="L49"><span class="lineNum">      49</span>                 :             :     }</span>
 <span id="L50"><span class="lineNum">      50</span>                 :             : }</span>
 <span id="L51"><span class="lineNum">      51</span>                 :             : </span>
-<span id="L52"><span class="lineNum">      52</span>                 :<span class="tlaGNC">       16227 : void Item::remove_( Item* itemPtr ) noexcept</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :<span class="tlaGNC">       16850 : void Item::remove_( Item* itemPtr ) noexcept</span></span>
 <span id="L53"><span class="lineNum">      53</span>                 :             : {</span>
-<span id="L54"><span class="lineNum">      54</span>         [<span class="tlaGBC" title="Branch 0 was taken 13596 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2631 times"> + </span>]:<span class="tlaGNC">       16227 :     if ( itemPtr )</span></span>
+<span id="L54"><span class="lineNum">      54</span>         [<span class="tlaGBC" title="Branch 0 was taken 13764 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3086 times"> + </span>]:<span class="tlaGNC">       16850 :     if ( itemPtr )</span></span>
 <span id="L55"><span class="lineNum">      55</span>                 :             :     {</span>
-<span id="L56"><span class="lineNum">      56</span>                 :<span class="tlaGNC">       13596 :         itemPtr-&gt;m_inListPtr_ = nullptr;</span></span>
+<span id="L56"><span class="lineNum">      56</span>                 :<span class="tlaGNC">       13764 :         itemPtr-&gt;m_inListPtr_ = nullptr;</span></span>
 <span id="L57"><span class="lineNum">      57</span>                 :             :     }</span>
-<span id="L58"><span class="lineNum">      58</span>                 :<span class="tlaGNC">       16227 : }</span></span>
-<span id="L59"><span class="lineNum">      59</span>                 :<span class="tlaGNC">      109329 : bool Item::validateNextOkay_( const void* containerPtr ) const noexcept</span></span>
+<span id="L58"><span class="lineNum">      58</span>                 :<span class="tlaGNC">       16850 : }</span></span>
+<span id="L59"><span class="lineNum">      59</span>                 :<span class="tlaGNC">      110810 : bool Item::validateNextOkay_( const void* containerPtr ) const noexcept</span></span>
 <span id="L60"><span class="lineNum">      60</span>                 :             : {</span>
-<span id="L61"><span class="lineNum">      61</span>         [<span class="tlaGBC" title="Branch 0 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 109326 times"> + </span>]:<span class="tlaGNC">      109329 :     if ( m_inListPtr_ != containerPtr )</span></span>
+<span id="L61"><span class="lineNum">      61</span>         [<span class="tlaGBC" title="Branch 0 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 110807 times"> + </span>]:<span class="tlaGNC">      110810 :     if ( m_inListPtr_ != containerPtr )</span></span>
 <span id="L62"><span class="lineNum">      62</span>                 :             :     {</span>
 <span id="L63"><span class="lineNum">      63</span>                 :<span class="tlaGNC">           3 :         Kit::System::FatalError::logf( Kit::System::Shutdown::eCONTAINER,</span></span>
 <span id="L64"><span class="lineNum">      64</span>                 :             :                                        &quot;Container Error: Invalid next() call. item=%p, container=%p&quot;,</span>
@@ -128,7 +128,7 @@
 <span id="L66"><span class="lineNum">      66</span>                 :             :                                        containerPtr );</span>
 <span id="L67"><span class="lineNum">      67</span>                 :<span class="tlaGNC">           3 :         return false;</span></span>
 <span id="L68"><span class="lineNum">      68</span>                 :             :     }</span>
-<span id="L69"><span class="lineNum">      69</span>                 :<span class="tlaGNC">      109326 :     return true;</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :<span class="tlaGNC">      110807 :     return true;</span></span>
 <span id="L70"><span class="lineNum">      70</span>                 :             : }</span>
 <span id="L71"><span class="lineNum">      71</span>                 :             : </span>
 <span id="L72"><span class="lineNum">      72</span>                 :             : }  // end namespaces</span>

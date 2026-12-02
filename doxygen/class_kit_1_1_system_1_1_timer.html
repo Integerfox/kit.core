@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -75,12 +75,9 @@ $(function() {
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:ac03b0fcc8abcde9328e6c82f6d9238f2" id="r_ac03b0fcc8abcde9328e6c82f6d9238f2"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac03b0fcc8abcde9328e6c82f6d9238f2">Timer</a> (<a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html">ITimingSource</a> &amp;timingSource) noexcept</td></tr>
-<tr class="memdesc:ac03b0fcc8abcde9328e6c82f6d9238f2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
-<tr class="separator:ac03b0fcc8abcde9328e6c82f6d9238f2"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a220df25dcf0d0cfc5ca1e10580776913" id="r_a220df25dcf0d0cfc5ca1e10580776913"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a220df25dcf0d0cfc5ca1e10580776913">Timer</a> (<a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html">ITimingSource</a> *timingSource=nullptr) noexcept</td></tr>
-<tr class="memdesc:a220df25dcf0d0cfc5ca1e10580776913"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. Alternate constructor - that optionally defers the assignment of the timing source.  <br /></td></tr>
-<tr class="separator:a220df25dcf0d0cfc5ca1e10580776913"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa5b5bf6a78bea23623c0cb006527daab" id="r_aa5b5bf6a78bea23623c0cb006527daab"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa5b5bf6a78bea23623c0cb006527daab">Timer</a> () noexcept</td></tr>
+<tr class="memdesc:aa5b5bf6a78bea23623c0cb006527daab"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
+<tr class="separator:aa5b5bf6a78bea23623c0cb006527daab"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a889b4582540926ec305d3dfe8ee14284" id="r_a889b4582540926ec305d3dfe8ee14284"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a889b4582540926ec305d3dfe8ee14284">isRunning</a> () const noexcept</td></tr>
 <tr class="memdesc:a889b4582540926ec305d3dfe8ee14284"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the timer is currently running; else false is returned.  <br /></td></tr>
 <tr class="separator:a889b4582540926ec305d3dfe8ee14284"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -177,10 +174,11 @@ Additional Inherited Members</h2></td></tr>
 <p>Software timers execute 'in-thread' in that all operations (start, timer expired callbacks, etc.) are performed in a single thread.</p>
 <p>Because the timer context (i.e. the timer owner), timer methods and callbacks all occur in the same thread, the timer context will never receive a timer expired callback AFTER the timer's <a class="el" href="#afb734de97d20b79f3edaf8d1067256da" title="Stops the timer.">stop()</a> method has been called.</p>
 <p>NOTES: o The timer context must implement the following method: virtual void <a class="el" href="class_kit_1_1_system_1_1_i_counter.html#ac0ee5a860a2884c665749c821b602ece" title="Notification of the count reaching zero.">expired()</a> noexcept;</p>
-<p>o Because the timing source of an individual thread may NOT be a clean divider of the timer duration, the timer duration is taken as the minimum. For example: if the timing source has a resolution of 20msec per count, and the timer duration on the <a class="el" href="#aaee7be3251b870aed7736099cd810f82" title="Starts the timer with an initial count down count duration of &#39;timerDurationInMilliseconds&#39;.">start()</a> timer call is 5 msec, then the timer will expire after the next full count, i.e. after 20msec, not 5msec. IT IS THE APPLICATION'S RESPONSIBILITY TO MANAGE THE RESOLUTION OF THE TIMING SOURCES. </p>
+<p>o Because the timing source of an individual thread may NOT be a clean divider of the timer duration, the timer duration is taken as the minimum. For example: if the timing source has a resolution of 20msec per count, and the timer duration on the <a class="el" href="#aaee7be3251b870aed7736099cd810f82" title="Starts the timer with an initial count down count duration of &#39;timerDurationInMilliseconds&#39;.">start()</a> timer call is 5 msec, then the timer will expire after the next full count, i.e. after 20msec, not 5msec. IT IS THE APPLICATION'S RESPONSIBILITY TO MANAGE THE RESOLUTION OF THE TIMING SOURCES.</p>
+<p>o The timer is NOT bound to a timing source when it is constructed. The timer's owner MUST call <a class="el" href="#a8c57439fd1bcb99d43065874ea50fe29" title="Sets the timing source.">setTimingSource()</a> before the timer is started - typically when the owner is started/opened, i.e. in the timing source's thread. This is by design, so that a timer that is - or is a member of - a statically allocated object can NOT read its timing source during static construction. An event queue (<a class="el" href="class_kit_1_1_event_queue_1_1_i_queue.html" title="This abstract class represents an Event Queue where events can be delivered to.">Kit::EventQueue::IQueue</a>) and <a class="el" href="class_kit_1_1_system_1_1_timer_manager.html" title="This concrete class implements manages a list of Software Timers.">Kit::System::TimerManager</a> inherit <a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html" title="This abstract class defines the interface for a timing source.">ITimingSource</a> VIRTUALLY, i.e. converting a reference/pointer to them to an <a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html" title="This abstract class defines the interface for a timing source.">ITimingSource</a> reference/pointer reads the object (its vtable). The construction order of statically allocated objects across translation units is unspecified, so performing the conversion in a constructor fails (typically a crash) when the event queue has not been constructed yet. For the same reason, do NOT call <a class="el" href="#a8c57439fd1bcb99d43065874ea50fe29" title="Sets the timing source.">setTimingSource()</a> from a constructor. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="ac03b0fcc8abcde9328e6c82f6d9238f2" name="ac03b0fcc8abcde9328e6c82f6d9238f2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac03b0fcc8abcde9328e6c82f6d9238f2">&#9670;&#160;</a></span>Timer() <span class="overload">[1/2]</span></h2>
+<a id="aa5b5bf6a78bea23623c0cb006527daab" name="aa5b5bf6a78bea23623c0cb006527daab"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa5b5bf6a78bea23623c0cb006527daab">&#9670;&#160;</a></span>Timer()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -191,7 +189,7 @@ Additional Inherited Members</h2></td></tr>
         <tr>
           <td class="memname">Kit::System::Timer::Timer </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html">ITimingSource</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>timingSource</em></span></td><td>)</td>
+          <td class="paramname"><span class="paramname"></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
@@ -203,33 +201,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Constructor. </p>
-
-</div>
-</div>
-<a id="a220df25dcf0d0cfc5ca1e10580776913" name="a220df25dcf0d0cfc5ca1e10580776913"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a220df25dcf0d0cfc5ca1e10580776913">&#9670;&#160;</a></span>Timer() <span class="overload">[2/2]</span></h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">Kit::System::Timer::Timer </td>
-          <td>(</td>
-          <td class="paramtype"><a class="el" href="class_kit_1_1_system_1_1_i_timing_source.html">ITimingSource</a> *</td>          <td class="paramname"><span class="paramname"><em>timingSource</em><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span></span></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">noexcept</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p>Constructor. Alternate constructor - that optionally defers the assignment of the timing source. </p>
+<p>NOTE: <a class="el" href="#a8c57439fd1bcb99d43065874ea50fe29" title="Sets the timing source.">setTimingSource()</a> MUST be called before the timer is started </p>
 
 </div>
 </div>
@@ -372,7 +344,7 @@ Additional Inherited Members</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Sets the timing source. </p>
-<p>This method CAN ONLY BE CALLED when the timer has never been started or it has been stopped </p>
+<p>This method CAN ONLY BE CALLED when the timer has never been started or it has been stopped. Do NOT call this method from a constructor (see the class description) </p>
 
 </div>
 </div>
@@ -487,7 +459,7 @@ Additional Inherited Members</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

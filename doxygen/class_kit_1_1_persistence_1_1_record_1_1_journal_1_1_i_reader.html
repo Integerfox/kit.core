@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -76,10 +76,10 @@ Public Member Functions</h2></td></tr>
 <tr class="memdesc:aba716fe61d2abbae0cf5b024c81286d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method reads/retrieves the latest entry (from the list of <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> Entries) stored in the persistent media.  <br /></td></tr>
 <tr class="separator:aba716fe61d2abbae0cf5b024c81286d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a659f220085dba4c5bb2a09134c80f89d" id="r_a659f220085dba4c5bb2a09134c80f89d"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a659f220085dba4c5bb2a09134c80f89d">retrieveNext</a> (uint64_t newerThanTimestamp, const <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> beginHereMarker, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_payload.html">IPayload</a> &amp;dst, <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> &amp;entryMarker) noexcept=0</td></tr>
-<tr class="memdesc:a659f220085dba4c5bb2a09134c80f89d"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method walks the entire 'list of entries' and returns the next newer entry as specified by the 'newerThan' value.  <br /></td></tr>
+<tr class="memdesc:a659f220085dba4c5bb2a09134c80f89d"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method walks the list of entries - starting after the 'beginHereMarker' - and returns the next newer entry as specified by the 'newerThan' value.  <br /></td></tr>
 <tr class="separator:a659f220085dba4c5bb2a09134c80f89d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af4fbc73c6850acca430f98b39e4dfa3a" id="r_af4fbc73c6850acca430f98b39e4dfa3a"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af4fbc73c6850acca430f98b39e4dfa3a">retrievePrevious</a> (uint64_t olderThanTimestamp, const <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> beginHereMarker, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_payload.html">IPayload</a> &amp;dst, <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> &amp;entryMarker) noexcept=0</td></tr>
-<tr class="memdesc:af4fbc73c6850acca430f98b39e4dfa3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method is similar to <a class="el" href="#a659f220085dba4c5bb2a09134c80f89d" title="This method walks the entire &#39;list of entries&#39; and returns the next newer entry as specified by the &#39;...">retrieveNext()</a>, except that it returns the next oldest entry.  <br /></td></tr>
+<tr class="memdesc:af4fbc73c6850acca430f98b39e4dfa3a"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method is similar to <a class="el" href="#a659f220085dba4c5bb2a09134c80f89d" title="This method walks the list of entries - starting after the &#39;beginHereMarker&#39; - and returns the next n...">retrieveNext()</a>, except that it returns the next oldest entry.  <br /></td></tr>
 <tr class="separator:af4fbc73c6850acca430f98b39e4dfa3a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
@@ -151,7 +151,8 @@ Public Member Functions</h2></td></tr>
 <p>This method can be used to read an entry by its 'entry index'. </p>
 <p>The entry index is a zero based index.</p>
 <p>Returns true if the entry at 'entryIndex' is a valid entry; else false is returned. Note: if 'entryIndex' is out of range, false is returned.</p>
-<p>NOTE: 'dst' is ALWAYS updated EVEN if no valid entry was 'found', basically 'dst' is used as a work buffer when traversing the list. </p>
+<p>NOTE: 'dst' is ALWAYS updated EVEN if no valid entry was 'found', basically 'dst' is used as a work buffer when traversing the list.</p>
+<p>NOTE: 'entryMarker' is only updated when the entry is valid (except its reset count, which is always updated). </p>
 
 <p>Implemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync.html#ab0b525d0c1febe5037460828c816fd86">Kit::Persistence::Record::Journal::ReaderSync</a>.</p>
 
@@ -186,8 +187,8 @@ Public Member Functions</h2></td></tr>
 
 <p>This method reads/retrieves the latest entry (from the list of <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> Entries) stored in the persistent media. </p>
 <p>The method is synchronous in that the method does not return until the entry has been 'read' from the persistent media.</p>
-<p>Returns true if the latest entry is valid and has been read into 'dst'; else false is returned.</p>
-<p>NOTE: When <a class="el" href="#aba716fe61d2abbae0cf5b024c81286d9" title="This method reads/retrieves the latest entry (from the list of Journal Entries) stored in the persist...">retrieveLatest()</a> returns false, this means there are NO entries stored.</p>
+<p>Returns true if the latest entry is valid and has been read into 'dst'; else false is returned, i.e. there are NO entries stored, or the latest entry could not be read.</p>
+<p>NOTE: Once the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> has been started, 'entryMarker' is ALWAYS updated with the latest entry's marker - EVEN when the entry could not be read. When there are no entries stored, the marker's timestamp is zero. While the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> is NOT started, ONLY the marker's reset count is updated, i.e. its timestamp, media offset, and entry index are NOT changed (see <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#ae67ab32c7b9d545b2baea8ad57eef617" title="This method reads/retrieves the latest entry (from the list of Journal Entries) stored in the persist...">IEntry::getLatest()</a>).</p>
 <p>NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst' is used as a work buffer when traversing the list. </p>
 
 <p>Implemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync.html#a525cd1f494eb0b549cdd786e9629c1e1">Kit::Persistence::Record::Journal::ReaderSync</a>.</p>
@@ -231,10 +232,12 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>This method walks the entire 'list of entries' and returns the next newer entry as specified by the 'newerThan' value. </p>
-<p>The traversal starts with the 'beginHereMarker' The method is synchronous in that the method does not return until the entry has been 'read' from the persistent media.</p>
+<p>This method walks the list of entries - starting after the 'beginHereMarker' - and returns the next newer entry as specified by the 'newerThan' value. </p>
+<p>The method is synchronous in that the method does not return until the entry has been 'read' from the persistent media.</p>
 <p>Returns true if the 'next' entry was found and has been read into 'dst'; else false is returned.</p>
-<p>NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst' is used as a work buffer when traversing the list. </p>
+<p>NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst' is used as a work buffer when traversing the list.</p>
+<p>NOTE: The traversal is bounded, i.e. it does NOT walk the entire <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> (see <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#af93fa650124e2b69165b74054c69e4bf" title="This method walks the list of entries - starting after the &#39;beginHereMarker&#39; - and returns the next n...">IEntry::getNext()</a> and <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#ae7cfb71d73e37acc66ade4f2ac13c3b1" title="This method is similar to getNext(), except that it returns the next oldest entry.">IEntry::getPrevious()</a>).</p>
+<p>NOTE: 'entryMarker' is only updated when an entry is found (except its reset count, which is always updated), i.e. on failure it is NOT changed. </p>
 
 <p>Implemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync.html#aa21ada5ee5677287136a223cc09e1d01">Kit::Persistence::Record::Journal::ReaderSync</a>.</p>
 
@@ -277,7 +280,7 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>This method is similar to <a class="el" href="#a659f220085dba4c5bb2a09134c80f89d" title="This method walks the entire &#39;list of entries&#39; and returns the next newer entry as specified by the &#39;...">retrieveNext()</a>, except that it returns the next oldest entry. </p>
+<p>This method is similar to <a class="el" href="#a659f220085dba4c5bb2a09134c80f89d" title="This method walks the list of entries - starting after the &#39;beginHereMarker&#39; - and returns the next n...">retrieveNext()</a>, except that it returns the next oldest entry. </p>
 
 <p>Implemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync.html#a1ba65c2853a8b5f7e9205c42961a089e">Kit::Persistence::Record::Journal::ReaderSync</a>.</p>
 
@@ -289,7 +292,7 @@ Public Member Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -201,13 +201,13 @@
 <span id="L139"><span class="lineNum">     139</span>                 :             :     KIT_SYSTEM_TRACE_RESTRICTED_MSG( app_-&gt;classificationIdToString( logEntry.m_classificationId ), &quot;%s&quot;, workBuffer_.getString() );</span>
 <span id="L140"><span class="lineNum">     140</span>                 :<span class="tlaGNC">           3 : }</span></span>
 <span id="L141"><span class="lineNum">     141</span>                 :             : </span>
-<span id="L142"><span class="lineNum">     142</span>                 :<span class="tlaGNC">          48 : bool isQueueOverflowed( uint64_t timestamp ) noexcept</span></span>
+<span id="L142"><span class="lineNum">     142</span>                 :<span class="tlaGNC">          85 : bool isQueueOverflowed( uint64_t timestamp ) noexcept</span></span>
 <span id="L143"><span class="lineNum">     143</span>                 :             : {</span>
 <span id="L144"><span class="lineNum">     144</span>                 :             :     // Return immediately if NOT in the overflowed state AND there is space available in the queue</span>
-<span id="L145"><span class="lineNum">     145</span>   [<span class="tlaGBC" title="Branch 0 was taken 43 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 40 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 3 times"> + </span> :<span class="tlaGNC">          48 :     if ( !g_queueOverflowed &amp;&amp; !logFifo_-&gt;isFull() )</span></span>
-<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 40 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 8 times"> + </span>]
+<span id="L145"><span class="lineNum">     145</span>   [<span class="tlaGBC" title="Branch 0 was taken 80 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 77 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 3 times"> + </span> :<span class="tlaGNC">          85 :     if ( !g_queueOverflowed &amp;&amp; !logFifo_-&gt;isFull() )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 77 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 8 times"> + </span>]
 <span id="L146"><span class="lineNum">     146</span>                 :             :     {</span>
-<span id="L147"><span class="lineNum">     147</span>                 :<span class="tlaGNC">          40 :         return false;</span></span>
+<span id="L147"><span class="lineNum">     147</span>                 :<span class="tlaGNC">          77 :         return false;</span></span>
 <span id="L148"><span class="lineNum">     148</span>                 :             :     }</span>
 <span id="L149"><span class="lineNum">     149</span>                 :             : </span>
 <span id="L150"><span class="lineNum">     150</span>                 :             :     // If I get here that means we are attempting to add a log entry while the</span>
@@ -238,7 +238,7 @@
 <span id="L175"><span class="lineNum">     175</span>                 :             : </span>
 <span id="L176"><span class="lineNum">     176</span>                 :             : </span>
 <span id="L177"><span class="lineNum">     177</span>                 :             : ////////////////////////////////////////////////////////////////////////////////</span>
-<span id="L178"><span class="lineNum">     178</span>                 :<span class="tlaGNC">          54 : LogResult_T vlogf( uint8_t     classificationId,</span></span>
+<span id="L178"><span class="lineNum">     178</span>                 :<span class="tlaGNC">          91 : LogResult_T vlogf( uint8_t     classificationId,</span></span>
 <span id="L179"><span class="lineNum">     179</span>                 :             :                    uint8_t     packageId,</span>
 <span id="L180"><span class="lineNum">     180</span>                 :             :                    uint8_t     subSystemId,</span>
 <span id="L181"><span class="lineNum">     181</span>                 :             :                    uint8_t     messageId,</span>
@@ -249,19 +249,19 @@
 <span id="L186"><span class="lineNum">     186</span>                 :             :     KIT_SYSTEM_ASSERT( logFifo_ != nullptr );</span>
 <span id="L187"><span class="lineNum">     187</span>                 :             :     KIT_SYSTEM_ASSERT( formatInfoText != nullptr );</span>
 <span id="L188"><span class="lineNum">     188</span>                 :             : </span>
-<span id="L189"><span class="lineNum">     189</span>                 :<span class="tlaGNC">          54 :     uint8_t                       errMsgId = IPackage::NULL_MSG_ID;</span></span>
-<span id="L190"><span class="lineNum">     190</span>                 :<span class="tlaGNC">          54 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
-<span id="L191"><span class="lineNum">     191</span>                 :<span class="tlaGNC">          54 :     g_vlogfCallCount++;</span></span>
+<span id="L189"><span class="lineNum">     189</span>                 :<span class="tlaGNC">          91 :     uint8_t                       errMsgId = IPackage::NULL_MSG_ID;</span></span>
+<span id="L190"><span class="lineNum">     190</span>                 :<span class="tlaGNC">          91 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
+<span id="L191"><span class="lineNum">     191</span>                 :<span class="tlaGNC">          91 :     g_vlogfCallCount++;</span></span>
 <span id="L192"><span class="lineNum">     192</span>                 :             : </span>
 <span id="L193"><span class="lineNum">     193</span>                 :             :     // Validate classificationId</span>
-<span id="L194"><span class="lineNum">     194</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 53 times"> + </span>]:<span class="tlaGNC">          54 :     if ( app_-&gt;isClassificationIdValid( classificationId ) == false )</span></span>
+<span id="L194"><span class="lineNum">     194</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 90 times"> + </span>]:<span class="tlaGNC">          91 :     if ( app_-&gt;isClassificationIdValid( classificationId ) == false )</span></span>
 <span id="L195"><span class="lineNum">     195</span>                 :             :     {</span>
 <span id="L196"><span class="lineNum">     196</span>                 :<span class="tlaGNC">           1 :         errMsgId = Pkg::LoggingMsgId::UNKNOWN_CLASSIFICATION_ID;</span></span>
 <span id="L197"><span class="lineNum">     197</span>                 :             :     }</span>
 <span id="L198"><span class="lineNum">     198</span>                 :             : </span>
 <span id="L199"><span class="lineNum">     199</span>                 :             :     // Validate packageId</span>
-<span id="L200"><span class="lineNum">     200</span>                 :<span class="tlaGNC">          54 :     IPackage* pkgPtr = app_-&gt;getPackage( packageId );</span></span>
-<span id="L201"><span class="lineNum">     201</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 53 times"> + </span>]:<span class="tlaGNC">          54 :     if ( pkgPtr == nullptr )</span></span>
+<span id="L200"><span class="lineNum">     200</span>                 :<span class="tlaGNC">          91 :     IPackage* pkgPtr = app_-&gt;getPackage( packageId );</span></span>
+<span id="L201"><span class="lineNum">     201</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 90 times"> + </span>]:<span class="tlaGNC">          91 :     if ( pkgPtr == nullptr )</span></span>
 <span id="L202"><span class="lineNum">     202</span>                 :             :     {</span>
 <span id="L203"><span class="lineNum">     203</span>                 :<span class="tlaGNC">           1 :         errMsgId = Pkg::LoggingMsgId::UNKNOWN_PACKAGE_ID;</span></span>
 <span id="L204"><span class="lineNum">     204</span>                 :             :     }</span>
@@ -270,29 +270,29 @@
 <span id="L207"><span class="lineNum">     207</span>                 :             :     else</span>
 <span id="L208"><span class="lineNum">     208</span>                 :             :     {</span>
 <span id="L209"><span class="lineNum">     209</span>                 :             :         // Validate Remaining IDs</span>
-<span id="L210"><span class="lineNum">     210</span>                 :<span class="tlaGNC">          53 :         const char* dstSubSystemText = nullptr;</span></span>
-<span id="L211"><span class="lineNum">     211</span>                 :<span class="tlaGNC">          53 :         const char* dstMessageText   = nullptr;</span></span>
-<span id="L212"><span class="lineNum">     212</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 51 times"> + </span>]:<span class="tlaGNC">          53 :         if ( pkgPtr-&gt;subSystemAndMessageIdsToString( subSystemId, dstSubSystemText, messageId, dstMessageText ) == false )</span></span>
+<span id="L210"><span class="lineNum">     210</span>                 :<span class="tlaGNC">          90 :         const char* dstSubSystemText = nullptr;</span></span>
+<span id="L211"><span class="lineNum">     211</span>                 :<span class="tlaGNC">          90 :         const char* dstMessageText   = nullptr;</span></span>
+<span id="L212"><span class="lineNum">     212</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 88 times"> + </span>]:<span class="tlaGNC">          90 :         if ( pkgPtr-&gt;subSystemAndMessageIdsToString( subSystemId, dstSubSystemText, messageId, dstMessageText ) == false )</span></span>
 <span id="L213"><span class="lineNum">     213</span>                 :             :         {</span>
 <span id="L214"><span class="lineNum">     214</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :             errMsgId = dstSubSystemText == nullptr ? Pkg::LoggingMsgId::UNKNOWN_SUBSYSTEM_ID : Pkg::LoggingMsgId::UNKNOWN_MESSAGE_ID;</span></span>
 <span id="L215"><span class="lineNum">     215</span>                 :             :         }</span>
 <span id="L216"><span class="lineNum">     216</span>                 :             :     }</span>
 <span id="L217"><span class="lineNum">     217</span>                 :             : </span>
 <span id="L218"><span class="lineNum">     218</span>                 :             :     // Generate entry</span>
-<span id="L219"><span class="lineNum">     219</span>                 :<span class="tlaGNC">          54 :     EntryData_T logEntry        = {};</span></span>
-<span id="L220"><span class="lineNum">     220</span>                 :<span class="tlaGNC">          54 :     logEntry.m_classificationId = classificationId;</span></span>
-<span id="L221"><span class="lineNum">     221</span>                 :<span class="tlaGNC">          54 :     logEntry.m_packageId        = packageId;</span></span>
-<span id="L222"><span class="lineNum">     222</span>                 :<span class="tlaGNC">          54 :     logEntry.m_subSystemId      = subSystemId;</span></span>
-<span id="L223"><span class="lineNum">     223</span>                 :<span class="tlaGNC">          54 :     logEntry.m_messageId        = messageId;</span></span>
-<span id="L224"><span class="lineNum">     224</span>                 :<span class="tlaGNC">          54 :     logEntry.m_timestamp        = Kit::Time::getBootTime();</span></span>
+<span id="L219"><span class="lineNum">     219</span>                 :<span class="tlaGNC">          91 :     EntryData_T logEntry        = {};</span></span>
+<span id="L220"><span class="lineNum">     220</span>                 :<span class="tlaGNC">          91 :     logEntry.m_classificationId = classificationId;</span></span>
+<span id="L221"><span class="lineNum">     221</span>                 :<span class="tlaGNC">          91 :     logEntry.m_packageId        = packageId;</span></span>
+<span id="L222"><span class="lineNum">     222</span>                 :<span class="tlaGNC">          91 :     logEntry.m_subSystemId      = subSystemId;</span></span>
+<span id="L223"><span class="lineNum">     223</span>                 :<span class="tlaGNC">          91 :     logEntry.m_messageId        = messageId;</span></span>
+<span id="L224"><span class="lineNum">     224</span>                 :<span class="tlaGNC">          91 :     logEntry.m_timestamp        = Kit::Time::getBootTime();</span></span>
 <span id="L225"><span class="lineNum">     225</span>                 :             : </span>
 <span id="L226"><span class="lineNum">     226</span>                 :             :     // Captured before the filter checks because the entry is echoed to the Trace engine even when filtered</span>
-<span id="L227"><span class="lineNum">     227</span>                 :<span class="tlaGNC">          54 :     logEntry.m_applicationState = app_-&gt;captureApplicationState();</span></span>
-<span id="L228"><span class="lineNum">     228</span>                 :<span class="tlaGNC">          54 :     Kit::Text::BString formattingBuffer( logEntry.m_infoText, sizeof( logEntry.m_infoText ) );</span></span>
-<span id="L229"><span class="lineNum">     229</span>         [<span class="tlaGBC" title="Branch 0 was taken 50 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span>]:<span class="tlaGNC">          54 :     if ( errMsgId == IPackage::NULL_MSG_ID )</span></span>
+<span id="L227"><span class="lineNum">     227</span>                 :<span class="tlaGNC">          91 :     logEntry.m_applicationState = app_-&gt;captureApplicationState();</span></span>
+<span id="L228"><span class="lineNum">     228</span>                 :<span class="tlaGNC">          91 :     Kit::Text::BString formattingBuffer( logEntry.m_infoText, sizeof( logEntry.m_infoText ) );</span></span>
+<span id="L229"><span class="lineNum">     229</span>         [<span class="tlaGBC" title="Branch 0 was taken 87 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span>]:<span class="tlaGNC">          91 :     if ( errMsgId == IPackage::NULL_MSG_ID )</span></span>
 <span id="L230"><span class="lineNum">     230</span>                 :             :     {</span>
 <span id="L231"><span class="lineNum">     231</span>                 :             :         // No logging error - format the user message</span>
-<span id="L232"><span class="lineNum">     232</span>                 :<span class="tlaGNC">          50 :         formattingBuffer.vformat( formatInfoText, ap );</span></span>
+<span id="L232"><span class="lineNum">     232</span>                 :<span class="tlaGNC">          87 :         formattingBuffer.vformat( formatInfoText, ap );</span></span>
 <span id="L233"><span class="lineNum">     233</span>                 :             :     }</span>
 <span id="L234"><span class="lineNum">     234</span>                 :             :     else</span>
 <span id="L235"><span class="lineNum">     235</span>                 :             :     {</span>
@@ -311,35 +311,35 @@
 <span id="L248"><span class="lineNum">     248</span>                 :             :     }</span>
 <span id="L249"><span class="lineNum">     249</span>                 :             : </span>
 <span id="L250"><span class="lineNum">     250</span>                 :             :     // Must pass the filter checks to be added to the log queue</span>
-<span id="L251"><span class="lineNum">     251</span>                 :<span class="tlaGNC">          54 :     LogResult_T result    = FILTERED;</span></span>
-<span id="L252"><span class="lineNum">     252</span>                 :<span class="tlaGNC">          54 :     auto        classMask = classificationIdToMask( logEntry.m_classificationId );</span></span>
-<span id="L253"><span class="lineNum">     253</span>                 :<span class="tlaGNC">          54 :     auto        pkgMask   = packageIdToMask( logEntry.m_packageId );</span></span>
-<span id="L254"><span class="lineNum">     254</span>   [<span class="tlaGBC" title="Branch 0 was taken 51 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 48 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 3 times"> + </span>]:<span class="tlaGNC">          54 :     if ( ( classMask &amp; classificationFilterMask_ ) &amp;&amp; ( pkgMask &amp; packageFilterMask_ ) )</span></span>
+<span id="L251"><span class="lineNum">     251</span>                 :<span class="tlaGNC">          91 :     LogResult_T result    = FILTERED;</span></span>
+<span id="L252"><span class="lineNum">     252</span>                 :<span class="tlaGNC">          91 :     auto        classMask = classificationIdToMask( logEntry.m_classificationId );</span></span>
+<span id="L253"><span class="lineNum">     253</span>                 :<span class="tlaGNC">          91 :     auto        pkgMask   = packageIdToMask( logEntry.m_packageId );</span></span>
+<span id="L254"><span class="lineNum">     254</span>   [<span class="tlaGBC" title="Branch 0 was taken 88 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 85 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 3 times"> + </span>]:<span class="tlaGNC">          91 :     if ( ( classMask &amp; classificationFilterMask_ ) &amp;&amp; ( pkgMask &amp; packageFilterMask_ ) )</span></span>
 <span id="L255"><span class="lineNum">     255</span>                 :             :     {</span>
 <span id="L256"><span class="lineNum">     256</span>                 :             :         // Manage the queue overflow state</span>
-<span id="L257"><span class="lineNum">     257</span>                 :<span class="tlaGNC">          48 :         result = QUEUE_FULL;</span></span>
-<span id="L258"><span class="lineNum">     258</span>         [<span class="tlaGBC" title="Branch 0 was taken 43 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span>]:<span class="tlaGNC">          48 :         if ( !isQueueOverflowed( logEntry.m_timestamp ) )</span></span>
+<span id="L257"><span class="lineNum">     257</span>                 :<span class="tlaGNC">          85 :         result = QUEUE_FULL;</span></span>
+<span id="L258"><span class="lineNum">     258</span>         [<span class="tlaGBC" title="Branch 0 was taken 80 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span>]:<span class="tlaGNC">          85 :         if ( !isQueueOverflowed( logEntry.m_timestamp ) )</span></span>
 <span id="L259"><span class="lineNum">     259</span>                 :             :         {</span>
 <span id="L260"><span class="lineNum">     260</span>                 :             :             // Space available in the queue --&gt;add the new entry</span>
-<span id="L261"><span class="lineNum">     261</span>                 :<span class="tlaGNC">          43 :             logFifo_-&gt;add( logEntry );</span></span>
-<span id="L262"><span class="lineNum">     262</span>                 :<span class="tlaGNC">          43 :             result = ADDED;</span></span>
+<span id="L261"><span class="lineNum">     261</span>                 :<span class="tlaGNC">          80 :             logFifo_-&gt;add( logEntry );</span></span>
+<span id="L262"><span class="lineNum">     262</span>                 :<span class="tlaGNC">          80 :             result = ADDED;</span></span>
 <span id="L263"><span class="lineNum">     263</span>                 :             :         }</span>
 <span id="L264"><span class="lineNum">     264</span>                 :             :     }</span>
 <span id="L265"><span class="lineNum">     265</span>                 :             : </span>
 <span id="L266"><span class="lineNum">     266</span>                 :             :     // Echo to the Trace engine (always echoed even when filtered)</span>
-<span id="L267"><span class="lineNum">     267</span>                 :<span class="tlaGNC">          54 :     Formatter::toString( *app_, logEntry, workBuffer_ );</span></span>
+<span id="L267"><span class="lineNum">     267</span>                 :<span class="tlaGNC">          91 :     Formatter::toString( *app_, logEntry, workBuffer_ );</span></span>
 <span id="L268"><span class="lineNum">     268</span>                 :             :     KIT_SYSTEM_TRACE_RESTRICTED_MSG( app_-&gt;classificationIdToString( logEntry.m_classificationId ), &quot;%s&quot;, workBuffer_.getString() );</span>
-<span id="L269"><span class="lineNum">     269</span>                 :<span class="tlaGNC">         108 :     return result;</span></span>
-<span id="L270"><span class="lineNum">     270</span>                 :<span class="tlaGNC">          54 : }</span></span>
+<span id="L269"><span class="lineNum">     269</span>                 :<span class="tlaGNC">         182 :     return result;</span></span>
+<span id="L270"><span class="lineNum">     270</span>                 :<span class="tlaGNC">          91 : }</span></span>
 <span id="L271"><span class="lineNum">     271</span>                 :             : </span>
 <span id="L272"><span class="lineNum">     272</span>                 :             : ////////////////////////////////////////////////////////////////////////////////</span>
-<span id="L273"><span class="lineNum">     273</span>                 :<span class="tlaGNC">           4 : KitLoggingClassificationMask_T enableClassification( KitLoggingClassificationMask_T classificationMask ) noexcept</span></span>
+<span id="L273"><span class="lineNum">     273</span>                 :<span class="tlaGNC">           5 : KitLoggingClassificationMask_T enableClassification( KitLoggingClassificationMask_T classificationMask ) noexcept</span></span>
 <span id="L274"><span class="lineNum">     274</span>                 :             : {</span>
-<span id="L275"><span class="lineNum">     275</span>                 :<span class="tlaGNC">           4 :     Kit::System::Mutex::ScopeLock  criticalSection( g_lock );</span></span>
-<span id="L276"><span class="lineNum">     276</span>                 :<span class="tlaGNC">           4 :     KitLoggingClassificationMask_T oldMask  = classificationFilterMask_;</span></span>
-<span id="L277"><span class="lineNum">     277</span>                 :<span class="tlaGNC">           4 :     classificationFilterMask_              |= classificationMask;</span></span>
-<span id="L278"><span class="lineNum">     278</span>                 :<span class="tlaGNC">           8 :     return oldMask;</span></span>
-<span id="L279"><span class="lineNum">     279</span>                 :<span class="tlaGNC">           4 : }</span></span>
+<span id="L275"><span class="lineNum">     275</span>                 :<span class="tlaGNC">           5 :     Kit::System::Mutex::ScopeLock  criticalSection( g_lock );</span></span>
+<span id="L276"><span class="lineNum">     276</span>                 :<span class="tlaGNC">           5 :     KitLoggingClassificationMask_T oldMask  = classificationFilterMask_;</span></span>
+<span id="L277"><span class="lineNum">     277</span>                 :<span class="tlaGNC">           5 :     classificationFilterMask_              |= classificationMask;</span></span>
+<span id="L278"><span class="lineNum">     278</span>                 :<span class="tlaGNC">          10 :     return oldMask;</span></span>
+<span id="L279"><span class="lineNum">     279</span>                 :<span class="tlaGNC">           5 : }</span></span>
 <span id="L280"><span class="lineNum">     280</span>                 :             : </span>
 <span id="L281"><span class="lineNum">     281</span>                 :<span class="tlaGNC">           3 : KitLoggingClassificationMask_T disableClassification( KitLoggingClassificationMask_T classificationMask ) noexcept</span></span>
 <span id="L282"><span class="lineNum">     282</span>                 :             : {</span>
@@ -349,11 +349,11 @@
 <span id="L286"><span class="lineNum">     286</span>                 :<span class="tlaGNC">           6 :     return oldMask;</span></span>
 <span id="L287"><span class="lineNum">     287</span>                 :<span class="tlaGNC">           3 : }</span></span>
 <span id="L288"><span class="lineNum">     288</span>                 :             : </span>
-<span id="L289"><span class="lineNum">     289</span>                 :<span class="tlaGNC">          11 : KitLoggingClassificationMask_T getClassificationEnabledMask() noexcept</span></span>
+<span id="L289"><span class="lineNum">     289</span>                 :<span class="tlaGNC">          12 : KitLoggingClassificationMask_T getClassificationEnabledMask() noexcept</span></span>
 <span id="L290"><span class="lineNum">     290</span>                 :             : {</span>
-<span id="L291"><span class="lineNum">     291</span>                 :<span class="tlaGNC">          11 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
-<span id="L292"><span class="lineNum">     292</span>                 :<span class="tlaGNC">          22 :     return classificationFilterMask_;</span></span>
-<span id="L293"><span class="lineNum">     293</span>                 :<span class="tlaGNC">          11 : }</span></span>
+<span id="L291"><span class="lineNum">     291</span>                 :<span class="tlaGNC">          12 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
+<span id="L292"><span class="lineNum">     292</span>                 :<span class="tlaGNC">          24 :     return classificationFilterMask_;</span></span>
+<span id="L293"><span class="lineNum">     293</span>                 :<span class="tlaGNC">          12 : }</span></span>
 <span id="L294"><span class="lineNum">     294</span>                 :             : </span>
 <span id="L295"><span class="lineNum">     295</span>                 :<span class="tlaGNC">           2 : void setClassificationMask( KitLoggingClassificationMask_T newMask ) noexcept</span></span>
 <span id="L296"><span class="lineNum">     296</span>                 :             : {</span>
@@ -362,13 +362,13 @@
 <span id="L299"><span class="lineNum">     299</span>                 :<span class="tlaGNC">           2 : }</span></span>
 <span id="L300"><span class="lineNum">     300</span>                 :             : </span>
 <span id="L301"><span class="lineNum">     301</span>                 :             : ////////////////////////////////////////////////////////////////////////////////</span>
-<span id="L302"><span class="lineNum">     302</span>                 :<span class="tlaGNC">           4 : KitLoggingPackageMask_T enablePackage( KitLoggingPackageMask_T packageMask ) noexcept</span></span>
+<span id="L302"><span class="lineNum">     302</span>                 :<span class="tlaGNC">           5 : KitLoggingPackageMask_T enablePackage( KitLoggingPackageMask_T packageMask ) noexcept</span></span>
 <span id="L303"><span class="lineNum">     303</span>                 :             : {</span>
-<span id="L304"><span class="lineNum">     304</span>                 :<span class="tlaGNC">           4 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
-<span id="L305"><span class="lineNum">     305</span>                 :<span class="tlaGNC">           4 :     KitLoggingPackageMask_T       oldMask  = packageFilterMask_;</span></span>
-<span id="L306"><span class="lineNum">     306</span>                 :<span class="tlaGNC">           4 :     packageFilterMask_                    |= packageMask;</span></span>
-<span id="L307"><span class="lineNum">     307</span>                 :<span class="tlaGNC">           8 :     return oldMask;</span></span>
-<span id="L308"><span class="lineNum">     308</span>                 :<span class="tlaGNC">           4 : }</span></span>
+<span id="L304"><span class="lineNum">     304</span>                 :<span class="tlaGNC">           5 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
+<span id="L305"><span class="lineNum">     305</span>                 :<span class="tlaGNC">           5 :     KitLoggingPackageMask_T       oldMask  = packageFilterMask_;</span></span>
+<span id="L306"><span class="lineNum">     306</span>                 :<span class="tlaGNC">           5 :     packageFilterMask_                    |= packageMask;</span></span>
+<span id="L307"><span class="lineNum">     307</span>                 :<span class="tlaGNC">          10 :     return oldMask;</span></span>
+<span id="L308"><span class="lineNum">     308</span>                 :<span class="tlaGNC">           5 : }</span></span>
 <span id="L309"><span class="lineNum">     309</span>                 :             : </span>
 <span id="L310"><span class="lineNum">     310</span>                 :<span class="tlaGNC">           3 : KitLoggingPackageMask_T disablePackage( KitLoggingPackageMask_T packageMask ) noexcept</span></span>
 <span id="L311"><span class="lineNum">     311</span>                 :             : {</span>
@@ -378,11 +378,11 @@
 <span id="L315"><span class="lineNum">     315</span>                 :<span class="tlaGNC">           6 :     return oldMask;</span></span>
 <span id="L316"><span class="lineNum">     316</span>                 :<span class="tlaGNC">           3 : }</span></span>
 <span id="L317"><span class="lineNum">     317</span>                 :             : </span>
-<span id="L318"><span class="lineNum">     318</span>                 :<span class="tlaGNC">          11 : KitLoggingPackageMask_T getPackageEnabledMask() noexcept</span></span>
+<span id="L318"><span class="lineNum">     318</span>                 :<span class="tlaGNC">          12 : KitLoggingPackageMask_T getPackageEnabledMask() noexcept</span></span>
 <span id="L319"><span class="lineNum">     319</span>                 :             : {</span>
-<span id="L320"><span class="lineNum">     320</span>                 :<span class="tlaGNC">          11 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
-<span id="L321"><span class="lineNum">     321</span>                 :<span class="tlaGNC">          22 :     return packageFilterMask_;</span></span>
-<span id="L322"><span class="lineNum">     322</span>                 :<span class="tlaGNC">          11 : }</span></span>
+<span id="L320"><span class="lineNum">     320</span>                 :<span class="tlaGNC">          12 :     Kit::System::Mutex::ScopeLock criticalSection( g_lock );</span></span>
+<span id="L321"><span class="lineNum">     321</span>                 :<span class="tlaGNC">          24 :     return packageFilterMask_;</span></span>
+<span id="L322"><span class="lineNum">     322</span>                 :<span class="tlaGNC">          12 : }</span></span>
 <span id="L323"><span class="lineNum">     323</span>                 :             : </span>
 <span id="L324"><span class="lineNum">     324</span>                 :<span class="tlaGNC">           2 : void setPackageMask( KitLoggingPackageMask_T newMask ) noexcept</span></span>
 <span id="L325"><span class="lineNum">     325</span>                 :             : {</span>
@@ -391,13 +391,13 @@
 <span id="L328"><span class="lineNum">     328</span>                 :<span class="tlaGNC">           2 : }</span></span>
 <span id="L329"><span class="lineNum">     329</span>                 :             : </span>
 <span id="L330"><span class="lineNum">     330</span>                 :             : ////////////////////////////////////////////////////////////////////////////////</span>
-<span id="L331"><span class="lineNum">     331</span>                 :<span class="tlaGNC">         183 : KitLoggingClassificationMask_T classificationIdToMask( uint8_t classificationId ) noexcept</span></span>
+<span id="L331"><span class="lineNum">     331</span>                 :<span class="tlaGNC">         221 : KitLoggingClassificationMask_T classificationIdToMask( uint8_t classificationId ) noexcept</span></span>
 <span id="L332"><span class="lineNum">     332</span>                 :             : {</span>
-<span id="L333"><span class="lineNum">     333</span>   [<span class="tlaGBC" title="Branch 0 was taken 182 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 181 times"> + </span>]:<span class="tlaGNC">         183 :     if ( classificationId == 0 || classificationId &gt; NUM_BITS( KitLoggingClassificationMask_T ) )</span></span>
+<span id="L333"><span class="lineNum">     333</span>   [<span class="tlaGBC" title="Branch 0 was taken 220 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 219 times"> + </span>]:<span class="tlaGNC">         221 :     if ( classificationId == 0 || classificationId &gt; NUM_BITS( KitLoggingClassificationMask_T ) )</span></span>
 <span id="L334"><span class="lineNum">     334</span>                 :             :     {</span>
 <span id="L335"><span class="lineNum">     335</span>                 :<span class="tlaGNC">           2 :         return 0;</span></span>
 <span id="L336"><span class="lineNum">     336</span>                 :             :     }</span>
-<span id="L337"><span class="lineNum">     337</span>                 :<span class="tlaGNC">         181 :     return ( (KitLoggingClassificationMask_T)1 ) &lt;&lt; ( classificationId - 1 );</span></span>
+<span id="L337"><span class="lineNum">     337</span>                 :<span class="tlaGNC">         219 :     return ( (KitLoggingClassificationMask_T)1 ) &lt;&lt; ( classificationId - 1 );</span></span>
 <span id="L338"><span class="lineNum">     338</span>                 :             : }</span>
 <span id="L339"><span class="lineNum">     339</span>                 :             : </span>
 <span id="L340"><span class="lineNum">     340</span>                 :<span class="tlaGNC">           4 : uint8_t maskToClassificationId( KitLoggingClassificationMask_T classificationMask ) noexcept</span></span>
@@ -412,13 +412,13 @@
 <span id="L349"><span class="lineNum">     349</span>                 :<span class="tlaGNC">           1 :     return 0;</span></span>
 <span id="L350"><span class="lineNum">     350</span>                 :             : }</span>
 <span id="L351"><span class="lineNum">     351</span>                 :             : </span>
-<span id="L352"><span class="lineNum">     352</span>                 :<span class="tlaGNC">          97 : KitLoggingPackageMask_T packageIdToMask( uint8_t packageId ) noexcept</span></span>
+<span id="L352"><span class="lineNum">     352</span>                 :<span class="tlaGNC">         135 : KitLoggingPackageMask_T packageIdToMask( uint8_t packageId ) noexcept</span></span>
 <span id="L353"><span class="lineNum">     353</span>                 :             : {</span>
-<span id="L354"><span class="lineNum">     354</span>   [<span class="tlaGBC" title="Branch 0 was taken 96 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 95 times"> + </span>]:<span class="tlaGNC">          97 :     if ( packageId == 0 || packageId &gt; NUM_BITS( KitLoggingPackageMask_T ) )</span></span>
+<span id="L354"><span class="lineNum">     354</span>   [<span class="tlaGBC" title="Branch 0 was taken 134 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 3 was taken 133 times"> + </span>]:<span class="tlaGNC">         135 :     if ( packageId == 0 || packageId &gt; NUM_BITS( KitLoggingPackageMask_T ) )</span></span>
 <span id="L355"><span class="lineNum">     355</span>                 :             :     {</span>
 <span id="L356"><span class="lineNum">     356</span>                 :<span class="tlaGNC">           2 :         return 0;</span></span>
 <span id="L357"><span class="lineNum">     357</span>                 :             :     }</span>
-<span id="L358"><span class="lineNum">     358</span>                 :<span class="tlaGNC">          95 :     return ( (KitLoggingPackageMask_T)1 ) &lt;&lt; ( packageId - 1 );</span></span>
+<span id="L358"><span class="lineNum">     358</span>                 :<span class="tlaGNC">         133 :     return ( (KitLoggingPackageMask_T)1 ) &lt;&lt; ( packageId - 1 );</span></span>
 <span id="L359"><span class="lineNum">     359</span>                 :             : }</span>
 <span id="L360"><span class="lineNum">     360</span>                 :             : </span>
 <span id="L361"><span class="lineNum">     361</span>                 :<span class="tlaGNC">           4 : uint8_t maskToPackageId( KitLoggingPackageMask_T packageMask ) noexcept</span></span>

@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -172,7 +172,7 @@ Additional Inherited Members</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><div class="compoundTemplParams">template&lt;class CONTEXT&gt;<br />
 class Kit::Itc::SelfPostMessage&lt; CONTEXT &gt;</div><p>This template class implements a message that a component posts to its OWN event queue in order to yield execution back to its event loop and then be called back as soon as possible - without busy-waiting and without recursing on its own call stack. </p>
-<p>THIS IS DELIBERATELY <em>NOT</em> THE ITC CLIENT/SERVER REQUEST PATTERN. There is no <a class="el" href="class_kit_1_1_itc_1_1_s_a_p.html" title="This concrete template class represents the interface to a ITC Service Access Point (SAP).">SAP</a>, no payload, no 'request()' method and no ReturnHandler because there is no second thread, nothing to transfer and nothing to return to. The sender and the receiver are the same component in the same thread; the event queue is being used purely as a deferred-execution queue. Use <a class="el" href="class_kit_1_1_itc_1_1_request_message.html" title="This concrete template class represents a service request message to a particular server.">Kit::Itc::RequestMessage</a> (or the SAP/OpenApi/CloseApi helpers) for genuine cross-thread client/server requests.</p>
+<p>THIS IS DELIBERATELY <em>NOT</em> THE ITC CLIENT/SERVER REQUEST PATTERN. There is no payload, no 'request()' method and no ReturnHandler because there is no second thread, nothing to transfer and nothing to return to. The sender and the receiver are the same component in the same thread; the event queue is being used purely as a deferred-execution queue. Use <a class="el" href="class_kit_1_1_itc_1_1_request_message.html" title="This concrete template class represents a service request message to a particular server.">Kit::Itc::RequestMessage</a> (or the IOpenRequest/ICloseRequest helpers) for genuine cross-thread client/server requests.</p>
 <p>The typical use case is a component that performs a long running sequence of steps in the thread that owns its event queue. Instead of running every step in a single callback - which starves the thread's other messages, event flags and timers - the component performs one step, calls <a class="el" href="#ad93c6349afa88675bbc0a4d6b1a88c59" title="Yields the processor back to the event loop and guarantees that the callback method is invoked on a s...">schedule()</a>, and returns.</p>
 <p>Mechanics: o <a class="el" href="#ad93c6349afa88675bbc0a4d6b1a88c59" title="Yields the processor back to the event loop and guarantees that the callback method is invoked on a s...">schedule()</a> posts this message to the component's own event queue, i.e. the message is queued at the TAIL of the mailbox FIFO. o <a class="el" href="class_kit_1_1_itc_1_1_mailbox.html#a00e483d61ce8b950d1241bdda737b10b" title="This operation is used process any pending messages.">Kit::Itc::Mailbox::processMessages()</a> dispatches at MOST one message per pass of the event loop, so the yield is fair with respect to other ITC traffic directed at the thread. o Because a message is pending, <a class="el" href="class_kit_1_1_system_1_1_event_loop.html" title="This concrete class is a IRunnable object that provides a event driven execution model for a thread.">Kit::System::EventLoop</a> skips its semaphore wait, so the callback occurs on the very next pass of the event loop instead of waiting for the thread's timing tick. o Event flags and software timers are serviced on that same pass, so neither is starved by a chain of continuations.</p>
 <p>Compared to Kit::System::Timer::start(0) - which also defers the callback, but only re-fires on the next timer tick - this mechanism resumes immediately. Use a timer when the intent is to pace/throttle the work; use this class when the intent is purely to yield.</p>
@@ -555,7 +555,7 @@ template&lt;class CONTEXT &gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

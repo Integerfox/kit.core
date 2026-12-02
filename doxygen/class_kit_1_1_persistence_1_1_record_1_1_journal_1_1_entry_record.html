@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -63,7 +63,7 @@ $(function() {
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" frameborder="0" src="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record__inherit__graph.svg" width="387" height="334"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record__inherit__graph.svg" width="387" height="427"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <div id="dynsection-1" onclick="return dynsection.toggleVisibility(this)" class="dynheader closed" style="cursor:pointer;">
   <img id="dynsection-1-trigger" src="closed.png" alt="+"/> Collaboration diagram for Kit::Persistence::Record::Journal::EntryRecord:</div>
@@ -137,6 +137,12 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
+<tr class="memitem:a2b521287344f0466d1b66ad9070732c5" id="r_a2b521287344f0466d1b66ad9070732c5"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2b521287344f0466d1b66ad9070732c5">computeEntrySize</a> () const noexcept</td></tr>
+<tr class="memdesc:a2b521287344f0466d1b66ad9070732c5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method - returns the size, in bytes, of an entry including all meta data.  <br /></td></tr>
+<tr class="separator:a2b521287344f0466d1b66ad9070732c5"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb5edf25ce5092df4a806b0bdeec4ece" id="r_afb5edf25ce5092df4a806b0bdeec4ece"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afb5edf25ce5092df4a806b0bdeec4ece">computeMaxEntries</a> () const noexcept</td></tr>
+<tr class="memdesc:afb5edf25ce5092df4a806b0bdeec4ece"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method - returns the number of entries the media can hold. See <a class="el" href="#a2b521287344f0466d1b66ad9070732c5" title="Helper method - returns the size, in bytes, of an entry including all meta data.">computeEntrySize()</a>  <br /></td></tr>
+<tr class="separator:afb5edf25ce5092df4a806b0bdeec4ece"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e1232d2eebb89755c270b52a76ab139" id="r_a8e1232d2eebb89755c270b52a76ab139"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8e1232d2eebb89755c270b52a76ab139">decrementOffset</a> (<a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> offsetToDecrement) const noexcept</td></tr>
 <tr class="memdesc:a8e1232d2eebb89755c270b52a76ab139"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: 'decrements' the offset by the size of entry (and handles the 'roll-over' case)  <br /></td></tr>
 <tr class="separator:a8e1232d2eebb89755c270b52a76ab139"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -152,6 +158,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:af9188caf78e1dbdf322b2de7f56ed442" id="r_af9188caf78e1dbdf322b2de7f56ed442"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9188caf78e1dbdf322b2de7f56ed442">incrementOffset</a> (<a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> offsetToIncrement) const noexcept</td></tr>
 <tr class="memdesc:af9188caf78e1dbdf322b2de7f56ed442"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: 'increments' the offset by the size of entry (and handles the 'roll-over' case)  <br /></td></tr>
 <tr class="separator:af9188caf78e1dbdf322b2de7f56ed442"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a01888d76a45c8c73f468dbd7ef37b53d" id="r_a01888d76a45c8c73f468dbd7ef37b53d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a01888d76a45c8c73f468dbd7ef37b53d">offsetToEntryIndex</a> (<a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> offset) const noexcept</td></tr>
+<tr class="memdesc:a01888d76a45c8c73f468dbd7ef37b53d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: converts a media offset to its 'entry index' (see <a class="el" href="#ae08d2c0dc87d7923f3bccecaa6cd5c2f" title="See Kit::Persistence::Record::Journal::IEntry.">getByEntryIndex()</a>)  <br /></td></tr>
+<tr class="separator:a01888d76a45c8c73f468dbd7ef37b53d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2a39659a16cc8b985cf4669d665cacae" id="r_a2a39659a16cc8b985cf4669d665cacae"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a2a39659a16cc8b985cf4669d665cacae">scanAllEntries</a> ()</td></tr>
 <tr class="memdesc:a2a39659a16cc8b985cf4669d665cacae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: scans all of the 'flash' and returns the newest value found. If no valid entries found - everything is set to zero.  <br /></td></tr>
 <tr class="separator:a2a39659a16cc8b985cf4669d665cacae"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -171,7 +180,7 @@ Protected Attributes</h2></td></tr>
 <tr class="memdesc:a097811f8b6eef3e9ec92a0c50d0a58c1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Application specific Payload handler for an entry.  <br /></td></tr>
 <tr class="separator:a097811f8b6eef3e9ec92a0c50d0a58c1"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4fc47b4b30a3a6d0731498e510a56476" id="r_a4fc47b4b30a3a6d0731498e510a56476"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4fc47b4b30a3a6d0731498e510a56476">m_entrySize</a></td></tr>
-<tr class="memdesc:a4fc47b4b30a3a6d0731498e510a56476"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size, in bytes, of individual Entry W/the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record.html" title="This concrete class implements the IRecord interface that manages a collection of Entries that are ti...">EntryRecord</a>'s meta data.  <br /></td></tr>
+<tr class="memdesc:a4fc47b4b30a3a6d0731498e510a56476"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size, in bytes, of individual Entry W/the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record.html" title="This concrete class implements the IRecord interface that manages a collection of Entries that are ti...">EntryRecord</a>'s meta data (resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>)  <br /></td></tr>
 <tr class="separator:a4fc47b4b30a3a6d0731498e510a56476"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a86023aa538449c4878c858647c1c8083" id="r_a86023aa538449c4878c858647c1c8083"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a86023aa538449c4878c858647c1c8083">m_entryTimestamp</a></td></tr>
 <tr class="memdesc:a86023aa538449c4878c858647c1c8083"><td class="mdescLeft">&#160;</td><td class="mdescRight">Timestamp value to store/push when reading/writing an entry to persistent storage.  <br /></td></tr>
@@ -192,11 +201,20 @@ Protected Attributes</h2></td></tr>
 <tr class="memdesc:a32f8eec4101e7dbab2a106c98b04029e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum consecutive corrupt entries to walk back over during startup scan.  <br /></td></tr>
 <tr class="separator:a32f8eec4101e7dbab2a106c98b04029e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af70649f2de2e9fa6e377aac3dbb91874" id="r_af70649f2de2e9fa6e377aac3dbb91874"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af70649f2de2e9fa6e377aac3dbb91874">m_maxEntries</a></td></tr>
-<tr class="memdesc:af70649f2de2e9fa6e377aac3dbb91874"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of entry that can be stored in the allocated space.  <br /></td></tr>
+<tr class="memdesc:af70649f2de2e9fa6e377aac3dbb91874"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of entry that can be stored in the allocated space (resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>)  <br /></td></tr>
 <tr class="separator:af70649f2de2e9fa6e377aac3dbb91874"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0022d1ff7010ca90ea80423b4b0617f6" id="r_a0022d1ff7010ca90ea80423b4b0617f6"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0022d1ff7010ca90ea80423b4b0617f6">m_maxOffset</a></td></tr>
-<tr class="memdesc:a0022d1ff7010ca90ea80423b4b0617f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum offset value that can be used to store entry without exceeded the allocate entry space.  <br /></td></tr>
+<tr class="memdesc:a0022d1ff7010ca90ea80423b4b0617f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">The maximum offset value that can be used to store entry without exceeded the allocate entry space (resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>)  <br /></td></tr>
 <tr class="separator:a0022d1ff7010ca90ea80423b4b0617f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62e78ef58c64f819955576843006466a" id="r_a62e78ef58c64f819955576843006466a"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a62e78ef58c64f819955576843006466a">m_nextTimestamp</a></td></tr>
+<tr class="memdesc:a62e78ef58c64f819955576843006466a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Timestamp value for the next entry added (a failed add consumes its timestamp, i.e. it is NOT always m_latestTimestamp+1)  <br /></td></tr>
+<tr class="separator:a62e78ef58c64f819955576843006466a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af87b2587b02a58e61eb7d152e733353d" id="r_af87b2587b02a58e61eb7d152e733353d"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af87b2587b02a58e61eb7d152e733353d">m_resetCount</a></td></tr>
+<tr class="memdesc:af87b2587b02a58e61eb7d152e733353d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of successful <a class="el" href="#a3108ac54f62074b3ee71c6dc9696ec3a" title="See Kit::Persistence::Record::Journal::IEntry.">resetHead()</a> calls (see <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html#a6d5d30eb6868bd21116cfd8832512629" title="The number of times the Journal has been reset (see resetHead()) when the marker was reported.">IEntry::Marker_T::resetCount</a>). NOT changed by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>/stop()  <br /></td></tr>
+<tr class="separator:af87b2587b02a58e61eb7d152e733353d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afbfdfaff3f9717f508f83cd22de1dbfc" id="r_afbfdfaff3f9717f508f83cd22de1dbfc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afbfdfaff3f9717f508f83cd22de1dbfc">m_singleEntrySize</a></td></tr>
+<tr class="memdesc:afbfdfaff3f9717f508f83cd22de1dbfc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Size, in bytes, of the application payload of an individual Entry.  <br /></td></tr>
+<tr class="separator:afbfdfaff3f9717f508f83cd22de1dbfc"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a45a194f498b5249798cba53af52779e1" id="r_a45a194f498b5249798cba53af52779e1"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a45a194f498b5249798cba53af52779e1">m_started</a></td></tr>
 <tr class="memdesc:a45a194f498b5249798cba53af52779e1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Track the started state.  <br /></td></tr>
 <tr class="separator:a45a194f498b5249798cba53af52779e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -264,7 +282,8 @@ Protected Attributes</h2></td></tr>
   </table>
   </dd>
 </dl>
-<p>NOTE: The Application MUST allocate storage for at least 2 entries </p>
+<p>NOTE: The Application MUST allocate storage for at least 2 entries</p>
+<p>NOTE: The constructor only stores its arguments, i.e. it does NOT access the chunk handler, media, or head record. This allows the Entry <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Record</a> to be statically constructed in any order with respect to them (including in different translation units). The entry geometry is resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>. </p>
 
 </div>
 </div>
@@ -295,6 +314,61 @@ Protected Attributes</h2></td></tr>
 <p>See <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html" title="This abstract class defines interface for managing &#39;entries&#39; from a a collection of entries (i....">Kit::Persistence::Record::Journal::IEntry</a>. </p>
 
 <p>Implements <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#a4239aee0d12b435fa3a75d229f802c3c">Kit::Persistence::Record::Journal::IEntry</a>.</p>
+
+</div>
+</div>
+<a id="a2b521287344f0466d1b66ad9070732c5" name="a2b521287344f0466d1b66ad9070732c5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2b521287344f0466d1b66ad9070732c5">&#9670;&#160;</a></span>computeEntrySize()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> Kit::Persistence::Record::Journal::EntryRecord::computeEntrySize </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Helper method - returns the size, in bytes, of an entry including all meta data. </p>
+<p>It is computed from the chunk handler (i.e. it does not depend on <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>), and has no side effects (i.e. it is thread safe) </p>
+
+</div>
+</div>
+<a id="afb5edf25ce5092df4a806b0bdeec4ece" name="afb5edf25ce5092df4a806b0bdeec4ece"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb5edf25ce5092df4a806b0bdeec4ece">&#9670;&#160;</a></span>computeMaxEntries()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> Kit::Persistence::Record::Journal::EntryRecord::computeMaxEntries </td>
+          <td>(</td>
+          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">protected</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Helper method - returns the number of entries the media can hold. See <a class="el" href="#a2b521287344f0466d1b66ad9070732c5" title="Helper method - returns the size, in bytes, of an entry including all meta data.">computeEntrySize()</a> </p>
 
 </div>
 </div>
@@ -723,6 +797,8 @@ Protected Attributes</h2></td></tr>
 
 <p>Hook for a derived classes to add processing when m_latestTimestamp is updated. </p>
 
+<p>Reimplemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_observable_entry_record.html#a13981acc10a05790128609bfb4d5132c">Kit::Persistence::Record::Journal::ObservableEntryRecord</a>.</p>
+
 </div>
 </div>
 <a id="af9188caf78e1dbdf322b2de7f56ed442" name="af9188caf78e1dbdf322b2de7f56ed442"></a>
@@ -749,6 +825,33 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Helper method: 'increments' the offset by the size of entry (and handles the 'roll-over' case) </p>
+
+</div>
+</div>
+<a id="a01888d76a45c8c73f468dbd7ef37b53d" name="a01888d76a45c8c73f468dbd7ef37b53d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a01888d76a45c8c73f468dbd7ef37b53d">&#9670;&#160;</a></span>offsetToEntryIndex()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> Kit::Persistence::Record::Journal::EntryRecord::offsetToEntryIndex </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a></td>          <td class="paramname"><span class="paramname"><em>offset</em></span></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Helper method: converts a media offset to its 'entry index' (see <a class="el" href="#ae08d2c0dc87d7923f3bccecaa6cd5c2f" title="See Kit::Persistence::Record::Journal::IEntry.">getByEntryIndex()</a>) </p>
 
 </div>
 </div>
@@ -893,6 +996,8 @@ Protected Attributes</h2></td></tr>
 
 <p>Implements <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_record.html#a9e834edea1723d70b1238052fecd913a">Kit::Persistence::Record::IRecord</a>.</p>
 
+<p>Reimplemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_observable_entry_record.html#afe0432635d53bb8cf0b8a7927a4e748c">Kit::Persistence::Record::Journal::ObservableEntryRecord</a>.</p>
+
 </div>
 </div>
 <a id="a1bd1fca0f6f130cfcec7e324ada38b76" name="a1bd1fca0f6f130cfcec7e324ada38b76"></a>
@@ -921,6 +1026,8 @@ Protected Attributes</h2></td></tr>
 <p>See <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_record.html" title="This abstract class defines the public interface for a Record instance.">Kit::Persistence::Record::IRecord</a>. </p>
 
 <p>Implements <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_record.html#a6109548b43fab48d335b2a5570abc68b">Kit::Persistence::Record::IRecord</a>.</p>
+
+<p>Reimplemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_observable_entry_record.html#aae7fc28be8647c77b52982f2b8adda19">Kit::Persistence::Record::Journal::ObservableEntryRecord</a>.</p>
 
 </div>
 </div>
@@ -1073,7 +1180,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Size, in bytes, of individual Entry W/the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record.html" title="This concrete class implements the IRecord interface that manages a collection of Entries that are ti...">EntryRecord</a>'s meta data. </p>
+<p>Size, in bytes, of individual Entry W/the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_entry_record.html" title="This concrete class implements the IRecord interface that manages a collection of Entries that are ti...">EntryRecord</a>'s meta data (resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>) </p>
 
 </div>
 </div>
@@ -1241,7 +1348,7 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Maximum number of entry that can be stored in the allocated space. </p>
+<p>Maximum number of entry that can be stored in the allocated space (resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>) </p>
 
 </div>
 </div>
@@ -1265,7 +1372,79 @@ Protected Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>The maximum offset value that can be used to store entry without exceeded the allocate entry space. </p>
+<p>The maximum offset value that can be used to store entry without exceeded the allocate entry space (resolved by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>) </p>
+
+</div>
+</div>
+<a id="a62e78ef58c64f819955576843006466a" name="a62e78ef58c64f819955576843006466a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62e78ef58c64f819955576843006466a">&#9670;&#160;</a></span>m_nextTimestamp</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint64_t Kit::Persistence::Record::Journal::EntryRecord::m_nextTimestamp</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Timestamp value for the next entry added (a failed add consumes its timestamp, i.e. it is NOT always m_latestTimestamp+1) </p>
+
+</div>
+</div>
+<a id="af87b2587b02a58e61eb7d152e733353d" name="af87b2587b02a58e61eb7d152e733353d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#af87b2587b02a58e61eb7d152e733353d">&#9670;&#160;</a></span>m_resetCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t Kit::Persistence::Record::Journal::EntryRecord::m_resetCount</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of successful <a class="el" href="#a3108ac54f62074b3ee71c6dc9696ec3a" title="See Kit::Persistence::Record::Journal::IEntry.">resetHead()</a> calls (see <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html#a6d5d30eb6868bd21116cfd8832512629" title="The number of times the Journal has been reset (see resetHead()) when the marker was reported.">IEntry::Marker_T::resetCount</a>). NOT changed by <a class="el" href="#a1e156ea3134aaa8b41d7eb0edb331a25" title="See Kit::Persistence::Record::IRecord.">start()</a>/stop() </p>
+
+</div>
+</div>
+<a id="afbfdfaff3f9717f508f83cd22de1dbfc" name="afbfdfaff3f9717f508f83cd22de1dbfc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afbfdfaff3f9717f508f83cd22de1dbfc">&#9670;&#160;</a></span>m_singleEntrySize</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> Kit::Persistence::Record::Journal::EntryRecord::m_singleEntrySize</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Size, in bytes, of the application payload of an individual Entry. </p>
 
 </div>
 </div>
@@ -1299,7 +1478,7 @@ Protected Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

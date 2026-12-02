@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -66,9 +66,15 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-attribs" name="pub-attribs"></a>
 Public Attributes</h2></td></tr>
+<tr class="memitem:ab3493749e4cc8f0b854027113b553510" id="r_ab3493749e4cc8f0b854027113b553510"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab3493749e4cc8f0b854027113b553510">entryIndex</a></td></tr>
+<tr class="memdesc:ab3493749e4cc8f0b854027113b553510"><td class="mdescLeft">&#160;</td><td class="mdescRight">The entry's 'entry index', i.e.  <br /></td></tr>
+<tr class="separator:ab3493749e4cc8f0b854027113b553510"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a401260bcebd250aef979b03abfa452de" id="r_a401260bcebd250aef979b03abfa452de"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a401260bcebd250aef979b03abfa452de">mediaOffset</a></td></tr>
 <tr class="memdesc:a401260bcebd250aef979b03abfa452de"><td class="mdescLeft">&#160;</td><td class="mdescRight">Offset, within the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> storage to the start of the Entry.  <br /></td></tr>
 <tr class="separator:a401260bcebd250aef979b03abfa452de"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a6d5d30eb6868bd21116cfd8832512629" id="r_a6d5d30eb6868bd21116cfd8832512629"><td class="memItemLeft" align="right" valign="top">uint32_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6d5d30eb6868bd21116cfd8832512629">resetCount</a></td></tr>
+<tr class="memdesc:a6d5d30eb6868bd21116cfd8832512629"><td class="mdescLeft">&#160;</td><td class="mdescRight">The number of times the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> has been reset (see <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#a47fd1c447cd4047f6cbb0d7429b1b376" title="This method resets the head pointer and the timestamp to zero.">resetHead()</a>) when the marker was reported.  <br /></td></tr>
+<tr class="separator:a6d5d30eb6868bd21116cfd8832512629"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a74c5097bfd0db481125de9871f3a08cb" id="r_a74c5097bfd0db481125de9871f3a08cb"><td class="memItemLeft" align="right" valign="top">uint64_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a74c5097bfd0db481125de9871f3a08cb">timestamp</a></td></tr>
 <tr class="memdesc:a74c5097bfd0db481125de9871f3a08cb"><td class="mdescLeft">&#160;</td><td class="mdescRight">The timestamp value for the entry (Note: this is free-running counter, i.e.  <br /></td></tr>
 <tr class="separator:a74c5097bfd0db481125de9871f3a08cb"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -104,6 +110,23 @@ Public Attributes</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
+<a id="ab3493749e4cc8f0b854027113b553510" name="ab3493749e4cc8f0b854027113b553510"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab3493749e4cc8f0b854027113b553510">&#9670;&#160;</a></span>entryIndex</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> Kit::Persistence::Record::Journal::IEntry::Marker_T::entryIndex</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The entry's 'entry index', i.e. </p>
+<p>the index to use with <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#aeee573be2942a8a2d02ab972ab2f480c" title="This method can be used to read an entry by its &#39;entry index&#39;.">getByEntryIndex()</a> </p>
+
+</div>
+</div>
 <a id="a401260bcebd250aef979b03abfa452de" name="a401260bcebd250aef979b03abfa452de"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a401260bcebd250aef979b03abfa452de">&#9670;&#160;</a></span>mediaOffset</h2>
 
@@ -117,6 +140,23 @@ Public Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Offset, within the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> storage to the start of the Entry. </p>
+
+</div>
+</div>
+<a id="a6d5d30eb6868bd21116cfd8832512629" name="a6d5d30eb6868bd21116cfd8832512629"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a6d5d30eb6868bd21116cfd8832512629">&#9670;&#160;</a></span>resetCount</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">uint32_t Kit::Persistence::Record::Journal::IEntry::Marker_T::resetCount</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The number of times the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> has been reset (see <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry.html#a47fd1c447cd4047f6cbb0d7429b1b376" title="This method resets the head pointer and the timestamp to zero.">resetHead()</a>) when the marker was reported. </p>
+<p>The timestamps restart at one after a reset, i.e. a timestamp identifies an entry ONLY together with its reset count. The reset count is NOT persistently stored, i.e. it starts at zero each time the <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_journal.html" title="The &#39;Journal&#39; namespace extends the basic Persistent::Record interface with the ability for a single ...">Journal</a> is constructed (typically: each boot cycle). NOTE: The getXxx() methods ALWAYS set the reset count - EVEN when they fail. </p>
 
 </div>
 </div>
@@ -143,7 +183,7 @@ Public Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

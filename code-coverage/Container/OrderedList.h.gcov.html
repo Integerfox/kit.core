@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-11-30 18:28:32</td>
+            <td class="headerValue">2026-12-02 23:36:38</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -97,8 +97,8 @@
 <span id="L35"><span class="lineNum">      35</span>                 :             :         (i.e. it is initialized as part of C++ startup BEFORE main() is</span>
 <span id="L36"><span class="lineNum">      36</span>                 :             :         executed.  See Kit::Container::OrderedListBase for details.</span>
 <span id="L37"><span class="lineNum">      37</span>                 :             :      */</span>
-<span id="L38"><span class="lineNum">      38</span>                 :<span class="tlaGNC">          39 :     OrderedList( const char* ignoreThisParameter_usedToCreateAUniqueConstructor ) noexcept</span></span>
-<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">          39 :         : OrderedListBase( ignoreThisParameter_usedToCreateAUniqueConstructor ) {}</span></span>
+<span id="L38"><span class="lineNum">      38</span>                 :<span class="tlaGNC">          40 :     OrderedList( const char* ignoreThisParameter_usedToCreateAUniqueConstructor ) noexcept</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">          40 :         : OrderedListBase( ignoreThisParameter_usedToCreateAUniqueConstructor ) {}</span></span>
 <span id="L40"><span class="lineNum">      40</span>                 :             : </span>
 <span id="L41"><span class="lineNum">      41</span>                 :             : public:</span>
 <span id="L42"><span class="lineNum">      42</span>                 :             :     /// Moves the content of the this queue to the specified queue.</span>
@@ -125,7 +125,7 @@
 <span id="L63"><span class="lineNum">      63</span>                 :             : </span>
 <span id="L64"><span class="lineNum">      64</span>                 :             :     /** Insert the KEYED_ITEM &quot;item&quot; in 'order' into the list</span>
 <span id="L65"><span class="lineNum">      65</span>                 :             :      */</span>
-<span id="L66"><span class="lineNum">      66</span>                 :<span class="tlaGNC">         181 :     void insert( KEYED_ITEM&amp; item ) noexcept { OrderedListBase::insert( item ); }</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :<span class="tlaGNC">         185 :     void insert( KEYED_ITEM&amp; item ) noexcept { OrderedListBase::insert( item ); }</span></span>
 <span id="L67"><span class="lineNum">      67</span>                 :             : </span>
 <span id="L68"><span class="lineNum">      68</span>                 :             :     /// Returns true if the specified item is already in the list, else false.</span>
 <span id="L69"><span class="lineNum">      69</span>                 :<span class="tlaGNC">           5 :     bool find( const KEYED_ITEM&amp; item ) const noexcept { return OrderedListBase::find( item ); }</span></span>
@@ -133,7 +133,7 @@
 <span id="L71"><span class="lineNum">      71</span>                 :             :     /** Return a pointer to the first item in the list. The returned item</span>
 <span id="L72"><span class="lineNum">      72</span>                 :             :         remains in the list.  Returns nullptr if the list is empty.</span>
 <span id="L73"><span class="lineNum">      73</span>                 :             :      */</span>
-<span id="L74"><span class="lineNum">      74</span>         [<span class="tlaGBC" title="Branch 0 was taken 430 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span>]:<span class="tlaGNC">         438 :     KEYED_ITEM* first() const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::first() ); }</span></span>
+<span id="L74"><span class="lineNum">      74</span>         [<span class="tlaGBC" title="Branch 0 was taken 509 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span>]:<span class="tlaGNC">         517 :     KEYED_ITEM* first() const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::first() ); }</span></span>
 <span id="L75"><span class="lineNum">      75</span>                 :             : </span>
 <span id="L76"><span class="lineNum">      76</span>                 :             :     /** Return a pointer to the last item in the list. The returned item remains</span>
 <span id="L77"><span class="lineNum">      77</span>                 :             :         in the list.  Returns nullptr if the list is empty.</span>
@@ -143,7 +143,7 @@
 <span id="L81"><span class="lineNum">      81</span>                 :             :     /** Return a pointer to the item after the &quot;item&quot;. Both items remain in</span>
 <span id="L82"><span class="lineNum">      82</span>                 :             :         the list.  Returns nullptr when the end-of-list is reached.</span>
 <span id="L83"><span class="lineNum">      83</span>                 :             :      */</span>
-<span id="L84"><span class="lineNum">      84</span>         [<span class="tlaGBC" title="Branch 0 was taken 747 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 87 times"> + </span>]:<span class="tlaGNC">         834 :     KEYED_ITEM* next( const KEYED_ITEM&amp; item ) const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::next( item ) ); }</span></span>
+<span id="L84"><span class="lineNum">      84</span>         [<span class="tlaGBC" title="Branch 0 was taken 1410 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 87 times"> + </span>]:<span class="tlaGNC">        1497 :     KEYED_ITEM* next( const KEYED_ITEM&amp; item ) const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::next( item ) ); }</span></span>
 <span id="L85"><span class="lineNum">      85</span>                 :             : </span>
 <span id="L86"><span class="lineNum">      86</span>                 :             :     /** Return a pointer to the item before the &quot;item&quot;. Both items remain in</span>
 <span id="L87"><span class="lineNum">      87</span>                 :             :         the list.  Returns nullptr when the front-of-list is reached.</span>

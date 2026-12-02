@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -88,7 +88,11 @@ Public Member Functions</h2></td></tr>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This abstract class defines the operations that can be performed on a persistent media. </p>
 <p>The application is responsible for managing the physical storage provided by each concrete <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> instance.</p>
-<p>There is a one-to-one relationship between <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_chunk.html" title="This abstract class defines the interface for managing a &#39;chunk&#39;.">IChunk</a> and <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> instances. </p>
+<p>There is a one-to-one relationship between <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_chunk.html" title="This abstract class defines the interface for managing a &#39;chunk&#39;.">IChunk</a> and <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> instances.</p>
+<p>Transfer errors: The <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> instance (i.e. the concrete media and/or its driver) is responsible for managing TRANSFER errors - errors that the driver can detect while moving the data to/from the physical media, e.g. a bus error, a timeout, or a NAK. When the media/driver can recover from a transient transfer error (e.g. noise on a serial bus), the instance is REQUIRED to perform bounded, immediate retries BEFORE reporting the failure. The bound is media/driver specific, but MUST keep the call's worst-case duration short (the calls are synchronous and execute in the <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Record</a> <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_server.html" title="This concrete class is responsible for starting and stopping a list of IRecords objects,...">Server</a>'s thread). <a class="el" href="namespace_kit_1_1_persistence_1_1_record_1_1_media.html" title="The &#39;Media&#39; namespace provides interfaces for accessing persistent storage.">Media</a> that has no transient failure modes (e.g. a file system) does not need to retry.</p>
+<p>A failure reported by <a class="el" href="#ab9979f41fea9c948c26c858b49333228" title="This method writes &#39;srcLen&#39; bytes to the media at the specified offset.">write()</a> or <a class="el" href="#a1ee5066be93933f19725c0e3f9a0269a" title="This method reads &#39;bytesToRead&#39; bytes from the media at the specified offset.">read()</a> is therefore treated as final by the layers above <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a>, i.e. they do NOT retry the transfer.</p>
+<p><a class="el" href="namespace_kit_1_1_logging.html" title="The Logging namespace contains a logging framework as well as the Kit namespace specific logging iden...">Logging</a> transfer failures: a media/driver that logs its transfer failures MUST log edges only (e.g. the first failure after a successful transfer), or rate limit the log entries - it MUST NOT log every failed transfer. The media can hold the application's persistent log, and log readers react to each new entry: when reads fail but writes succeed, a log entry per failed read creates a feedback loop (failed read --&gt;new log entry --&gt;read --&gt;...).</p>
+<p>The <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html" title="This abstract class defines the operations that can be performed on a persistent media.">IMedia</a> layer can NOT detect data that is corrupted without a transfer error, e.g. a bit flipped by noise while the transfer reported success. Detecting - and re-reading - corrupted data is done by the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_chunk.html" title="This abstract class defines the interface for managing a &#39;chunk&#39;.">IChunk</a> layer (see <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_chunk.html" title="This abstract class defines the interface for managing a &#39;chunk&#39;.">Kit::Persistence::Record::IChunk</a>). </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="acbd503a99f013ff6056ec042a07659e9" name="acbd503a99f013ff6056ec042a07659e9"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#acbd503a99f013ff6056ec042a07659e9">&#9670;&#160;</a></span>~IMedia()</h2>
@@ -181,7 +185,7 @@ Public Member Functions</h2></td></tr>
 
 <p>This method reads 'bytesToRead' bytes from the media at the specified offset. </p>
 <p>The 'dstBuffer' is REQUIRED to be at least 'bytesToRead' bytes in size.</p>
-<p>The method returns 'bytesToRead' on success. KIT_PERSISTENCE_SIZE_MAX is returned when an error occurred, which INCLUDES a request that extends past <a class="el" href="#ac71b69830a047a7f713ff9b0b3a09c09" title="Returns the maximum amount of storage, in bytes, the IMedia instance supports.">getMaxSize()</a> (i.e. there are no partial reads). </p>
+<p>The method returns 'bytesToRead' on success. KIT_PERSISTENCE_SIZE_MAX is returned when an error occurred, which INCLUDES a request that extends past <a class="el" href="#ac71b69830a047a7f713ff9b0b3a09c09" title="Returns the maximum amount of storage, in bytes, the IMedia instance supports.">getMaxSize()</a> (i.e. there are no partial reads). A transient transfer error is retried before KIT_PERSISTENCE_SIZE_MAX is returned (see the class description). </p>
 
 <p>Implemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_file_adapter.html#a72d259fc331b1a8c0e423f6034adffd0">Kit::Persistence::Record::Media::FileAdapter</a>, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_null.html#a8e52ab012932b5f9f5613af09e42d14b">Kit::Persistence::Record::Media::Null</a>, and <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_n_v_adapter.html#acc73765033695745672df097c2e1b41d">Kit::Persistence::Record::Media::NVAdapter</a>.</p>
 
@@ -283,7 +287,7 @@ Public Member Functions</h2></td></tr>
 </div><div class="memdoc">
 
 <p>This method writes 'srcLen' bytes to the media at the specified offset. </p>
-<p>The method return true of the write operation was successful, else false is returned. </p>
+<p>The method return true of the write operation was successful, else false is returned. A transient transfer error is retried before false is returned (see the class description). </p>
 
 <p>Implemented in <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_file_adapter.html#a50689804c408725ba84d0ad9b465cfcb">Kit::Persistence::Record::Media::FileAdapter</a>, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_null.html#a946f22e7e421dcab4c5e526669e9dd5d">Kit::Persistence::Record::Media::Null</a>, and <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_n_v_adapter.html#a87d5a5c485ae784d678e65da33de4f66">Kit::Persistence::Record::Media::NVAdapter</a>.</p>
 
@@ -295,7 +299,7 @@ Public Member Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

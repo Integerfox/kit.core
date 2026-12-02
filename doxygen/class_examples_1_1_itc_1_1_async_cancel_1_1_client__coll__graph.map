@@ -1,85 +1,81 @@
 <map id="Examples::Itc::AsyncCancel::Client" name="Examples::Itc::AsyncCancel::Client">
-<area shape="rect" id="Node000001" title="This concrete class is a asynchronous ITC client that cycles through sending different flash duty cyc..." alt="" coords="3087,329,3288,374"/>
-<area shape="rect" id="Node000002" href="$class_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_response.html" title="This abstract class define message types and payloads for a set of ITC services." alt="" coords="2135,231,2335,275"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2350,236,2373,234,2457,230,2541,234,2692,252,2842,276,3091,329,3086,329,2841,281,2691,257,2541,240,2457,236,2373,240,2351,241"/>
-<area shape="rect" id="Node000017" href="$class_kit_1_1_itc_1_1_response_message.html" title=" " alt="" coords="2586,517,2829,578"/>
-<area shape="poly" id="edge24_Node000017_Node000002" title=" " alt="" coords="2337,279,2350,285,2363,296,2374,305,2398,313,2420,315,2461,311,2500,311,2521,317,2543,331,2555,346,2558,361,2560,376,2567,393,2592,428,2619,460,2674,517,2668,516,2615,464,2588,431,2563,396,2555,378,2553,362,2550,348,2539,335,2519,322,2499,316,2461,317,2420,320,2397,318,2372,310,2359,300,2348,290,2337,284"/>
-<area shape="rect" id="Node000030" href="$class_kit_1_1_itc_1_1_response_message.html" title=" " alt="" coords="2565,321,2850,382"/>
-<area shape="poly" id="edge44_Node000030_Node000002" title=" " alt="" coords="2350,255,2445,264,2542,282,2593,298,2643,320,2638,320,2591,303,2540,288,2444,270,2351,260"/>
-<area shape="rect" id="Node000003" href="$class_kit_1_1_itc_1_1_open_close_sync.html" title="This partially concrete class extends the ITC OpenSync class and implements the synchronous ITC close..." alt="" coords="2149,874,2321,902"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2336,883,2530,878,2757,867,2956,848,3024,835,3047,828,3062,820,3086,788,3108,739,3127,677,3144,608,3168,472,3182,376,3186,373,3173,473,3149,609,3133,678,3113,740,3091,791,3065,824,3050,833,3026,841,2956,854,2758,873,2530,884,2337,889"/>
-<area shape="rect" id="Node000004" href="$class_kit_1_1_itc_1_1_open_sync.html" title="This partially concrete class implements the synchronous ITC open call for the OpenApi." alt="" coords="1791,874,1928,902"/>
-<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1943,885,2151,888,2146,888,1943,890"/>
-<area shape="rect" id="Node000005" href="$class_kit_1_1_itc_1_1_i_open_request.html" title="This abstract class define message types and payloads for a set of ITC services." alt="" coords="1334,959,1496,987"/>
-<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1512,982,1557,982,1605,977,1653,966,1697,947,1705,940,1708,931,1712,921,1721,912,1755,896,1788,891,1793,890,1756,901,1724,917,1716,924,1713,933,1709,943,1700,951,1655,971,1606,982,1557,987,1512,987"/>
-<area shape="rect" id="Node000006" href="$class_kit_1_1_itc_1_1_i_open.html" title="This abstract class defines an open interface." alt="" coords="1360,1011,1470,1039"/>
-<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1486,1033,1537,1035,1593,1031,1648,1016,1674,1004,1697,988,1704,980,1707,972,1708,953,1709,932,1713,922,1721,912,1753,893,1788,888,1793,887,1755,898,1724,916,1717,925,1714,933,1713,953,1712,973,1708,983,1700,992,1676,1009,1650,1021,1594,1036,1537,1041,1486,1039"/>
-<area shape="rect" id="Node000007" href="$class_kit_1_1_event_queue_1_1_i_queue.html" title="This abstract class represents an Event Queue where events can be delivered to." alt="" coords="1325,824,1505,852"/>
-<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="1521,852,1560,857,1794,882,1788,882,1559,862,1521,857"/>
-<area shape="rect" id="Node000013" href="$class_kit_1_1_itc_1_1_s_a_p.html" title="This concrete template class represents the interface to a ITC Service Access Point (SAP)." alt="" coords="1768,822,1951,850"/>
-<area shape="poly" id="edge14_Node000013_Node000007" title=" " alt="" coords="1521,835,1698,834,1770,836,1765,836,1698,839,1521,840"/>
-<area shape="rect" id="Node000022" href="$class_kit_1_1_itc_1_1_async_return_handler.html" title="This class implements an asynchronous ReturnHandler." alt="" coords="1757,643,1962,671"/>
-<area shape="poly" id="edge27_Node000022_Node000007" title=" " alt="" coords="1520,820,1630,802,1697,786,1743,760,1785,727,1843,672,1848,670,1788,731,1746,764,1699,791,1631,807,1521,825"/>
-<area shape="rect" id="Node000008" title=" " alt="" coords="907,816,1137,861"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="1152,836,1327,838,1322,839,1153,841"/>
-<area shape="rect" id="Node000009" href="$class_kit_1_1_itc_1_1_i_close_request.html" title="This abstract class defines message types and payloads for a set of ITC services." alt="" coords="1777,978,1942,1006"/>
-<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="1957,973,1996,962,2031,950,2058,938,2120,912,2162,902,2168,902,2122,917,2060,943,2033,955,1997,968,1958,978"/>
-<area shape="rect" id="Node000010" href="$class_kit_1_1_itc_1_1_i_close.html" title="This abstract class defines an close interface." alt="" coords="1804,926,1915,954"/>
-<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="1931,927,2146,900,2151,899,1931,933"/>
-<area shape="rect" id="Node000011" href="$class_kit_1_1_system_1_1_semaphore.html" title="This semaphore concrete class defines the interface for a Counting Semaphore." alt="" coords="2618,908,2797,936"/>
-<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="2772,938,2839,950,2916,954,2955,950,2994,941,3029,927,3062,905,3076,889,3090,867,3114,807,3134,732,3151,649,3172,487,3183,376,3187,372,3177,488,3156,650,3140,733,3119,808,3095,869,3081,892,3065,909,3032,931,2995,946,2956,955,2916,959,2838,955,2771,943"/>
-<area shape="rect" id="Node000012" href="$class_kit_1_1_system_1_1_i_signable.html" title="This abstract class defines the interface by which a client can cause an object that is waiting&#45;on&#45;a&#45;..." alt="" coords="2153,926,2317,954"/>
-<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="2333,933,2621,925,2615,926,2333,939"/>
-<area shape="poly" id="edge12_Node000001_Node000013" title=" " alt="" coords="1966,836,2086,834,2231,825,2387,804,2465,788,2540,767,2699,713,2761,686,2817,656,2928,584,3062,482,3122,425,3167,376,3171,373,3126,429,3065,486,2931,588,2820,661,2764,690,2701,718,2542,773,2466,793,2388,809,2231,830,2086,839,1967,841"/>
-<area shape="rect" id="Node000014" href="$class_kit_1_1_event_queue_1_1_i_msg_notification.html" title="This abstract class represents the interface used to send ITC messages to a ITC mailbox." alt="" coords="1295,907,1535,935"/>
-<area shape="poly" id="edge13_Node000013_Node000014" title=" " alt="" coords="1550,912,1624,899,1697,877,1709,869,1721,860,1765,848,1770,847,1724,865,1712,873,1700,882,1626,905,1551,917"/>
-<area shape="rect" id="Node000015" href="$struct_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_request_1_1_flash_payload___t.html" title="Payload for Flash Message." alt="" coords="1744,61,1975,106"/>
-<area shape="poly" id="edge15_Node000001_Node000015" title=" " alt="" coords="1990,94,2376,137,2613,168,2851,202,2912,209,2960,213,3008,222,3064,244,3095,262,3124,284,3169,330,3164,328,3120,288,3092,267,3062,249,3006,227,2960,218,2911,215,2850,208,2613,173,2376,143,1990,99"/>
-<area shape="rect" id="Node000024" href="$class_kit_1_1_itc_1_1_request_message.html" title=" " alt="" coords="2121,436,2349,497"/>
-<area shape="poly" id="edge34_Node000024_Node000015" title=" " alt="" coords="1905,113,1957,161,1980,190,1999,221,2008,247,2011,270,2006,313,2003,353,2009,373,2022,393,2058,411,2126,435,2120,435,2056,415,2019,397,2004,375,1998,353,2000,312,2005,270,2003,248,1994,223,1976,193,1953,164,1905,119"/>
-<area shape="rect" id="Node000016" href="$namespace_examples_1_1_itc_1_1_async_cancel.html#struct_examples_1_1_itc_1_1_async_cancel_1_1_flash_pattern___t" title="Defines a &#39;flash pattern&#39;." alt="" coords="1315,19,1515,63"/>
-<area shape="poly" id="edge52_Node000001_Node000016" title=" " alt="" coords="1530,31,1686,23,1858,20,2709,20,2750,22,2789,30,2828,42,2866,57,2937,98,3002,146,3059,197,3107,248,3173,330,3167,328,3103,251,3055,201,2998,150,2934,102,2863,62,2826,47,2788,35,2749,28,2709,25,1858,25,1686,29,1532,36"/>
-<area shape="poly" id="edge16_Node000015_Node000016" title=" " alt="" coords="1530,52,1560,55,1746,74,1741,75,1559,61,1532,58"/>
-<area shape="poly" id="edge17_Node000001_Node000017" title=" " alt="" coords="2799,508,3128,375,3133,374,2800,513"/>
-<area shape="rect" id="Node000018" href="$class_kit_1_1_itc_1_1_i_message.html" title="This abstract class defines the operations for an ITC message." alt="" coords="670,586,804,614"/>
-<area shape="poly" id="edge18_Node000017_Node000018" title=" " alt="" coords="769,620,806,642,846,658,912,674,989,686,1170,702,1375,710,1593,711,2018,701,2349,690,2404,692,2447,696,2489,695,2540,681,2581,660,2619,633,2678,580,2683,577,2623,637,2584,665,2542,686,2490,700,2447,702,2404,698,2349,696,2019,707,1593,716,1375,715,1169,708,989,691,911,679,845,664,803,647,769,625"/>
-<area shape="poly" id="edge28_Node000022_Node000018" title=" " alt="" coords="819,612,846,616,1103,638,1357,650,1584,655,1759,658,1754,658,1584,660,1357,655,1102,643,845,621,819,617"/>
-<area shape="rect" id="Node000025" href="$class_kit_1_1_itc_1_1_server_message.html" title="This partially concrete class represents a defined message, which is posted to a mailbox&#45;server as a ..." alt="" coords="936,535,1108,563"/>
-<area shape="poly" id="edge31_Node000025_Node000018" title=" " alt="" coords="818,583,942,563,937,564,820,588"/>
-<area shape="rect" id="Node000028" href="$class_kit_1_1_itc_1_1_response_message.html" title="This template class represents a client response message, which is posted to the client&#39;s mailbox aft..." alt="" coords="2121,587,2348,631"/>
-<area shape="poly" id="edge38_Node000028_Node000018" title=" " alt="" coords="819,597,1020,597,1630,597,2123,606,2118,607,1630,602,1020,602,820,602"/>
-<area shape="poly" id="edge43_Node000030_Node000018" title=" " alt="" coords="740,569,761,461,781,392,809,320,846,253,868,223,893,197,920,175,950,158,984,147,1020,144,1630,144,1802,153,2088,176,2373,205,2479,220,2542,234,2580,252,2615,273,2675,321,2670,320,2612,278,2577,256,2540,240,2478,226,2372,211,2088,181,1802,158,1630,149,1021,149,985,153,953,163,923,179,896,201,872,226,850,256,814,322,786,393,766,463,744,572"/>
-<area shape="rect" id="Node000019" href="$class_kit_1_1_container_1_1_extended_list_item.html" title="This class is used by the Container classes to implement a various types of DOUBLY linked containers." alt="" coords="424,577,603,622"/>
-<area shape="poly" id="edge19_Node000018_Node000019" title=" " alt="" coords="618,597,672,599,667,601,619,602"/>
-<area shape="poly" id="edge23_Node000019_Node000019" title=" " alt="" coords="493,560,500,553,513,551,525,553,533,559,537,568,536,578,531,576,532,568,529,562,523,558,513,556,503,558,496,564"/>
-<area shape="rect" id="Node000020" href="$class_kit_1_1_container_1_1_list_item.html" title="This class is used by the Container classes to implement a various types of linked lists containers." alt="" coords="203,586,374,614"/>
-<area shape="poly" id="edge20_Node000019_Node000020" title=" " alt="" coords="389,597,426,599,421,601,391,602"/>
-<area shape="poly" id="edge22_Node000020_Node000020" title=" " alt="" coords="267,568,275,562,289,559,302,561,310,568,312,577,309,586,304,584,307,577,305,571,299,566,289,564,277,567,272,572"/>
-<area shape="rect" id="Node000021" href="$class_kit_1_1_container_1_1_item.html" title="This class is used by the Intrusive Container classes to enforce the semantic and item/element can be..." alt="" coords="5,586,154,614"/>
-<area shape="poly" id="edge21_Node000020_Node000021" title=" " alt="" coords="168,597,205,598,200,601,171,602"/>
-<area shape="poly" id="edge25_Node000017_Node000022" title=" " alt="" coords="1969,671,2089,682,2233,685,2310,682,2388,674,2466,661,2540,641,2606,612,2662,580,2667,578,2609,617,2542,646,2467,666,2389,679,2311,687,2233,690,2088,687,1969,676"/>
-<area shape="poly" id="edge39_Node000028_Node000022" title=" " alt="" coords="1977,643,2096,629,2123,627,2118,628,2097,634,1977,648"/>
-<area shape="poly" id="edge45_Node000030_Node000022" title=" " alt="" coords="1915,635,2010,604,2120,572,2156,565,2188,563,2243,564,2269,562,2294,557,2320,545,2347,524,2358,507,2359,489,2360,470,2371,450,2414,416,2462,391,2513,373,2567,363,2562,365,2515,379,2464,396,2417,421,2375,453,2365,471,2364,489,2363,509,2351,528,2323,549,2296,562,2270,567,2244,569,2188,568,2156,570,2121,577,2012,609,1917,640"/>
-<area shape="rect" id="Node000023" href="$class_kit_1_1_itc_1_1_i_return_handler.html" title="This abstract class represents the action that is executed by ITC framework in response to a Service ..." alt="" coords="652,708,822,736"/>
-<area shape="poly" id="edge26_Node000022_Node000023" title=" " alt="" coords="837,735,846,736,965,743,1058,746,1151,743,1271,736,1412,723,1551,705,1782,671,1777,672,1552,710,1412,728,1271,741,1152,748,1058,751,965,749,845,741,837,740"/>
-<area shape="poly" id="edge32_Node000025_Node000023" title=" " alt="" coords="774,698,995,564,1000,562,776,702"/>
-<area shape="poly" id="edge29_Node000017_Node000024" title=" " alt="" coords="2365,470,2452,479,2542,493,2621,516,2616,516,2540,498,2452,484,2365,475"/>
-<area shape="poly" id="edge30_Node000024_Node000025" title=" " alt="" coords="1122,541,1506,520,1996,488,2123,478,2118,479,1997,493,1506,526,1123,547"/>
-<area shape="rect" id="Node000027" href="$class_kit_1_1_itc_1_1_request_message.html" title="This concrete template class represents a service request message to a particular server." alt="" coords="1324,359,1506,403"/>
-<area shape="poly" id="edge36_Node000027_Node000025" title=" " alt="" coords="1069,526,1363,403,1358,405,1072,531"/>
-<area shape="rect" id="Node000031" href="$class_kit_1_1_itc_1_1_request_message.html" title=" " alt="" coords="2121,300,2349,361"/>
-<area shape="poly" id="edge47_Node000031_Node000025" title=" " alt="" coords="1048,522,1151,437,1220,388,1294,344,1407,289,1500,256,1597,236,1722,220,1831,204,1920,195,1962,198,2005,208,2049,227,2098,258,2111,272,2122,286,2142,299,2137,299,2119,290,2107,275,2095,262,2047,232,2003,213,1961,203,1920,200,1832,209,1723,225,1598,241,1502,262,1409,294,1296,349,1223,392,1154,441,1051,527"/>
-<area shape="rect" id="Node000026" href="$class_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_request.html" title="This abstract class define message types and payloads for a set of ITC services." alt="" coords="1759,385,1960,430"/>
-<area shape="poly" id="edge33_Node000024_Node000026" title=" " alt="" coords="1961,431,2021,443,2123,458,2118,459,2020,449,1962,437"/>
-<area shape="poly" id="edge48_Node000031_Node000026" title=" " alt="" coords="1974,381,2123,353,2118,355,1976,387"/>
-<area shape="poly" id="edge35_Node000024_Node000027" title=" " alt="" coords="1486,407,1597,444,1660,461,1723,474,1799,482,1859,482,1997,474,2123,472,2118,473,1997,479,1859,487,1799,487,1722,479,1658,466,1595,449,1486,412"/>
-<area shape="rect" id="Node000029" href="$struct_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_request_1_1_flash_cancel_payload___t.html" title="Payload for Flash CANCEL Message." alt="" coords="1722,235,1997,279"/>
-<area shape="poly" id="edge41_Node000029_Node000027" title=" " alt="" coords="1475,349,1558,316,1640,293,1725,278,1719,280,1642,299,1560,321,1477,354"/>
-<area shape="poly" id="edge50_Node000031_Node000027" title=" " alt="" coords="1521,369,1750,352,2021,334,2123,332,2118,334,2021,340,1751,357,1522,375"/>
-<area shape="poly" id="edge37_Node000017_Node000028" title=" " alt="" coords="2364,630,2452,635,2497,633,2540,625,2601,604,2654,580,2659,578,2603,609,2542,631,2497,638,2452,641,2364,636"/>
-<area shape="poly" id="edge51_Node000030_Node000028" title=" " alt="" coords="2344,580,2373,574,2422,571,2462,573,2499,570,2518,563,2539,550,2549,540,2553,530,2556,518,2563,504,2617,436,2670,384,2675,382,2621,440,2567,506,2561,519,2558,531,2553,543,2543,554,2520,568,2500,575,2462,578,2422,576,2373,580,2345,585"/>
-<area shape="poly" id="edge40_Node000001_Node000029" title=" " alt="" coords="2006,229,2120,216,2326,202,2486,200,2647,212,2851,238,2959,253,3006,263,3064,283,3111,303,3154,329,3148,329,3109,308,3062,287,3005,269,2958,258,2850,244,2646,217,2486,205,2326,207,2121,221,2007,234"/>
-<area shape="poly" id="edge49_Node000031_Node000029" title=" " alt="" coords="2012,277,2097,293,2123,301,2118,301,2096,298,2012,283"/>
-<area shape="poly" id="edge42_Node000001_Node000030" title=" " alt="" coords="2866,349,3089,351,3084,352,2866,354"/>
-<area shape="poly" id="edge46_Node000030_Node000031" title=" " alt="" coords="2364,347,2373,347,2470,352,2567,355,2562,356,2470,357,2373,353,2365,352"/>
+<area shape="rect" id="Node000001" title="This concrete class is a asynchronous ITC client that cycles through sending different flash duty cyc..." alt="" coords="3047,444,3248,489"/>
+<area shape="rect" id="Node000002" href="$class_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_response.html" title="This abstract class define message types and payloads for a set of ITC services." alt="" coords="2095,372,2295,417"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="2277,420,2310,433,2334,445,2394,456,2474,463,2670,470,2875,470,3049,469,3044,470,2875,475,2669,475,2474,468,2394,461,2332,450,2308,438,2276,425"/>
+<area shape="rect" id="Node000015" href="$class_kit_1_1_itc_1_1_response_message.html" title=" " alt="" coords="2546,292,2789,353"/>
+<area shape="poly" id="edge22_Node000015_Node000002" title=" " alt="" coords="2310,371,2333,368,2548,338,2543,339,2333,373,2311,377"/>
+<area shape="rect" id="Node000028" href="$class_kit_1_1_itc_1_1_response_message.html" title=" " alt="" coords="2525,542,2810,604"/>
+<area shape="poly" id="edge42_Node000028_Node000002" title=" " alt="" coords="2299,423,2311,434,2321,449,2324,465,2322,495,2320,523,2324,536,2335,548,2365,563,2411,572,2466,576,2527,580,2522,580,2466,582,2410,577,2363,568,2331,552,2320,538,2315,524,2316,495,2319,465,2316,451,2307,437,2298,428"/>
+<area shape="rect" id="Node000003" href="$class_kit_1_1_itc_1_1_open_close_sync.html" title="This partially concrete class extends the ITC OpenSync class and implements the synchronous ITC close..." alt="" coords="2109,907,2281,935"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="2297,921,2490,924,2717,922,2915,911,2984,901,3007,894,3022,887,3045,859,3066,815,3084,761,3101,700,3126,578,3141,491,3145,487,3131,579,3106,701,3089,762,3070,817,3049,862,3025,891,3009,899,2985,906,2916,916,2717,927,2490,929,2297,926"/>
+<area shape="rect" id="Node000004" href="$class_kit_1_1_itc_1_1_open_sync.html" title="This partially concrete class implements the synchronous ITC open call for the OpenApi." alt="" coords="1751,907,1888,935"/>
+<area shape="poly" id="edge3_Node000003_Node000004" title=" " alt="" coords="1903,918,2111,921,2106,921,1903,924"/>
+<area shape="rect" id="Node000005" href="$class_kit_1_1_itc_1_1_i_open_request.html" title="This abstract class define message types and payloads for a set of ITC services." alt="" coords="1314,891,1476,919"/>
+<area shape="poly" id="edge4_Node000004_Node000005" title=" " alt="" coords="1492,906,1753,918,1748,919,1492,911"/>
+<area shape="rect" id="Node000006" href="$class_kit_1_1_itc_1_1_i_open.html" title="This abstract class defines an open interface." alt="" coords="1340,943,1450,971"/>
+<area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="1465,948,1748,927,1753,927,1466,954"/>
+<area shape="rect" id="Node000007" href="$class_kit_1_1_event_queue_1_1_i_queue.html" title="This abstract class represents an Event Queue where events can be delivered to." alt="" coords="1305,303,1485,331"/>
+<area shape="poly" id="edge12_Node000001_Node000007" title=" " alt="" coords="1500,299,1980,233,2215,207,2310,202,2399,202,2488,209,2582,223,2688,246,2811,277,2922,303,2969,319,3025,348,3056,370,3085,395,3130,444,3125,443,3081,399,3053,374,3022,353,2966,324,2920,308,2810,282,2687,251,2581,228,2488,214,2399,207,2310,207,2215,213,1981,238,1501,304"/>
+<area shape="poly" id="edge6_Node000004_Node000007" title=" " alt="" coords="1415,341,1463,418,1528,530,1598,663,1661,803,1667,830,1667,853,1670,874,1684,894,1715,912,1753,923,1748,923,1713,917,1681,898,1665,876,1662,854,1662,831,1656,805,1594,665,1524,533,1459,421,1413,346"/>
+<area shape="rect" id="Node000020" href="$class_kit_1_1_itc_1_1_async_return_handler.html" title="This class implements an asynchronous ReturnHandler." alt="" coords="1717,338,1922,366"/>
+<area shape="poly" id="edge25_Node000020_Node000007" title=" " alt="" coords="1501,323,1720,343,1714,344,1501,328"/>
+<area shape="rect" id="Node000008" title=" " alt="" coords="907,289,1137,334"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="1152,311,1307,315,1302,317,1153,316"/>
+<area shape="rect" id="Node000009" href="$class_kit_1_1_itc_1_1_i_close_request.html" title="This abstract class defines message types and payloads for a set of ITC services." alt="" coords="1737,1011,1902,1039"/>
+<area shape="poly" id="edge8_Node000003_Node000009" title=" " alt="" coords="1917,1006,1956,996,1991,983,2018,971,2080,945,2122,936,2128,935,2082,950,2020,976,1993,988,1957,1001,1918,1011"/>
+<area shape="rect" id="Node000010" href="$class_kit_1_1_itc_1_1_i_close.html" title="This abstract class defines an close interface." alt="" coords="1764,959,1875,987"/>
+<area shape="poly" id="edge9_Node000003_Node000010" title=" " alt="" coords="1891,961,2106,933,2111,933,1891,966"/>
+<area shape="rect" id="Node000011" href="$class_kit_1_1_system_1_1_semaphore.html" title="This semaphore concrete class defines the interface for a Counting Semaphore." alt="" coords="2578,958,2757,986"/>
+<area shape="poly" id="edge10_Node000001_Node000011" title=" " alt="" coords="2733,987,2799,999,2876,1002,2915,998,2953,990,2989,976,3022,955,3035,941,3047,921,3070,869,3089,805,3106,733,3129,590,3142,491,3146,487,3135,591,3111,734,3095,806,3075,871,3052,924,3039,944,3025,959,2992,980,2955,995,2916,1004,2876,1008,2799,1004,2732,992"/>
+<area shape="rect" id="Node000012" href="$class_kit_1_1_system_1_1_i_signable.html" title="This abstract class defines the interface by which a client can cause an object that is waiting&#45;on&#45;a&#45;..." alt="" coords="2113,959,2277,987"/>
+<area shape="poly" id="edge11_Node000011_Node000012" title=" " alt="" coords="2293,970,2581,972,2575,972,2293,975"/>
+<area shape="rect" id="Node000013" href="$struct_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_request_1_1_flash_payload___t.html" title="Payload for Flash Message." alt="" coords="1704,61,1935,106"/>
+<area shape="poly" id="edge13_Node000001_Node000013" title=" " alt="" coords="1950,77,2230,71,2565,70,2724,75,2861,83,2965,97,3001,106,3025,117,3062,152,3090,193,3112,239,3127,286,3144,377,3148,445,3144,442,3139,377,3122,288,3107,241,3086,196,3057,155,3022,122,3000,111,2964,102,2861,89,2724,80,2565,76,2230,76,1951,82"/>
+<area shape="rect" id="Node000022" href="$class_kit_1_1_itc_1_1_request_message.html" title=" " alt="" coords="2081,557,2309,618"/>
+<area shape="poly" id="edge32_Node000022_Node000013" title=" " alt="" coords="1841,118,1881,190,1937,284,2006,387,2083,486,2118,522,2156,557,2150,556,2115,526,2079,489,2001,390,1933,287,1877,193,1839,123"/>
+<area shape="rect" id="Node000014" href="$namespace_examples_1_1_itc_1_1_async_cancel.html#struct_examples_1_1_itc_1_1_async_cancel_1_1_flash_pattern___t" title="Defines a &#39;flash pattern&#39;." alt="" coords="1295,31,1495,75"/>
+<area shape="poly" id="edge50_Node000001_Node000014" title=" " alt="" coords="1510,38,1657,25,1818,20,2669,20,2775,15,2861,11,2901,16,2941,27,2981,49,3025,82,3063,122,3092,170,3113,221,3129,274,3145,372,3149,445,3144,442,3140,373,3124,275,3108,223,3087,172,3058,126,3022,86,2979,53,2939,32,2900,21,2861,16,2775,20,2669,25,1818,25,1657,31,1511,43"/>
+<area shape="poly" id="edge14_Node000013_Node000014" title=" " alt="" coords="1511,59,1706,75,1701,76,1512,64"/>
+<area shape="poly" id="edge15_Node000001_Node000015" title=" " alt="" coords="2788,355,3073,443,3067,443,2787,361"/>
+<area shape="rect" id="Node000016" href="$class_kit_1_1_itc_1_1_i_message.html" title="This abstract class defines the operations for an ITC message." alt="" coords="670,358,804,386"/>
+<area shape="poly" id="edge16_Node000015_Node000016" title=" " alt="" coords="753,343,793,288,853,224,890,194,931,170,974,154,1020,148,1590,148,2047,177,2356,198,2502,212,2515,230,2516,249,2517,267,2527,283,2549,301,2543,300,2523,287,2512,268,2511,249,2510,232,2500,217,2356,204,2046,182,1590,153,1021,153,975,159,933,175,893,199,857,228,797,291,757,347"/>
+<area shape="poly" id="edge26_Node000020_Node000016" title=" " alt="" coords="819,368,1719,352,1715,356,820,373"/>
+<area shape="rect" id="Node000023" href="$class_kit_1_1_itc_1_1_server_message.html" title="This partially concrete class represents a defined message, which is posted to a mailbox&#45;server as a ..." alt="" coords="936,530,1108,558"/>
+<area shape="poly" id="edge29_Node000023_Node000016" title=" " alt="" coords="773,392,847,439,998,529,993,530,844,443,773,397"/>
+<area shape="rect" id="Node000026" href="$class_kit_1_1_itc_1_1_response_message.html" title="This template class represents a client response message, which is posted to the client&#39;s mailbox aft..." alt="" coords="2081,237,2308,282"/>
+<area shape="poly" id="edge36_Node000026_Node000016" title=" " alt="" coords="767,347,814,317,876,285,946,259,983,252,1020,249,1821,249,2083,255,2078,257,1821,254,1021,254,984,257,948,265,878,290,817,321,771,351"/>
+<area shape="poly" id="edge41_Node000028_Node000016" title=" " alt="" coords="819,376,1175,406,1659,452,2095,501,2241,523,2286,533,2311,543,2321,557,2323,573,2325,587,2335,599,2364,614,2396,624,2429,628,2463,628,2530,619,2588,605,2593,604,2531,624,2464,634,2429,633,2395,629,2362,619,2331,603,2320,589,2318,574,2316,559,2307,547,2285,539,2240,529,2094,506,1658,457,1175,412,819,381"/>
+<area shape="rect" id="Node000017" href="$class_kit_1_1_container_1_1_extended_list_item.html" title="This class is used by the Container classes to implement a various types of DOUBLY linked containers." alt="" coords="424,349,603,394"/>
+<area shape="poly" id="edge17_Node000016_Node000017" title=" " alt="" coords="618,369,672,371,667,373,620,374"/>
+<area shape="poly" id="edge21_Node000017_Node000017" title=" " alt="" coords="492,332,500,325,513,323,525,325,533,331,537,340,536,350,531,348,532,340,529,334,523,330,513,328,503,330,496,336"/>
+<area shape="rect" id="Node000018" href="$class_kit_1_1_container_1_1_list_item.html" title="This class is used by the Container classes to implement a various types of linked lists containers." alt="" coords="203,358,374,386"/>
+<area shape="poly" id="edge18_Node000017_Node000018" title=" " alt="" coords="388,369,426,370,421,373,391,374"/>
+<area shape="poly" id="edge20_Node000018_Node000018" title=" " alt="" coords="267,341,275,334,289,331,302,333,310,340,312,349,309,358,304,356,307,349,305,343,299,338,289,336,277,339,272,344"/>
+<area shape="rect" id="Node000019" href="$class_kit_1_1_container_1_1_item.html" title="This class is used by the Intrusive Container classes to enforce the semantic and item/element can be..." alt="" coords="5,358,154,386"/>
+<area shape="poly" id="edge19_Node000018_Node000019" title=" " alt="" coords="168,369,205,370,200,373,171,374"/>
+<area shape="poly" id="edge23_Node000015_Node000020" title=" " alt="" coords="1937,341,2123,330,2333,321,2549,321,2543,322,2333,326,2123,335,1938,346"/>
+<area shape="poly" id="edge37_Node000026_Node000020" title=" " alt="" coords="1894,331,2103,282,2098,283,1895,336"/>
+<area shape="poly" id="edge43_Node000028_Node000020" title=" " alt="" coords="1873,369,2081,443,2116,451,2148,455,2204,455,2230,458,2256,464,2283,477,2311,499,2319,509,2322,520,2323,540,2323,559,2327,567,2334,575,2366,587,2412,592,2467,592,2527,591,2522,592,2467,598,2411,598,2364,592,2332,579,2323,570,2318,560,2317,540,2317,521,2314,512,2307,503,2280,482,2254,469,2229,463,2204,461,2148,460,2116,457,2080,449,1873,374"/>
+<area shape="rect" id="Node000021" href="$class_kit_1_1_itc_1_1_i_return_handler.html" title="This abstract class represents the action that is executed by ITC framework in response to a Service ..." alt="" coords="652,495,822,523"/>
+<area shape="poly" id="edge24_Node000020_Node000021" title=" " alt="" coords="836,495,1271,438,1738,365,1733,367,1271,444,837,500"/>
+<area shape="poly" id="edge30_Node000023_Node000021" title=" " alt="" coords="790,526,846,539,938,547,933,548,845,545,791,531"/>
+<area shape="poly" id="edge27_Node000015_Node000022" title=" " alt="" coords="2288,548,2332,530,2418,503,2455,490,2500,466,2539,439,2576,409,2636,355,2640,352,2580,413,2542,444,2502,471,2457,495,2420,508,2334,536,2289,553"/>
+<area shape="poly" id="edge28_Node000022_Node000023" title=" " alt="" coords="1122,535,1282,529,1490,526,1723,529,1957,542,2083,563,2078,563,1956,548,1723,534,1490,531,1283,534,1123,541"/>
+<area shape="rect" id="Node000025" href="$class_kit_1_1_itc_1_1_request_message.html" title="This concrete template class represents a service request message to a particular server." alt="" coords="1304,736,1486,781"/>
+<area shape="poly" id="edge34_Node000025_Node000023" title=" " alt="" coords="1052,565,1103,604,1162,644,1255,694,1341,736,1336,735,1252,699,1160,649,1100,608,1051,570"/>
+<area shape="rect" id="Node000029" href="$class_kit_1_1_itc_1_1_request_message.html" title=" " alt="" coords="2081,688,2309,749"/>
+<area shape="poly" id="edge45_Node000029_Node000023" title=" " alt="" coords="1123,546,1261,557,1419,576,1494,589,1562,604,1619,623,1660,644,1670,656,1673,669,1675,681,1684,691,1713,704,1753,714,1856,724,1972,726,2083,725,2077,726,1972,731,1856,730,1752,719,1711,709,1681,695,1671,684,1667,671,1665,659,1657,648,1617,628,1561,609,1493,594,1418,581,1261,563,1123,552"/>
+<area shape="rect" id="Node000024" href="$class_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_request.html" title="This abstract class define message types and payloads for a set of ITC services." alt="" coords="1719,636,1920,681"/>
+<area shape="poly" id="edge31_Node000022_Node000024" title=" " alt="" coords="1935,641,2056,621,2078,619,2083,618,2057,626,1936,647"/>
+<area shape="poly" id="edge46_Node000029_Node000024" title=" " alt="" coords="1935,674,2083,700,2078,700,1935,679"/>
+<area shape="poly" id="edge33_Node000022_Node000025" title=" " alt="" coords="1439,725,1518,677,1589,648,1663,625,1739,607,1815,595,1959,582,2083,582,2077,583,1959,587,1816,600,1740,612,1665,630,1591,653,1521,682,1441,730"/>
+<area shape="rect" id="Node000027" href="$struct_examples_1_1_itc_1_1_async_cancel_1_1_i_flash_request_1_1_flash_cancel_payload___t.html" title="Payload for Flash CANCEL Message." alt="" coords="1682,839,1957,883"/>
+<area shape="poly" id="edge39_Node000027_Node000025" title=" " alt="" coords="1442,786,1480,807,1520,823,1601,843,1685,856,1679,856,1600,848,1519,829,1478,812,1441,791"/>
+<area shape="poly" id="edge48_Node000029_Node000025" title=" " alt="" coords="1502,768,1519,769,1740,773,1870,772,1956,768,2019,759,2078,749,2083,748,2020,764,1957,774,1870,777,1740,778,1519,774,1502,773"/>
+<area shape="poly" id="edge35_Node000015_Node000026" title=" " alt="" coords="2324,266,2501,286,2549,296,2543,297,2501,292,2324,272"/>
+<area shape="poly" id="edge49_Node000028_Node000026" title=" " alt="" coords="2299,288,2311,299,2321,316,2325,333,2322,366,2320,396,2324,411,2335,425,2354,439,2373,446,2392,447,2411,445,2453,440,2476,442,2502,449,2540,468,2577,492,2636,542,2631,541,2573,496,2538,473,2500,454,2476,447,2453,446,2412,451,2392,453,2372,451,2352,444,2331,429,2319,413,2314,397,2317,365,2320,334,2316,318,2307,303,2298,294"/>
+<area shape="poly" id="edge38_Node000001_Node000027" title=" " alt="" coords="1972,858,2056,849,2338,800,2451,774,2554,745,2656,710,2763,667,3022,545,3072,517,3114,490,3119,488,3075,521,3025,550,2765,671,2658,715,2556,750,2452,779,2339,805,2057,854,1973,863"/>
+<area shape="poly" id="edge47_Node000029_Node000027" title=" " alt="" coords="1972,847,2014,837,2056,822,2085,807,2114,788,2160,751,2165,749,2117,792,2088,811,2058,827,2016,842,1972,852"/>
+<area shape="poly" id="edge40_Node000001_Node000028" title=" " alt="" coords="2826,542,3023,499,3068,490,3074,489,3024,505,2827,547"/>
+<area shape="poly" id="edge44_Node000028_Node000029" title=" " alt="" coords="2324,703,2412,687,2500,662,2563,634,2617,605,2622,603,2565,639,2502,667,2413,692,2325,708"/>
 </map>

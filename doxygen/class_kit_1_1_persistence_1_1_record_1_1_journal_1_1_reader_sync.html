@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -48,6 +48,7 @@ $(function() {
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="#pro-static-methods">Static Protected Member Functions</a> &#124;
 <a href="#pro-attribs">Protected Attributes</a> &#124;
 <a href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_reader_sync-members.html">List of all members</a>  </div>
   <div class="headertitle"><div class="title">Kit::Persistence::Record::Journal::ReaderSync Class Reference</div></div>
@@ -114,6 +115,12 @@ Protected Member Functions</h2></td></tr>
 <tr class="memdesc:a0983f38ad9c1fa9882ab73601f1c76df"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
 <tr class="separator:a0983f38ad9c1fa9882ab73601f1c76df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-static-methods" name="pro-static-methods"></a>
+Static Protected Member Functions</h2></td></tr>
+<tr class="memitem:a5f42a7d605483de79cb8d551186bea74" id="r_a5f42a7d605483de79cb8d551186bea74"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f42a7d605483de79cb8d551186bea74">setMarker</a> (<a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> &amp;dst, const <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> &amp;retrieved, bool found) noexcept</td></tr>
+<tr class="memdesc:a5f42a7d605483de79cb8d551186bea74"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: updates 'dst' with the 'retrieved' marker when an entry was 'found' - else only its reset count.  <br /></td></tr>
+<tr class="separator:a5f42a7d605483de79cb8d551186bea74"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
 <tr class="memitem:a7139fb540a89e09fc6524ccabb93f5da" id="r_a7139fb540a89e09fc6524ccabb93f5da"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_kit_1_1_event_queue_1_1_i_queue.html">Kit::EventQueue::IQueue</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7139fb540a89e09fc6524ccabb93f5da">m_myEventQueue</a></td></tr>
@@ -135,9 +142,6 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:af2f16563f6e0e7b1914879c4a8bcbbac inherit pub_types_class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request" id="r_af2f16563f6e0e7b1914879c4a8bcbbac"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="class_kit_1_1_itc_1_1_request_message.html">Kit::Itc::RequestMessage</a>&lt; <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request.html">ReadRequest</a>, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request_1_1_previous_payload.html">PreviousPayload</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request.html#af2f16563f6e0e7b1914879c4a8bcbbac">RetrievePreviousMsg</a></td></tr>
 <tr class="memdesc:af2f16563f6e0e7b1914879c4a8bcbbac inherit pub_types_class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request"><td class="mdescLeft">&#160;</td><td class="mdescRight">Message <a class="el" href="namespace_kit_1_1_type.html" title="The Type namespace provides various types that are not unique to a single namespace.">Type</a>: RetrievePrevious.  <br /></td></tr>
 <tr class="separator:af2f16563f6e0e7b1914879c4a8bcbbac inherit pub_types_class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a29731b7bfb1e5593d1f81a0d121c3878 inherit pub_types_class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request" id="r_a29731b7bfb1e5593d1f81a0d121c3878"><td class="memItemLeft" align="right" valign="top">typedef <a class="el" href="class_kit_1_1_itc_1_1_s_a_p.html">Kit::Itc::SAP</a>&lt; <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request.html">ReadRequest</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request.html#a29731b7bfb1e5593d1f81a0d121c3878">SAP</a></td></tr>
-<tr class="memdesc:a29731b7bfb1e5593d1f81a0d121c3878 inherit pub_types_class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request"><td class="mdescLeft">&#160;</td><td class="mdescRight">SAP for this API.  <br /></td></tr>
-<tr class="separator:a29731b7bfb1e5593d1f81a0d121c3878 inherit pub_types_class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_read_request"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This concrete class provides synchronous ITC wrapper functions for the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_reader.html" title="This abstract class defines interface for reading &#39;entries&#39; from a a Journal Entry Record.">IReader</a> interface. </p>
@@ -328,6 +332,42 @@ Additional Inherited Members</h2></td></tr>
 
 </div>
 </div>
+<a id="a5f42a7d605483de79cb8d551186bea74" name="a5f42a7d605483de79cb8d551186bea74"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5f42a7d605483de79cb8d551186bea74">&#9670;&#160;</a></span>setMarker()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static void Kit::Persistence::Record::Journal::ReaderSync::setMarker </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>dst</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const <a class="el" href="struct_kit_1_1_persistence_1_1_record_1_1_journal_1_1_i_entry_1_1_marker___t.html">IEntry::Marker_T</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>retrieved</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">bool</td>          <td class="paramname"><span class="paramname"><em>found</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">static</span><span class="mlabel">protected</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Helper method: updates 'dst' with the 'retrieved' marker when an entry was 'found' - else only its reset count. </p>
+
+</div>
+</div>
 <h2 class="groupheader">Member Data Documentation</h2>
 <a id="a7139fb540a89e09fc6524ccabb93f5da" name="a7139fb540a89e09fc6524ccabb93f5da"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a7139fb540a89e09fc6524ccabb93f5da">&#9670;&#160;</a></span>m_myEventQueue</h2>
@@ -359,7 +399,7 @@ Additional Inherited Members</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

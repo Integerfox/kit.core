@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -65,7 +65,7 @@ Classes</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The <a class="el" href="namespace_kit_1_1_driver_1_1_i2_c_1_1_s_t_1_1_m32_f4.html" title="The M32F4 namespace contains the STM32F4 HAL-based I2C driver implementations. These drivers wrap the...">M32F4</a> namespace contains the STM32F4 HAL-based <a class="el" href="namespace_kit_1_1_driver_1_1_i2_c.html" title="The I2C namespace defines a platform independent interface for I2C communications.">I2C</a> driver implementations. These drivers wrap the STM32 HAL <a class="el" href="namespace_kit_1_1_driver_1_1_i2_c.html" title="The I2C namespace defines a platform independent interface for I2C communications.">I2C</a> functions into the <a class="el" href="namespace_kit_1_1_driver_1_1_i2_c.html" title="The I2C namespace defines a platform independent interface for I2C communications.">Kit::Driver::I2C</a> interface(s). </p>
-<h1><a class="anchor" id="autotoc_md21"></a>
+<h1><a class="anchor" id="autotoc_md22"></a>
 MasterIsr integration</h1>
 <p>Enable <code>USE_HAL_I2C_REGISTER_CALLBACKS</code> and the peripheral's event and error interrupts in CubeMX. Ensure the generated IRQ handlers call <code>HAL_I2C_EV_IRQHandler</code> and <code>HAL_I2C_ER_IRQHandler</code> with the appropriate handle. Construct one driver for each initialized handle, using a distinct template instance number for each concurrently started driver:</p>
 <div class="fragment"><div class="line"><a class="code hl_class" href="class_kit_1_1_driver_1_1_i2_c_1_1_s_t_1_1_m32_f4_1_1_master_isr.html">Kit::Driver::I2C::ST::M32F4::MasterIsr&lt;I2C1_BASE&gt;</a> bus1( &amp;hi2c1 );</div>
@@ -80,7 +80,7 @@ MasterIsr integration</h1>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

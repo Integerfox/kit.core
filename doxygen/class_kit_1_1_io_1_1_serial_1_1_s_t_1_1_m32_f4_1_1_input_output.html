@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -69,14 +69,14 @@ $(function() {
 <div id="dynsection-1-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-1-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" frameborder="0" src="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_input_output__coll__graph.svg" width="1370" height="374"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_input_output__coll__graph.svg" width="1364" height="374"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pub-methods" name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:afadefe3d4d9100703b4bcb2ffa1a096b" id="r_afadefe3d4d9100703b4bcb2ffa1a096b"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#afadefe3d4d9100703b4bcb2ffa1a096b">InputOutput</a> (<a class="el" href="class_kit_1_1_container_1_1_ring_buffer.html">Kit::Container::RingBuffer</a>&lt; uint8_t &gt; &amp;txBuffer, <a class="el" href="class_kit_1_1_container_1_1_ring_buffer.html">Kit::Container::RingBuffer</a>&lt; uint8_t &gt; &amp;rxBuffer)</td></tr>
-<tr class="memdesc:afadefe3d4d9100703b4bcb2ffa1a096b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
-<tr class="separator:afadefe3d4d9100703b4bcb2ffa1a096b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a704c59c67f9660e1cea5aec5d31dff59" id="r_a704c59c67f9660e1cea5aec5d31dff59"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a704c59c67f9660e1cea5aec5d31dff59">InputOutput</a> (<a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver_base.html">StreamDriverBase</a> &amp;driver) noexcept</td></tr>
+<tr class="memdesc:a704c59c67f9660e1cea5aec5d31dff59"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor. The driver must outlive this object.  <br /></td></tr>
+<tr class="separator:a704c59c67f9660e1cea5aec5d31dff59"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4906c64912d83e402d557cd8a20f98a0" id="r_a4906c64912d83e402d557cd8a20f98a0"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4906c64912d83e402d557cd8a20f98a0">~InputOutput</a> (void)</td></tr>
 <tr class="memdesc:a4906c64912d83e402d557cd8a20f98a0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Destructor.  <br /></td></tr>
 <tr class="separator:a4906c64912d83e402d557cd8a20f98a0"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -98,9 +98,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a854c5808e986033b4ecc96a89a08cc25" id="r_a854c5808e986033b4ecc96a89a08cc25"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a854c5808e986033b4ecc96a89a08cc25">read</a> (void *buffer, <a class="el" href="namespace_kit_1_1_type.html#aa244ac9e3a5479ac83b067897b68caf2">Kit::Type::SSize_T</a> numBytes, <a class="el" href="namespace_kit_1_1_type.html#aa244ac9e3a5479ac83b067897b68caf2">Kit::Type::SSize_T</a> &amp;bytesRead) noexcept override</td></tr>
 <tr class="memdesc:a854c5808e986033b4ecc96a89a08cc25"><td class="mdescLeft">&#160;</td><td class="mdescRight">See Kit::Io::Input.  <br /></td></tr>
 <tr class="separator:a854c5808e986033b4ecc96a89a08cc25"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a899fc145b659b18071524d34d3ce3893" id="r_a899fc145b659b18071524d34d3ce3893"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a899fc145b659b18071524d34d3ce3893">start</a> (IRQn_Type uartIrqNum, UART_HandleTypeDef *uartHdlToUse) noexcept</td></tr>
-<tr class="memdesc:a899fc145b659b18071524d34d3ce3893"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method MUST be used to finish the initialization of the stream and start is underlying drivers.  <br /></td></tr>
-<tr class="separator:a899fc145b659b18071524d34d3ce3893"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8dc36220c0efaca1e717bddedc1484cf" id="r_a8dc36220c0efaca1e717bddedc1484cf"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8dc36220c0efaca1e717bddedc1484cf">start</a> (IRQn_Type uartIrqNum, UART_HandleTypeDef *uartHdlToUse) noexcept</td></tr>
+<tr class="memdesc:a8dc36220c0efaca1e717bddedc1484cf"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method MUST be used to finish the initialization of the stream and start is underlying drivers.  <br /></td></tr>
+<tr class="separator:a8dc36220c0efaca1e717bddedc1484cf"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af938becd8f6c170b3efc31f0fc54994d" id="r_af938becd8f6c170b3efc31f0fc54994d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af938becd8f6c170b3efc31f0fc54994d">write</a> (const void *buffer, <a class="el" href="namespace_kit_1_1_type.html#aa244ac9e3a5479ac83b067897b68caf2">Kit::Type::SSize_T</a> maxBytes, <a class="el" href="namespace_kit_1_1_type.html#aa244ac9e3a5479ac83b067897b68caf2">Kit::Type::SSize_T</a> &amp;bytesWritten) noexcept override</td></tr>
 <tr class="memdesc:af938becd8f6c170b3efc31f0fc54994d"><td class="mdescLeft">&#160;</td><td class="mdescRight">See Kit::Io::Output.  <br /></td></tr>
 <tr class="separator:af938becd8f6c170b3efc31f0fc54994d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -156,35 +156,39 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="pro-attribs" name="pro-attribs"></a>
 Protected Attributes</h2></td></tr>
-<tr class="memitem:a5f8e09b7fc153e27429d378453f8770a" id="r_a5f8e09b7fc153e27429d378453f8770a"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver.html">StreamDriver</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5f8e09b7fc153e27429d378453f8770a">m_driver</a></td></tr>
-<tr class="memdesc:a5f8e09b7fc153e27429d378453f8770a"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespace_kit_1_1_driver.html" title="The Driver namespace contains various types of drivers, driver abstractions, and concrete drivers.">Driver</a>.  <br /></td></tr>
-<tr class="separator:a5f8e09b7fc153e27429d378453f8770a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab0988b074ef26a1fe7cc428256f39126" id="r_ab0988b074ef26a1fe7cc428256f39126"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver_base.html">StreamDriverBase</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab0988b074ef26a1fe7cc428256f39126">m_driver</a></td></tr>
+<tr class="memdesc:ab0988b074ef26a1fe7cc428256f39126"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="namespace_kit_1_1_driver.html" title="The Driver namespace contains various types of drivers, driver abstractions, and concrete drivers.">Driver</a>.  <br /></td></tr>
+<tr class="separator:ab0988b074ef26a1fe7cc428256f39126"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This concrete class implements the <a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_input_output.html" title="This concrete class implements the InputOutput stream interface built on top of ST HAL Layer/SDK.">InputOutput</a> stream interface built on top of <a class="el" href="namespace_kit_1_1_io_1_1_serial_1_1_s_t.html" title="The ST namespace provides interfaces for ST specific hardware, i.e. serial peripherals for ST microco...">ST</a> HAL Layer/SDK. </p>
 <p>The implementation ASSUMES that at most there is only ONE client attempt to use the <a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_input_output.html" title="This concrete class implements the InputOutput stream interface built on top of ST HAL Layer/SDK.">InputOutput</a> stream at any given time. It is okay to call the <a class="el" href="#a854c5808e986033b4ecc96a89a08cc25" title="See Kit::Io::Input.">read()</a>, <a class="el" href="#af938becd8f6c170b3efc31f0fc54994d" title="See Kit::Io::Output.">write()</a>, etc.from different threads - but the calls CANNOT be concurrent. It is the application's responsibility to provide additional thread-safety/concurrence protection.</p>
 <p>Note: The 'receiver' and the 'transmitter' methods MAY be called concurrently. </p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="afadefe3d4d9100703b4bcb2ffa1a096b" name="afadefe3d4d9100703b4bcb2ffa1a096b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#afadefe3d4d9100703b4bcb2ffa1a096b">&#9670;&#160;</a></span>InputOutput()</h2>
+<a id="a704c59c67f9660e1cea5aec5d31dff59" name="a704c59c67f9660e1cea5aec5d31dff59"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a704c59c67f9660e1cea5aec5d31dff59">&#9670;&#160;</a></span>InputOutput()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
       <table class="memname">
         <tr>
           <td class="memname">Kit::Io::Serial::ST::M32F4::InputOutput::InputOutput </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="class_kit_1_1_container_1_1_ring_buffer.html">Kit::Container::RingBuffer</a>&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>txBuffer</em>, </span></td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
+          <td class="paramtype"><a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver_base.html">StreamDriverBase</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>driver</em></span></td><td>)</td>
           <td></td>
-          <td class="paramtype"><a class="el" href="class_kit_1_1_container_1_1_ring_buffer.html">Kit::Container::RingBuffer</a>&lt; uint8_t &gt; &amp;</td>          <td class="paramname"><span class="paramname"><em>rxBuffer</em></span>&#160;)</td>
         </tr>
       </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">explicit</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
 </div><div class="memdoc">
 
-<p>Constructor. </p>
+<p>Constructor. The driver must outlive this object. </p>
 
 </div>
 </div>
@@ -319,6 +323,7 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>This method is used to retrieve and optionally clear the RX Error counter. </p>
+<p>See <a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver_base.html#a6797398a6f304a3a2366eb28ddebbe49" title="This method returns and optionally clears the driver&#39;s RX error counter, i.e.">StreamDriverBase::getRXErrorsCounts()</a> </p>
 
 </div>
 </div>
@@ -389,8 +394,8 @@ Protected Attributes</h2></td></tr>
 
 </div>
 </div>
-<a id="a899fc145b659b18071524d34d3ce3893" name="a899fc145b659b18071524d34d3ce3893"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a899fc145b659b18071524d34d3ce3893">&#9670;&#160;</a></span>start()</h2>
+<a id="a8dc36220c0efaca1e717bddedc1484cf" name="a8dc36220c0efaca1e717bddedc1484cf"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8dc36220c0efaca1e717bddedc1484cf">&#9670;&#160;</a></span>start()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -399,7 +404,7 @@ Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void Kit::Io::Serial::ST::M32F4::InputOutput::start </td>
+          <td class="memname">bool Kit::Io::Serial::ST::M32F4::InputOutput::start </td>
           <td>(</td>
           <td class="paramtype">IRQn_Type</td>          <td class="paramname"><span class="paramname"><em>uartIrqNum</em>, </span></td>
         </tr>
@@ -418,7 +423,7 @@ Protected Attributes</h2></td></tr>
 
 <p>This method MUST be used to finish the initialization of the stream and start is underlying drivers. </p>
 <p>The application is responsible for fully initializing 'uartHdlToUse' BEFORE calling this method.</p>
-<p>NOTE: The stream CAN be restarted (with a possibly different UART handle) if <a class="el" href="#a92b1f3802308d5301e60b993489d4b82" title="See Kit::Io::Output.">close()</a> has been called. </p>
+<p>NOTE: The stream CAN be restarted (with a possibly different UART handle); a running stream is implicitly stopped first. Returns false if the driver failed to start. </p>
 
 </div>
 </div>
@@ -455,14 +460,15 @@ Protected Attributes</h2></td></tr>
 </div><div class="memdoc">
 
 <p>See Kit::Io::Output. </p>
+<p>Note: All bytes are written on success; on failure 'bytesWritten' is zero since the number of bytes (if any) written before the failure is unknown. </p>
 
 <p>Implements <a class="el" href="class_kit_1_1_io_1_1_i_output.html#a0877addfd3cf9593507bd0576ca934a3">Kit::Io::IOutput</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
-<a id="a5f8e09b7fc153e27429d378453f8770a" name="a5f8e09b7fc153e27429d378453f8770a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5f8e09b7fc153e27429d378453f8770a">&#9670;&#160;</a></span>m_driver</h2>
+<a id="ab0988b074ef26a1fe7cc428256f39126" name="ab0988b074ef26a1fe7cc428256f39126"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab0988b074ef26a1fe7cc428256f39126">&#9670;&#160;</a></span>m_driver</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -471,7 +477,7 @@ Protected Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver.html">StreamDriver</a> Kit::Io::Serial::ST::M32F4::InputOutput::m_driver</td>
+          <td class="memname"><a class="el" href="class_kit_1_1_io_1_1_serial_1_1_s_t_1_1_m32_f4_1_1_stream_driver_base.html">StreamDriverBase</a>&amp; Kit::Io::Serial::ST::M32F4::InputOutput::m_driver</td>
         </tr>
       </table>
   </td>
@@ -491,7 +497,7 @@ Protected Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:47 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

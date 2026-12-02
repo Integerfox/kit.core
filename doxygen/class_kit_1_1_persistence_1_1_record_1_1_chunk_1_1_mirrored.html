@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 449-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 454-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -116,6 +116,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:af591d66a7bfd8ba2ab47abef92fc0dda inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common" id="r_af591d66a7bfd8ba2ab47abef92fc0dda"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#af591d66a7bfd8ba2ab47abef92fc0dda">readChunk</a> (<a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html">IMedia</a> &amp;media, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> index, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> headerLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> expectedDataLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> &amp;dataLen) noexcept</td></tr>
 <tr class="memdesc:af591d66a7bfd8ba2ab47abef92fc0dda inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method that reads an entire chunk (header + record data + EDC) from 'media' at 'index' into m_workBuffer and validates its EDC.  <br /></td></tr>
 <tr class="separator:af591d66a7bfd8ba2ab47abef92fc0dda inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a22cda14cf729a10ec4c6e077076c27b2 inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common" id="r_a22cda14cf729a10ec4c6e077076c27b2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a945addf1d255c8bdbb41e256b3474dca">ReadResult_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a22cda14cf729a10ec4c6e077076c27b2">readChunkOnce</a> (<a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_media.html">IMedia</a> &amp;media, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> index, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> headerLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> expectedDataLen, <a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a> &amp;dataLen) noexcept</td></tr>
+<tr class="memdesc:a22cda14cf729a10ec4c6e077076c27b2 inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method: reads and validates a chunk ONCE. See <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#af591d66a7bfd8ba2ab47abef92fc0dda" title="Helper method that reads an entire chunk (header + record data + EDC) from &#39;media&#39; at &#39;index&#39; into m_...">readChunk()</a>  <br /></td></tr>
+<tr class="separator:a22cda14cf729a10ec4c6e077076c27b2 inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8e0d0a8f7704415d43768812e34947cc inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common" id="r_a8e0d0a8f7704415d43768812e34947cc"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a8e0d0a8f7704415d43768812e34947cc">resetChunkOnBadData</a> ()</td></tr>
 <tr class="memdesc:a8e0d0a8f7704415d43768812e34947cc inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="mdescLeft">&#160;</td><td class="mdescRight">Helper method. Encapsulates actions that occur when there is NO VALID data.  <br /></td></tr>
 <tr class="separator:a8e0d0a8f7704415d43768812e34947cc inherit pro_methods_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -147,6 +150,16 @@ Protected Attributes</h2></td></tr>
 <tr class="memitem:aa194280a6c0bb5350bf79c2a96f65a71 inherit pro_attribs_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common" id="r_aa194280a6c0bb5350bf79c2a96f65a71"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespace_kit_1_1_persistence.html#a3bbc33243439a507641980f98f2d8a25">Size_T</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#aa194280a6c0bb5350bf79c2a96f65a71">m_workBufferSize</a></td></tr>
 <tr class="memdesc:aa194280a6c0bb5350bf79c2a96f65a71 inherit pro_attribs_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="mdescLeft">&#160;</td><td class="mdescRight">Work buffer size (in bytes)  <br /></td></tr>
 <tr class="separator:aa194280a6c0bb5350bf79c2a96f65a71 inherit pro_attribs_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="inherited" name="inherited"></a>
+Additional Inherited Members</h2></td></tr>
+<tr class="inherit_header pro_types_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td colspan="2" onclick="javascript:dynsection.toggleInherit('pro_types_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common')"><img src="closed.png" alt="-"/>&#160;Protected Types inherited from <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html">Kit::Persistence::Record::Chunk::Common</a></td></tr>
+<tr class="memitem:a945addf1d255c8bdbb41e256b3474dca inherit pro_types_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common" id="r_a945addf1d255c8bdbb41e256b3474dca"><td class="memItemLeft" align="right" valign="top">enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a945addf1d255c8bdbb41e256b3474dca">ReadResult_T</a> { <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a945addf1d255c8bdbb41e256b3474dcaa44b3a48aaec46075c97d96b40e8dd9a8">eVALID</a>
+, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a945addf1d255c8bdbb41e256b3474dcaabe6775a5a187184d7f155d88ffae83f5">eFAILED</a>
+, <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a945addf1d255c8bdbb41e256b3474dcaa8aef1e7d3dbb34edd86b933a235c9f57">eEDC_MISMATCH</a>
+ }</td></tr>
+<tr class="memdesc:a945addf1d255c8bdbb41e256b3474dca"><td class="mdescLeft">&#160;</td><td class="mdescRight">Result of a single read of a chunk.  <a href="class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common.html#a945addf1d255c8bdbb41e256b3474dca">More...</a><br /></td></tr>
+<tr class="separator:a945addf1d255c8bdbb41e256b3474dca inherit pro_types_class_kit_1_1_persistence_1_1_record_1_1_chunk_1_1_common"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This concrete class implements the <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_i_chunk.html" title="This abstract class defines the interface for managing a &#39;chunk&#39;.">IChunk</a> interface by storing two copies of the <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Record</a>'s data, where each copy is CRC'd. </p>
@@ -481,7 +494,7 @@ Protected Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 30 2026 18:23:33 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 2 2026 23:28:48 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>
