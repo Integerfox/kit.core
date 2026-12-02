@@ -41,7 +41,6 @@ public:
               unsigned                                   maxRefills = UINT_MAX )
         : Kit::Itc::OpenCloseSync( myEventQueue )
         , m_flashCodeQueue( flashCodeQueue )
-        , m_obFlashCodeQueue( myEventQueue )
         , m_maxRefills( maxRefills )
         , m_opened( false )
     {
@@ -58,6 +57,9 @@ public:
             // Housekeeping
             m_opened    = true;
             m_fillCount = 0;
+
+            // Bind the observer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            m_obFlashCodeQueue.setEventQueue( m_eventQueue );
 
             // Subscribe for the Queue change notifications
             m_flashCodeQueue.m_mpElementCount.attach( m_obFlashCodeQueue );

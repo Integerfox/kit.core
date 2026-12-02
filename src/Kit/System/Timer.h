@@ -37,15 +37,29 @@ namespace System {
           then the timer will expire after the next full count, i.e. after 20msec,
           not 5msec.  IT IS THE APPLICATION'S RESPONSIBILITY TO MANAGE THE
           RESOLUTION OF THE TIMING SOURCES.
+
+        o The timer is NOT bound to a timing source when it is constructed.  The
+          timer's owner MUST call setTimingSource() before the timer is
+          started - typically when the owner is started/opened, i.e. in the
+          timing source's thread.  This is by design, so that a timer that is -
+          or is a member of - a statically allocated object can NOT read its
+          timing source during static construction.  An event queue
+          (Kit::EventQueue::IQueue) and Kit::System::TimerManager inherit
+          ITimingSource VIRTUALLY, i.e. converting a reference/pointer to them
+          to an ITimingSource reference/pointer reads the object (its vtable).
+          The construction order of statically allocated objects across
+          translation units is unspecified, so performing the conversion in a
+          constructor fails (typically a crash) when the event queue has not
+          been constructed yet.  For the same reason, do NOT call
+          setTimingSource() from a constructor.
  */
 class Timer : public ICounter
 {
 public:
-    /// Constructor
-    Timer( ITimingSource& timingSource ) noexcept;
-
-    /// Constructor. Alternate constructor - that optionally defers the assignment of the timing source
-    Timer( ITimingSource* timingSource = nullptr ) noexcept;
+    /** Constructor.  NOTE: setTimingSource() MUST be called before the timer
+        is started
+     */
+    Timer() noexcept;
 
 public:
     /** Starts the timer with an initial count down count duration of
@@ -64,7 +78,8 @@ public:
 
 public:
     /** Sets the timing source.  This method CAN ONLY BE CALLED when the timer
-        has never been started or it has been stopped
+        has never been started or it has been stopped.  Do NOT call this method
+        from a constructor (see the class description)
      */
     virtual void setTimingSource( ITimingSource& timingSource ) noexcept;
 
@@ -104,25 +119,12 @@ public:
     typedef void ( CONTEXT::*TimerExpiredFunction_T )();
 
 public:
-    /// Constructor
-    TimerComposer( CONTEXT&               timerContextInstance,
-                   TimerExpiredFunction_T expiredCallbackFunc,
-                   ITimingSource&         timingSource ) noexcept
-        : Timer( timingSource )
-        , m_context( timerContextInstance )
-        , m_expiredFuncPtr( expiredCallbackFunc )
-    {
-    }
-
-    /** Alternate Constructor that is used to defer the assignment of the time source.
-        When using this constructor - the Application logic is REQUIRED to use
-        the setTimingSource() method to set the timing source BEFORE the timer
-        is used.
+    /** Constructor.  NOTE: setTimingSource() MUST be called before the timer
+        is started (see Kit::System::Timer)
      */
     TimerComposer( CONTEXT&               timerContextInstance,
-                   TimerExpiredFunction_T expiredCallbackFunc,
-                   ITimingSource*         timingSourcePtr = nullptr ) noexcept
-        : Timer( timingSourcePtr )
+                   TimerExpiredFunction_T expiredCallbackFunc ) noexcept
+        : Timer()
         , m_context( timerContextInstance )
         , m_expiredFuncPtr( expiredCallbackFunc )
     {

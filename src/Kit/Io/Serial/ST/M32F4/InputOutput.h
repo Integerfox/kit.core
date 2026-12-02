@@ -40,9 +40,8 @@ namespace M32F4 {
 class InputOutput : public Kit::Io::IInputOutput
 {
 public:
-    /// Constructor
-    InputOutput( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                 Kit::Container::RingBuffer<uint8_t>& rxBuffer );
+    /// Constructor.  The driver must outlive this object.
+    explicit InputOutput( StreamDriverBase& driver ) noexcept;
 
     /// Destructor
     ~InputOutput( void );
@@ -53,10 +52,11 @@ public:
         and start is underlying drivers.  The application is responsible
         for fully initializing 'uartHdlToUse' BEFORE calling this method.
 
-        NOTE: The stream CAN be restarted (with a possibly different UART handle)
-              if close() has been called.
+        NOTE: The stream CAN be restarted (with a possibly different UART handle);
+              a running stream is implicitly stopped first.  Returns false if
+              the driver failed to start.
      */
-    void start( IRQn_Type           uartIrqNum,
+    bool start( IRQn_Type           uartIrqNum,
                 UART_HandleTypeDef* uartHdlToUse ) noexcept;
 
 
@@ -70,14 +70,19 @@ public:
     /// See Kit::Io::Input
     bool available() noexcept override;
 
-    /// This method is used to retrieve and optionally clear the RX Error counter
+    /** This method is used to retrieve and optionally clear the RX Error
+        counter.  See StreamDriverBase::getRXErrorsCounts()
+     */
     size_t getRxErrorsCounts( bool clearCount = true ) noexcept;
 
 public:
     /// Pull in overloaded methods from base class
     using Kit::Io::IInputOutput::write;
 
-    /// See Kit::Io::Output
+    /** See Kit::Io::Output.  Note: All bytes are written on success; on
+        failure 'bytesWritten' is zero since the number of bytes (if any)
+        written before the failure is unknown.
+     */
     bool write( const void* buffer, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& bytesWritten ) noexcept override;
 
     /// See Kit::Io::Output
@@ -91,7 +96,7 @@ public:
 
 protected:
     /// Driver
-    StreamDriver m_driver;
+    StreamDriverBase& m_driver;
 };
 
 }  // end namespaces

@@ -36,7 +36,6 @@ public:
             MpFoo&                   mpFoo )
         : Kit::Itc::OpenCloseSync( myMbox )
         , m_mpFoo( mpFoo )
-        , m_obFoo( myMbox )
         , m_opened( false )
     {
         m_obFoo.setCallback<Server, &Server::triggerChanged>( this );
@@ -51,6 +50,9 @@ public:
         {
             // Housekeeping
             m_opened = true;
+
+            // Bind the observer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            m_obFoo.setEventQueue( m_eventQueue );
 
             // Subscribe for the 'trigger' MP change notification.
             m_mpFoo.attach( m_obFoo );

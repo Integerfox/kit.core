@@ -24,9 +24,8 @@ namespace {
 class RehomeObserver : public ObserverCallback<Mp::Uint32>
 {
 public:
-    RehomeObserver( Kit::EventQueue::IChangeNotification& myEventQueue,
-                    Mp::Uint32&                           rehomeTargetMp ) noexcept
-        : ObserverCallback<Mp::Uint32>( myEventQueue )
+    RehomeObserver( Mp::Uint32& rehomeTargetMp ) noexcept
+        : ObserverCallback<Mp::Uint32>()
         , m_rehomeTargetMp( rehomeTargetMp )
         , m_callbackCount( 0 )
     {
@@ -57,7 +56,8 @@ TEST_CASE( "rehome_trap" )
     Mp::Uint32       mpB( myDb, "REHOME_B" );
     ManualEventQueue myMbox;  // No thread: the test thread runs the queue
 
-    RehomeObserver observer( myMbox, mpB );
+    RehomeObserver observer( mpB );
+    observer.setEventQueue( myMbox );
 
     // Attaching with the (default) 'unknown' sequence number triggers an immediate
     // change notification callback -- which is where the illegal re-home is attempted

@@ -11,7 +11,7 @@
 /** @file */
 
 #include "Kit/Itc/RequestMessage.h"
-#include "Kit/Itc/SAP.h"
+#include <stdint.h>
 
 ///
 namespace Examples {
@@ -25,10 +25,6 @@ namespace Synchronous {
  */
 class IRateRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<IRateRequest> SAP;
-
 public:
     /** Payload for Message.
         IN --> data passed to the service

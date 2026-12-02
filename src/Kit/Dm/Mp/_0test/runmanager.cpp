@@ -106,7 +106,8 @@ TEST_CASE( "RunManager" )
 
     SECTION( "getPendingRequestAndSync" )
     {
-        ObserverCallback<RunControl> observer( eventQ_ );
+        ObserverCallback<RunControl> observer;
+        observer.setEventQueue( eventQ_ );
 
         // Invalid MP: no request, but the observer is still synchronized
         REQUIRE( mp_manager_.getPendingRequestAndSync( req, id, observer ) == false );

@@ -12,7 +12,6 @@
 
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
-#include "Kit/Itc/SAP.h"
 #include <stdint.h>
 
 /** This abstract class define message types and payloads for a set of ITC
@@ -20,10 +19,6 @@
  */
 class ITestRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<ITestRequest> SAP;
-
 public:
     /** Payload for Message.
         IN --> data passed to the service

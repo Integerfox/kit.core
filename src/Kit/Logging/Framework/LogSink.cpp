@@ -18,7 +18,6 @@ using namespace Kit::Logging::Framework;
 LogSink::LogSink( Kit::EventQueue::IQueue&                                            myEventQueue,
                   Kit::Container::RingBufferMP<Kit::Logging::Framework::EntryData_T>& incomingEntriesBuffer ) noexcept
     : Kit::Itc::OpenCloseSync( myEventQueue )
-    , m_obElementCount( myEventQueue )
     , m_logBuffer( incomingEntriesBuffer )
     , m_opened( false )
 {
@@ -29,7 +28,9 @@ void LogSink::request( OpenMsg& msg ) noexcept
 {
     if ( !m_opened )
     {
+        // NOTE: The observer is bound to my event queue here - not in the constructor (see the constructor's description)
         m_opened = true;
+        m_obElementCount.setEventQueue( m_eventQueue );
         m_logBuffer.m_mpElementCount.attach( m_obElementCount );
     }
 

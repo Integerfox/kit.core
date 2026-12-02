@@ -61,6 +61,9 @@ public:
     ///
     const char* m_name;
 
+    /// Timing source to bind the timers to when started (nullptr when the application binds the timers explicitly)
+    TimerManager* m_timingSource;
+
     ///
     uint32_t m_timer1Duration;
     ///
@@ -107,10 +110,11 @@ public:
                uint32_t      timer1Duration,
                uint32_t      timer2Duration )
         : m_name( name )
+        , m_timingSource( &timingSource )
         , m_timer1Duration( timer1Duration )
-        , m_timer1( *this, &AppObject::timer1Expired, timingSource )
+        , m_timer1( *this, &AppObject::timer1Expired )
         , m_timer2Duration( timer2Duration )
-        , m_timer2( *this, &AppObject::timer2Expired, timingSource )
+        , m_timer2( *this, &AppObject::timer2Expired )
     {
     }
 
@@ -119,10 +123,11 @@ public:
                uint32_t    timer1Duration,
                uint32_t    timer2Duration )
         : m_name( name )
+        , m_timingSource( nullptr )
         , m_timer1Duration( timer1Duration )
-        , m_timer1( *this, &AppObject::timer1Expired, nullptr )
+        , m_timer1( *this, &AppObject::timer1Expired )
         , m_timer2Duration( timer2Duration )
-        , m_timer2( *this, &AppObject::timer2Expired, nullptr )
+        , m_timer2( *this, &AppObject::timer2Expired )
     {
     }
 
@@ -143,6 +148,12 @@ public:
         m_minTime2 = (uint32_t)( -1 );
         m_maxTime2 = 0;
         m_sumTime2 = 0;
+
+        if ( m_timingSource )
+        {
+            m_timer1.setTimingSource( *m_timingSource );
+            m_timer2.setTimingSource( *m_timingSource );
+        }
 
         m_timeMark1 = m_startTime1 = ElapsedTime::milliseconds();
         m_timer1.start( m_timer1Duration );
@@ -274,7 +285,7 @@ public:
              ISignable&                         waiter,
              Kit::Container::SList<IEventFlag>& eventList )
         : EventLoop( timerResolution, &eventList )
-        , Timer( *( (TimerManager*)this ) )
+        , Timer()
         , EventFlagBase( eventList, START_EVENT_MASK )
         , m_delayMsecs( delayMsecs )
         , m_appObj1( nameObj1, *this, timer1DurationObj1, timer2DurationObj1 )
@@ -295,7 +306,7 @@ public:
              Kit::Container::SList<IEventFlag>& eventList,
              const char*                        ignoredAlternateConstructorSelection )
         : EventLoop( timerResolution, &eventList )
-        , Timer( *( (TimerManager*)this ) )
+        , Timer()
         , EventFlagBase( eventList, START_EVENT_MASK )
         , m_delayMsecs( delayMsecs )
         , m_appObj1( nameObj1, timer1DurationObj1, timer2DurationObj1 )
@@ -324,6 +335,7 @@ public:
         if ( eventMask & START_EVENT_MASK )
         {
             KIT_SYSTEM_TRACE_MSG( SECT_, "----- Starting Timer Sequence...." );
+            setTimingSource( *this );
             start( m_delayMsecs );
             m_appObj1.start();
             m_appObj2.start();

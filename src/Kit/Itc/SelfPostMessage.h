@@ -26,11 +26,11 @@ namespace Itc {
     recursing on its own call stack.
 
     THIS IS DELIBERATELY *NOT* THE ITC CLIENT/SERVER REQUEST PATTERN.  There is
-    no SAP, no payload, no 'request()' method and no ReturnHandler because
+    no payload, no 'request()' method and no ReturnHandler because
     there is no second thread, nothing to transfer and nothing to return to.
     The sender and the receiver are the same component in the same thread; the
     event queue is being used purely as a deferred-execution queue.  Use
-    Kit::Itc::RequestMessage (or the SAP/OpenApi/CloseApi helpers) for genuine
+    Kit::Itc::RequestMessage (or the IOpenRequest/ICloseRequest helpers) for genuine
     cross-thread client/server requests.
 
     The typical use case is a component that performs a long running sequence of

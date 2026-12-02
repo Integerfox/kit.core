@@ -107,7 +107,8 @@
         \code
 
         ManualEventQueue eventQueue;
-        MyWidget         uut( eventQueue );                     // Starts a 100 ms timer (Kit::System::Timer) on the queue
+        MyWidget         uut( eventQueue );
+        uut.start();                                            // Binds - and starts - a 100 ms timer (Kit::System::Timer) on the queue
 
         REQUIRE( eventQueue.advanceTime( 99 ) );                // 99 ms later...
         REQUIRE( uut.m_timeoutCount == 0 );                     // ...not expired

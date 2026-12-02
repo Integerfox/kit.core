@@ -59,9 +59,7 @@ public:
     Client( Kit::EventQueue::IQueue& myMbox,
             MpFoo&                   mpFoo )
         : Kit::Itc::OpenCloseSync( myMbox )
-        , Kit::System::Timer( myMbox )
         , m_mpFoo( mpFoo )
-        , m_obFoo( myMbox )
         , m_opened( false )
     {
         m_obFoo.setCallback<Client, &Client::triggerChanged>( this );
@@ -78,6 +76,10 @@ public:
             m_opened         = true;
             m_offset         = 0;
             m_iterationCount = 0;
+
+            // Bind the timer and observer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            Timer::setTimingSource( m_eventQueue );
+            m_obFoo.setEventQueue( m_eventQueue );
 
             // Send the first server request
             expired();

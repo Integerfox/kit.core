@@ -10,15 +10,15 @@
  *----------------------------------------------------------------------------*/
 /** @file */
 
-#include "kit_config.h"
 #include "Kit/Bsp/Api.h"
 #include "Kit/Container/RingBuffer.h"
 #include "Kit/System/Thread.h"
 #include "Kit/Io/Types.h"
+#include <atomic>
+#include <cstdint>
 
-/** Maximum number of UARTs/instances that are supported */
-#ifndef OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS
-#define OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS 1
+#if !defined( USE_HAL_UART_REGISTER_CALLBACKS ) || ( USE_HAL_UART_REGISTER_CALLBACKS != 1 )
+#error "StreamDriver requires USE_HAL_UART_REGISTER_CALLBACKS enabled"
 #endif
 
 
@@ -33,8 +33,9 @@ namespace ST {
 ///
 namespace M32F4 {
 
-/** This concrete class implements a non-busy-wait blocking Transmit/Receive Stream
-    UART driver with a SOFTWARE FIFO.
+/** This abstract base class implements a non-busy-wait blocking Transmit/Receive
+    Stream UART driver with a SOFTWARE FIFO.  The concrete StreamDriver<INSTANCE>
+    child class routes the HAL UART callbacks to the started driver instance.
 
     This driver ASSUMES that at most there is only ONE client (per TX/RX operations)
     attempting to use the driver at any given time.  The TX and RX clients can
@@ -42,32 +43,56 @@ namespace M32F4 {
 
     It is okay to call the start(), stop(), write() from  different threads -
     but the calls CANNOT be concurrent.  It is the application's  responsibility
-    to provide additional thread-safety/concurrence protection.
+    to provide additional thread-safety/concurrence protection.  The exception
+    is stop(): it can be called while other thread(s) are blocked in read()
+    and/or write() - the blocked calls are released and return false.
+
+    Callback registration is automatic.  The application must not replace the
+    driver's HAL UART callbacks while the driver is started.
  */
-class StreamDriver
+class StreamDriverBase
 {
-public:
+protected:
     /** Constructor. Note: The driver does not begin operating until start() is
         called.
+
+        @param txBuffer         Transmit software FIFO
+        @param rxBuffer         Receive software FIFO
+        @param txCallback       HAL transmit-complete callback
+        @param rxEventCallback  HAL receive-event callback
+        @param errorCallback    HAL error callback
      */
-    StreamDriver( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                  Kit::Container::RingBuffer<uint8_t>& rxBuffer ) noexcept;
+    StreamDriverBase( Kit::Container::RingBuffer<uint8_t>& txBuffer,
+                      Kit::Container::RingBuffer<uint8_t>& rxBuffer,
+                      pUART_CallbackTypeDef                txCallback,
+                      pUART_RxEventCallbackTypeDef         rxEventCallback,
+                      pUART_CallbackTypeDef                errorCallback ) noexcept;
+
+public:
+    /// Destructor
+    virtual ~StreamDriverBase() noexcept = default;
 
 public:
     /** This method starts/enables the driver.  Note: The application is
         RESPONSIBLE for performing the low level initialization (Baud Rate,
         framing, etc.) of the UART BEFORE this method is called. For the
         application to change the Baud rate, framing, etc - it must first stop
-        the driver and then restart it.
+        the driver and then restart it.  Calling start() on a started driver
+        implicitly stops it first.  Returns false if the HAL callbacks could
+        not be registered (e.g. the UART is not idle); the driver is left
+        stopped.
      */
-    void start( IRQn_Type           uartIrqNum,
-                UART_HandleTypeDef* uartHdl ) noexcept;
+    virtual bool start( IRQn_Type           uartIrqNum,
+                        UART_HandleTypeDef* uartHdl ) noexcept;
 
     /** This method will stop/disable the driver.  The driver can be restarted
         by call start() again.  The state of the contents of the outbound buffer
         and the byte(s) 'in transmit' when the driver is stop is undetermined.
+        A client that is blocked in read() or write() is released, i.e. its
+        call returns false.  Calling stop() on a driver that is not started
+        does nothing.
      */
-    void stop( void ) noexcept;
+    virtual void stop( void ) noexcept;
 
 
 
@@ -76,9 +101,16 @@ public:
         until all bytes have been transferred to the outbound buffer. The
         application CANNOT  assume that the byte(s) have been physically
         transmitted on the 'wire' when this method returns. The method returns
-        true if successful; else false is returned  When an error is encounter
-        there is no guaranty/information-available with  respect to how many (if
-        any) bytes where transmitted.
+        true if successful; else false is returned (e.g. the driver is not
+        started or was stopped while the method was blocked).  When an error is
+        encounter there is no guaranty/information-available with  respect to
+        how many (if any) bytes where transmitted.
+
+        NOTE: Only a Kit thread can block - and only after the scheduler has
+              been started.  When the caller can't block (i.e. it is not a Kit
+              thread or the scheduler has not been started) the method fails if
+              not all of the data fits in the outbound buffer; the data that
+              did fit is still transmitted.
      */
     bool write( const void* data, Kit::Type::SSize_T numBytesToTx ) noexcept;
 
@@ -87,12 +119,21 @@ public:
     /** Receives at most the specified maximum number of bytes.  The actual
         number of bytes received is returned via 'numBytesRx'.  The method does
         not  return until at least one byte is available in the inbound buffer.
-        The  method returns true if successful; else false is returned.
+        The  method returns true if successful; else false is returned (e.g.
+        the driver is not started or was stopped while the method was blocked).
 
-        NOTE: UART Framing errors are silents discarded, i.e. an incoming
-              byte that is received with an associated framing error is
-              NOT put into the inbound buffer.  A free running counter is
-              maintain of the number of framing errors encountered.
+        NOTE: Only a Kit thread can block - and only after the scheduler has
+              been started.  When the caller can't block (i.e. it is not a Kit
+              thread or the scheduler has not been started) the method fails if
+              there is no data in the inbound buffer.
+
+        NOTE: RX errors are NOT reported to the reader.  A byte received with
+              a parity, noise, or framing error is still put into the inbound
+              buffer.  An overrun error loses the incoming byte(s) that arrived
+              while the UART's data register was full; the bytes received
+              before the overrun are still put into the inbound buffer.
+              A free running counter is maintained of the number of RX error
+              events (see getRXErrorsCounts()).
      */
     bool read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& numBytesRx ) noexcept;
 
@@ -104,68 +145,44 @@ public:
 
 
     /** This method returns and optionally clears the driver's RX error
-        counter.
+        counter, i.e. the number of RX error events (parity, noise, framing,
+        and/or overrun) reported by the HAL.  The counter is cleared when the
+        driver is started.
      */
     size_t getRXErrorsCounts( bool clearCount = true ) noexcept;
 
 protected:
-    /** This method SHOULD only be called when the HAL Transmit operation has
-        completed (aka from the HAL_UART_TxCpltCallback() function).
+    /// Handle a completed transmit interrupt (ISR context)
+    void su_onTransmitComplete( UART_HandleTypeDef* handle ) noexcept;
 
-        This method executes in the context of interrupt service routine (ISR)
-     */
-    void su_txDoneIsr( void ) noexcept;
+    /// Handle a receive event interrupt (ISR context)
+    void su_onRxEvent( UART_HandleTypeDef* handle, uint16_t bytesReceived ) noexcept;
 
-    /** The method SHOULD only be called when the HAL Receive operation has
-        completed (aka from the HAL_UART_RxCpltCallback() or
-        HAL_UART_ErrorCallback() functions).
+    /// Handle an error interrupt (ISR context)
+    void su_onError( UART_HandleTypeDef* handle ) noexcept;
 
-        This method executes in the context of interrupt service routine (ISR)
-     */
+    /// Helper method: Commit received data, wake the reader, and restart the receiver (ISR context)
     void su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept;
 
-
 protected:
-    /** Used to pre-process the HAL_UART_TxCpltCallback() call to the
-        specific Driver instance
-     */
-    static void su_txCompleteCallback( UART_HandleTypeDef* huart ) noexcept;
-
-    /** Used to pre-process the HAL_UARTEx_RxEventCallback() call to the
-        specific Driver instance
-     */
-    static void su_rxEventCompleteCallback( UART_HandleTypeDef* huart, uint16_t bytesReceived ) noexcept;
-
-    /** Used to pre-process the HAL_UART_ErrorCallback() call to the specific
-        Driver instance
-     */
-    static void su_rxErrorCompleteCallback( UART_HandleTypeDef* huart ) noexcept;
-
-protected:
-    /// Prevent access to the copy constructor -->Driver can not be copied!
-    StreamDriver( const StreamDriver& m ) = delete;
-
-    /// Prevent access to the assignment operator -->Driver can not be copied!
-    const StreamDriver& operator=( const StreamDriver& m ) = delete;
-
-    /// Prevent access to the move constructor -->Driver can not be copied!
-    StreamDriver( StreamDriver&& m ) = delete;
-
-    /// Prevent access to the move assignment operator -->Driver can not be copied!
-    StreamDriver& operator=( StreamDriver&& m ) = delete;
-
-
-protected:
-    /// Used to map a HAL UART Handle to an instance of this class
-    struct HalMapping_T
-    {
-        UART_HandleTypeDef* halHandle;  //!< HAL Handle of the UART
-        StreamDriver*       driver;     //!< Associated KIT driver instance
-    };
+    /// Prevent copying and moving
+    StreamDriverBase( const StreamDriverBase& )            = delete;
+    StreamDriverBase& operator=( const StreamDriverBase& ) = delete;
+    StreamDriverBase( StreamDriverBase&& )                 = delete;
+    StreamDriverBase& operator=( StreamDriverBase&& )      = delete;
 
 protected:
     /// Handle to my low level hardware
     UART_HandleTypeDef* m_uartHdl;
+
+    /// HAL transmit-complete callback
+    pUART_CallbackTypeDef m_txCallback;
+
+    /// HAL receive-event callback
+    pUART_RxEventCallbackTypeDef m_rxEventCallback;
+
+    /// HAL error callback
+    pUART_CallbackTypeDef m_errorCallback;
 
     /// Handle of the blocked TX client thread (if there is one)
     Kit::System::Thread* m_txWaiterPtr;
@@ -190,10 +207,86 @@ protected:
 
     /// Receive state
     bool m_rxActive;
-
-    /// Map the HAL UART to a transmitter instance
-    static HalMapping_T m_mappings[OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS];
 };
+
+/** Use a distinct INSTANCE value for each concurrently started driver,
+    e.g. the UART peripheral base address.
+ */
+template <uintptr_t INSTANCE>
+class StreamDriver : public StreamDriverBase
+{
+public:
+    /// Constructor.  See StreamDriverBase for the parameter requirements.
+    StreamDriver( Kit::Container::RingBuffer<uint8_t>& txBuffer,
+                  Kit::Container::RingBuffer<uint8_t>& rxBuffer ) noexcept
+        : StreamDriverBase( txBuffer, rxBuffer, su_txCallback, su_rxEventCallback, su_errorCallback )
+    {
+    }
+
+    /** Destructor.  Stops the driver.  Note: The application must ensure that
+        no client is blocked in read()/write() when the driver is destroyed,
+        e.g. by stopping the driver and waiting for the clients to return.
+     */
+    ~StreamDriver() noexcept override { stop(); }
+
+    /// See StreamDriverBase::start()
+    bool start( IRQn_Type           uartIrqNum,
+                UART_HandleTypeDef* uartHdl ) noexcept override
+    {
+        stop();
+
+        // Publish the instance first: the base starts the receiver before returning.
+        g_instance = this;
+        if ( !StreamDriverBase::start( uartIrqNum, uartHdl ) )
+        {
+            g_instance = nullptr;
+            return false;
+        }
+        return true;
+    }
+
+    /// See StreamDriverBase::stop()
+    void stop() noexcept override
+    {
+        StreamDriver* expected = this;
+        g_instance.compare_exchange_strong( expected, nullptr );
+        StreamDriverBase::stop();
+    }
+
+private:
+    /// HAL transmit-complete callback (ISR context)
+    static void su_txCallback( UART_HandleTypeDef* handle )
+    {
+        StreamDriver* instance = g_instance;
+        if ( instance )
+        {
+            instance->su_onTransmitComplete( handle );
+        }
+    }
+    /// HAL receive-event callback (ISR context)
+    static void su_rxEventCallback( UART_HandleTypeDef* handle, uint16_t bytesReceived )
+    {
+        StreamDriver* instance = g_instance;
+        if ( instance )
+        {
+            instance->su_onRxEvent( handle, bytesReceived );
+        }
+    }
+    /// HAL error callback (ISR context)
+    static void su_errorCallback( UART_HandleTypeDef* handle )
+    {
+        StreamDriver* instance = g_instance;
+        if ( instance )
+        {
+            instance->su_onError( handle );
+        }
+    }
+    /// Started driver that receives this INSTANCE's HAL callbacks
+    static std::atomic<StreamDriver*> g_instance;
+};
+
+template <uintptr_t INSTANCE>
+std::atomic<StreamDriver<INSTANCE>*> StreamDriver<INSTANCE>::g_instance( nullptr );
 
 
 }  // end namespaces

@@ -17,14 +17,6 @@ namespace Kit {
 namespace Dm {
 
 /////////////////////////////
-ObserverBase::ObserverBase( Kit::EventQueue::IChangeNotification& myEventQueue ) noexcept
-    : m_point( nullptr )
-    , m_eventQueueHdl( &myEventQueue )
-    , m_state( 0 )
-    , m_seqNumber( IModelPoint::SEQUENCE_NUMBER_UNKNOWN )
-{
-}
-
 ObserverBase::ObserverBase() noexcept
     : m_point( nullptr )
     , m_eventQueueHdl( nullptr )

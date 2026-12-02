@@ -38,10 +38,16 @@ public:
         the persistent media.
 
         Returns true if the latest entry is valid and has been read into 'dst';
-        else false is returned.
+        else false is returned, i.e. there are NO entries stored, or the latest
+        entry could not be read.
 
-        NOTE: When retrieveLatest() returns false, this means there are NO entries
-              stored.
+        NOTE: Once the Journal has been started, 'entryMarker' is ALWAYS
+              updated with the latest entry's marker - EVEN when the entry
+              could not be read.  When there are no entries stored, the
+              marker's timestamp is zero.  While the Journal is NOT started,
+              ONLY the marker's reset count is updated, i.e. its timestamp,
+              media offset, and entry index are NOT changed (see
+              IEntry::getLatest()).
 
         NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst'
               is used as a work buffer when traversing the list.
@@ -49,9 +55,9 @@ public:
     virtual bool retrieveLatest( IPayload& dst, IEntry::Marker_T& entryMarker ) noexcept = 0;
 
 public:
-    /** This method walks the entire 'list of entries' and returns the next
-        newer entry as specified by the 'newerThan' value.  The traversal
-        starts with the 'beginHereMarker' The method is synchronous in that the
+    /** This method walks the list of entries - starting after the
+        'beginHereMarker' - and returns the next newer entry as specified by
+        the 'newerThan' value.  The method is synchronous in that the
         method does not return until the entry has been 'read' from the persistent
         media.
 
@@ -60,6 +66,13 @@ public:
 
         NOTE: 'dst' is ALWAYS updated EVEN if no entry was 'found', basically 'dst'
               is used as a work buffer when traversing the list.
+
+        NOTE: The traversal is bounded, i.e. it does NOT walk the entire
+              Journal (see IEntry::getNext() and IEntry::getPrevious()).
+
+        NOTE: 'entryMarker' is only updated when an entry is found (except its
+              reset count, which is always updated), i.e. on failure it is NOT
+              changed.
 
      */
     virtual bool retrieveNext( uint64_t               newerThanTimestamp,
@@ -84,6 +97,9 @@ public:
 
         NOTE: 'dst' is ALWAYS updated EVEN if no valid entry was 'found',
               basically 'dst' is used as a work buffer when traversing the list.
+
+        NOTE: 'entryMarker' is only updated when the entry is valid (except its
+              reset count, which is always updated).
      */
     virtual bool retrieveByEntryIndex( Size_T            entryIndex,
                                        IPayload&         dst,

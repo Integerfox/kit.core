@@ -9,14 +9,10 @@
 /** @file */
 
 #include "StreamDriver.h"
-#include "Kit/System/Shutdown.h"
 #include "Kit/System/Api.h"
-#include "Kit/System/FatalError.h"
 
 ///
 using namespace Kit::Io::Serial::ST::M32F4;
-
-StreamDriver::HalMapping_T Kit::Io::Serial::ST::M32F4::StreamDriver::m_mappings[OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS];
 
 #define ENTER_CRITICAL_SECTION()              \
     do                                        \
@@ -34,51 +30,46 @@ StreamDriver::HalMapping_T Kit::Io::Serial::ST::M32F4::StreamDriver::m_mappings[
     while ( 0 )
 
 ////////////////////////
-StreamDriver::StreamDriver( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                            Kit::Container::RingBuffer<uint8_t>& rxBuffer ) noexcept
+StreamDriverBase::StreamDriverBase( Kit::Container::RingBuffer<uint8_t>& txBuffer,
+                                    Kit::Container::RingBuffer<uint8_t>& rxBuffer,
+                                    pUART_CallbackTypeDef                txCallback,
+                                    pUART_RxEventCallbackTypeDef         rxEventCallback,
+                                    pUART_CallbackTypeDef                errorCallback ) noexcept
     : m_uartHdl( nullptr )
+    , m_txCallback( txCallback )
+    , m_rxEventCallback( rxEventCallback )
+    , m_errorCallback( errorCallback )
     , m_txWaiterPtr( nullptr )
     , m_rxWaiterPtr( nullptr )
+    , m_uartIrqNum( static_cast<IRQn_Type>( 0 ) )
     , m_txBuffer( txBuffer )
     , m_rxBuffer( rxBuffer )
     , m_errCount( 0 )
+    , m_txSize( 0 )
+    , m_rxActive( false )
 {
-    // generating 1st half of the HAL/Driver mapping (basically it 'allocates' a slot in the look-up table for the instance)
-    bool mapped = false;
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].driver == nullptr )
-        {
-            m_mappings[idx].driver = this;
-            mapped                 = true;
-            break;
-        }
-    }
-    if ( !mapped )
-    {
-        Kit::System::FatalError::logf( Kit::System::Shutdown::eDRIVER, "Kit::Io::Serial::ST::M32F4::StreamDriver. Too many driver instances." );
-    }
 }
 
 
 ////////////////////////
-void StreamDriver::start( IRQn_Type           uartIrqNum,
-                          UART_HandleTypeDef* uartHdl ) noexcept
+bool StreamDriverBase::start( IRQn_Type           uartIrqNum,
+                              UART_HandleTypeDef* uartHdl ) noexcept
 {
-    // If in the wrong state -->get in the correct state
-    if ( m_uartHdl != nullptr )
+    // Register ISR callbacks. Roll back earlier registrations if any later registration fails.
+    if ( HAL_UART_RegisterCallback( uartHdl, HAL_UART_TX_COMPLETE_CB_ID, m_txCallback ) != HAL_OK )
     {
-        stop();
+        return false;
     }
-
-    // finish the HAL/Driver mapping
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
+    if ( HAL_UART_RegisterRxEventCallback( uartHdl, m_rxEventCallback ) != HAL_OK )
     {
-        if ( m_mappings[idx].driver == this )
-        {
-            m_mappings[idx].halHandle = uartHdl;
-            break;
-        }
+        HAL_UART_UnRegisterCallback( uartHdl, HAL_UART_TX_COMPLETE_CB_ID );
+        return false;
+    }
+    if ( HAL_UART_RegisterCallback( uartHdl, HAL_UART_ERROR_CB_ID, m_errorCallback ) != HAL_OK )
+    {
+        HAL_UART_UnRegisterRxEventCallback( uartHdl );
+        HAL_UART_UnRegisterCallback( uartHdl, HAL_UART_TX_COMPLETE_CB_ID );
+        return false;
     }
 
     // Housekeeping
@@ -88,11 +79,6 @@ void StreamDriver::start( IRQn_Type           uartIrqNum,
     m_txBuffer.clearTheBuffer();
     m_rxBuffer.clearTheBuffer();
 
-    // Register ISR callbacks
-    HAL_UART_RegisterCallback( m_uartHdl, HAL_UART_TX_COMPLETE_CB_ID, su_txCompleteCallback );
-    HAL_UART_RegisterRxEventCallback( m_uartHdl, su_rxEventCompleteCallback );
-    HAL_UART_RegisterCallback( m_uartHdl, HAL_UART_ERROR_CB_ID, su_rxErrorCompleteCallback );
-
     // The HAL expects a 'flat' buffer (not a ring buffer) - so we have to
     // extract the 'flat portion' of ring buffer to pass to the HAL.
     unsigned availBytes = 0;
@@ -101,47 +87,49 @@ void StreamDriver::start( IRQn_Type           uartIrqNum,
     // Start the receiver
     m_rxActive = true;
     HAL_UARTEx_ReceiveToIdle_IT( m_uartHdl, rxPtr, availBytes );
+    return true;
 }
 
-void StreamDriver::stop( void ) noexcept
+void StreamDriverBase::stop( void ) noexcept
 {
+    // Nothing to do if not started
+    if ( m_uartHdl == nullptr )
+    {
+        return;
+    }
+
     // Stop any in-progress transactions
     HAL_UART_Abort_IT( m_uartHdl );
 
-    // Unregister ISR callbacks
+    // HAL restores its default callbacks for this handle
     HAL_UART_UnRegisterCallback( m_uartHdl, HAL_UART_TX_COMPLETE_CB_ID );
     HAL_UART_UnRegisterRxEventCallback( m_uartHdl );
     HAL_UART_UnRegisterCallback( m_uartHdl, HAL_UART_ERROR_CB_ID );
 
-    // Remove HAL/driver mapping
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].driver == this )
-        {
-            m_mappings[idx].halHandle = nullptr;
-            break;
-        }
-    }
+    // Mark the driver as stopped BEFORE releasing the blocked clients (if there
+    // are any) so that a released client sees that the driver was stopped
+    ENTER_CRITICAL_SECTION();
+    Kit::System::Thread* txWaiter = m_txWaiterPtr;
+    Kit::System::Thread* rxWaiter = m_rxWaiterPtr;
+    m_txWaiterPtr                 = nullptr;
+    m_rxWaiterPtr                 = nullptr;
+    m_uartHdl                     = nullptr;
+    EXIT_CRITICAL_SECTION();
 
-    // Free up any blocked clients (if there are any)
-    if ( m_txWaiterPtr )
+    // Free up any blocked clients
+    if ( txWaiter )
     {
-        m_txWaiterPtr->signal();
+        txWaiter->signal();
     }
-    if ( m_rxWaiterPtr )
+    if ( rxWaiter )
     {
-        m_rxWaiterPtr->signal();
+        rxWaiter->signal();
     }
-
-    // Housekeeping
-    m_txWaiterPtr = nullptr;
-    m_rxWaiterPtr = nullptr;
-    m_uartHdl     = nullptr;
 }
 
 
 ////////////////////////
-bool StreamDriver::write( const void* data, Kit::Type::SSize_T numBytesToTx ) noexcept
+bool StreamDriverBase::write( const void* data, Kit::Type::SSize_T numBytesToTx ) noexcept
 {
     // Fail the write if the driver has not been started
     if ( m_uartHdl == nullptr )
@@ -155,8 +143,11 @@ bool StreamDriver::write( const void* data, Kit::Type::SSize_T numBytesToTx ) no
         return true;
     }
 
-    // Loop until all data has been transferred to the outbound buffer
-    uint8_t* ptr = (uint8_t*)data;
+    // Loop until all data has been transferred to the outbound buffer.  Note:
+    // Only a caller that can block (i.e. a Kit thread after the scheduler has
+    // been started) can write more than what fits in the buffer.
+    Kit::System::Thread* myThread = Kit::System::getBlockableThread();
+    uint8_t*             ptr      = (uint8_t*)data;
     for ( ;; )
     {
         // Transfer my data to the outbound buffer
@@ -179,37 +170,49 @@ bool StreamDriver::write( const void* data, Kit::Type::SSize_T numBytesToTx ) no
             }
         }
 
-        // If not all my outbound data fits in the buffer -->I will block
-        if ( numBytesToTx )
+        // INTERRUPT/CRITICAL SECTION: Register as the waiter (if not all my
+        // outbound data fits in the buffer) and start transmitting (if there is
+        // no 'transmit in progress').  NOTE: Once I am the registered waiter the
+        // driver can be stopped (from another thread) - so the UART MUST NOT be
+        // accessed after the critical section (until I have been released).
+        ENTER_CRITICAL_SECTION();
+        if ( m_uartHdl == nullptr )
         {
-            Kit::System::Thread& myThread = Kit::System::Thread::getCurrent();
-
-            // INTERRUPT/CRITICAL SECTION: Set Waiter
-            ENTER_CRITICAL_SECTION();
-            m_txWaiterPtr = &myThread;
             EXIT_CRITICAL_SECTION();
+            return false;
         }
-
-        // Do nothing if there is a 'transmit in progress'
+        if ( numBytesToTx && myThread != nullptr )
+        {
+            m_txWaiterPtr = myThread;
+        }
         if ( ( HAL_UART_GetState( m_uartHdl ) & HAL_UART_STATE_BUSY_TX ) != HAL_UART_STATE_BUSY_TX )
         {
             // The HAL expects a 'flat' buffer (not a ring buffer) - so we have to
             // extract the 'flat portion' of ring buffer to pass to the HAL.
-            ENTER_CRITICAL_SECTION();
             uint8_t* txPtr = m_txBuffer.peekNextRemoveItems( m_txSize );
-
-            // Start transmitting
             if ( txPtr )
             {
                 HAL_UART_Transmit_IT( m_uartHdl, txPtr, m_txSize );
             }
-            EXIT_CRITICAL_SECTION();  // NOTE: The Critical section MUST include the call to HAL_UART_Transmit_IT()
         }
+        EXIT_CRITICAL_SECTION();
 
         // Wait (if necessary) for buffer to be transmitted/drained
         if ( numBytesToTx )
         {
+            // Fail the write if I can't block (the queued bytes are still transmitted)
+            if ( myThread == nullptr )
+            {
+                return false;
+            }
+
             Kit::System::Thread::wait();
+
+            // Fail the write if the driver was stopped while I was waiting
+            if ( m_uartHdl == nullptr )
+            {
+                return false;
+            }
         }
 
         // All done -->exit outer loop
@@ -222,8 +225,14 @@ bool StreamDriver::write( const void* data, Kit::Type::SSize_T numBytesToTx ) no
     return true;
 }
 
-void StreamDriver::su_txDoneIsr( void ) noexcept
+void StreamDriverBase::su_onTransmitComplete( UART_HandleTypeDef* handle ) noexcept
 {
+    // Ignore callbacks not belonging to my UART
+    if ( handle != m_uartHdl )
+    {
+        return;
+    }
+
     // Remove the transmitted bytes from TX FIFO and check if there still more data to transmit
     m_txBuffer.removeElements( m_txSize );
     uint8_t* txPtr = m_txBuffer.peekNextRemoveItems( m_txSize );
@@ -247,7 +256,7 @@ void StreamDriver::su_txDoneIsr( void ) noexcept
 
 ///////////////////////////////////////////////////////////////////////////////
 
-bool StreamDriver::available( void ) const noexcept
+bool StreamDriverBase::available( void ) const noexcept
 {
     if ( m_uartHdl != nullptr )
     {
@@ -262,22 +271,32 @@ bool StreamDriver::available( void ) const noexcept
 }
 
 
-size_t StreamDriver::getRXErrorsCounts( bool clearCount ) noexcept
+size_t StreamDriverBase::getRXErrorsCounts( bool clearCount ) noexcept
 {
+    // The UART IRQ number is only valid - and the ISR can only update the
+    // counter - while the driver is started
+    bool started = m_uartHdl != nullptr;
+
     // INTERRUPT/CRITICAL SECTION: Get RX Framing Error counts
-    ENTER_CRITICAL_SECTION();
+    if ( started )
+    {
+        ENTER_CRITICAL_SECTION();
+    }
     size_t count = m_errCount;
     if ( clearCount )
     {
         m_errCount = 0;
     }
-    EXIT_CRITICAL_SECTION();
+    if ( started )
+    {
+        EXIT_CRITICAL_SECTION();
+    }
 
     return count;
 }
 
 
-bool StreamDriver::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& numBytesRx ) noexcept
+bool StreamDriverBase::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& numBytesRx ) noexcept
 {
     numBytesRx = 0;
 
@@ -293,19 +312,36 @@ bool StreamDriver::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSi
         return true;
     }
 
-    // Block if there is no data available
+    // Block if there is no data available.  Note: Only a caller that can block
+    // (i.e. a Kit thread after the scheduler has been started) can wait for
+    // data - other callers can only read data that is already in the inbound
+    // buffer.
     // NOTE: A RX Error has the potential to unblock the reader WHILE the RX FIFO is still empty
-    Kit::System::Thread& myThread = Kit::System::Thread::getCurrent();
+    Kit::System::Thread* myThread = Kit::System::getBlockableThread();
     for ( ;; )
     {
         ENTER_CRITICAL_SECTION();
         if ( m_rxBuffer.getNumItems() == 0 )
         {
-            m_rxWaiterPtr = &myThread;
+            // Fail the read if I can't block, or if the driver has been stopped
+            // (i.e. there is no callback left to wake me up)
+            if ( myThread == nullptr || m_uartHdl == nullptr )
+            {
+                EXIT_CRITICAL_SECTION();
+                return false;
+            }
+
+            m_rxWaiterPtr = myThread;
             EXIT_CRITICAL_SECTION();
 
             // Wait for incoming byte
             Kit::System::Thread::wait();
+
+            // Fail the read if the driver was stopped while I was waiting
+            if ( m_uartHdl == nullptr )
+            {
+                return false;
+            }
         }
         else
         {
@@ -331,9 +367,11 @@ bool StreamDriver::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSi
             numBytesRx++;
             maxBytes--;
 
-            // NOW that there is some room in the FIFO - restart the Receiver if it was disabled due to the FIFO being full
+            // NOW that there is some room in the FIFO - restart the Receiver if
+            // it was disabled due to the FIFO being full (unless the driver was
+            // stopped while I was reading)
             ENTER_CRITICAL_SECTION();
-            if ( m_rxActive == false )
+            if ( m_rxActive == false && m_uartHdl != nullptr )
             {
                 unsigned availBytes = 0;
                 m_rxActive          = true;
@@ -360,17 +398,42 @@ bool StreamDriver::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type::SSi
     return true;
 }
 
-void StreamDriver::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
+void StreamDriverBase::su_onRxEvent( UART_HandleTypeDef* handle, uint16_t bytesReceived ) noexcept
 {
-    // Clear any/all RX Error Flags
-    if ( __HAL_UART_GET_FLAG( m_uartHdl,
-                              ( UART_FLAG_PE | UART_FLAG_FE | UART_FLAG_NE | UART_FLAG_ORE ) ) != RESET )
+    // Ignore callbacks not belonging to my UART
+    if ( handle == m_uartHdl )
     {
-        __HAL_UART_CLEAR_FLAG( m_uartHdl, ( UART_FLAG_PE | UART_FLAG_FE | UART_FLAG_NE | UART_FLAG_ORE ) );
-        m_errCount++;
+        su_rxDataAndErrorIsr( bytesReceived );
     }
+}
 
+void StreamDriverBase::su_onError( UART_HandleTypeDef* handle ) noexcept
+{
+    // Ignore callbacks not belonging to my UART
+    if ( handle == m_uartHdl )
+    {
+        // The HAL only calls this callback after it has latched the error(s)
+        // in the handle - and it has already cleared the hardware error flags
+        m_errCount++;
 
+        // A blocking error (i.e. an overrun) aborts the reception without the
+        // HAL reporting the bytes already received into my FIFO - which
+        // includes the still-valid byte that was in the data register.  Commit
+        // them before restarting the receiver.  Other errors leave the reception
+        // running (its bytes are reported by the next receive event).  Note: if
+        // the HAL has already reported a completed reception (that filled the
+        // FIFO) the receiver is not active and there is nothing to commit.
+        uint16_t bytesReceived = 0;
+        if ( m_rxActive && handle->RxState == HAL_UART_STATE_READY )
+        {
+            bytesReceived = static_cast<uint16_t>( handle->RxXferSize - handle->RxXferCount );
+        }
+        su_rxDataAndErrorIsr( bytesReceived );
+    }
+}
+
+void StreamDriverBase::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
+{
     // Update the FIFO's meta data for the received data
     m_rxBuffer.addElements( bytesReceived );
 
@@ -393,45 +456,5 @@ void StreamDriver::su_rxDataAndErrorIsr( uint16_t bytesReceived ) noexcept
     else
     {
         m_rxActive = false;
-    }
-}
-
-///////////////////////////////////////////////////////////////////////////////
-void StreamDriver::su_txCompleteCallback( UART_HandleTypeDef* huart ) noexcept
-{
-    // Look-up the driver instance from the HAL handle
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].halHandle == huart && m_mappings[idx].driver != nullptr )
-        {
-            m_mappings[idx].driver->su_txDoneIsr();
-            break;
-        }
-    }
-}
-
-void StreamDriver::su_rxErrorCompleteCallback( UART_HandleTypeDef* huart ) noexcept
-{
-    // Look-up the driver instance from the HAL handle
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].halHandle == huart && m_mappings[idx].driver != nullptr )
-        {
-            m_mappings[idx].driver->su_rxDataAndErrorIsr( 0 );
-            return;
-        }
-    }
-}
-
-void StreamDriver::su_rxEventCompleteCallback( UART_HandleTypeDef* huart, uint16_t bytesReceived )
-{
-    // Look-up the driver instance from the HAL handle
-    for ( unsigned idx = 0; idx < OPTION_KIT_IO_SERIAL_ST_M32F4_MAX_UARTS; idx++ )
-    {
-        if ( m_mappings[idx].halHandle == huart && m_mappings[idx].driver != nullptr )
-        {
-            m_mappings[idx].driver->su_rxDataAndErrorIsr( bytesReceived );
-            return;
-        }
     }
 }

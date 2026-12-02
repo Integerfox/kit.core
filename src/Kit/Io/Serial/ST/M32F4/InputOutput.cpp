@@ -15,9 +15,8 @@ using namespace Kit::Io::Serial::ST::M32F4;
 
 
 ////////////////////////////////////
-InputOutput::InputOutput( Kit::Container::RingBuffer<uint8_t>& txBuffer,
-                          Kit::Container::RingBuffer<uint8_t>& rxBuffer )
-    : m_driver( txBuffer, rxBuffer )
+InputOutput::InputOutput( StreamDriverBase& driver ) noexcept
+    : m_driver( driver )
 {
 }
 
@@ -28,20 +27,20 @@ InputOutput::~InputOutput( void )
 }
 
 
-void InputOutput::start( IRQn_Type           uartIrqNum,
+bool InputOutput::start( IRQn_Type           uartIrqNum,
                          UART_HandleTypeDef* uartHdlToUse ) noexcept
 {
-    m_driver.start( uartIrqNum, uartHdlToUse );
+    return m_driver.start( uartIrqNum, uartHdlToUse );
 }
 
 
 ////////////////////////////////////
-bool InputOutput::read( void* buffer, Kit::Type::SSize_T numBytes, Kit::Type::SSize_T& bytesRead )
+bool InputOutput::read( void* buffer, Kit::Type::SSize_T numBytes, Kit::Type::SSize_T& bytesRead ) noexcept
 {
     return m_driver.read( buffer, numBytes, bytesRead );
 }
 
-bool InputOutput::available()
+bool InputOutput::available() noexcept
 {
     return m_driver.available();
 }
@@ -53,25 +52,27 @@ size_t InputOutput::getRxErrorsCounts( bool clearCount ) noexcept
 
 
 ////////////////////////////////////
-bool InputOutput::write( const void* buffer, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& bytesWritten )
+bool InputOutput::write( const void* buffer, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& bytesWritten ) noexcept
 {
-    bytesWritten = maxBytes;
-    return m_driver.write( buffer, (size_t)maxBytes );
+    // On failure the number of bytes queued (if any) is unknown -->report none
+    bool result  = m_driver.write( buffer, maxBytes );
+    bytesWritten = result ? maxBytes : 0;
+    return result;
 }
 
 
-void InputOutput::flush()
+void InputOutput::flush() noexcept
 {
     // Not supported/has no meaning for a serial port
 }
 
-bool InputOutput::isEos()
+bool InputOutput::isEos() noexcept
 {
     // Does not really have meaning for serial port (assuming the serial port is opened/active)
     return false;
 }
 
-void InputOutput::close()
+void InputOutput::close() noexcept
 {
     m_driver.stop();
 }

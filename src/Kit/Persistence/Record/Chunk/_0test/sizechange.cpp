@@ -51,6 +51,7 @@ public:
     uint32_t  m_failReads;
     uint32_t  m_shortReads;
     uint32_t  m_failWrites;
+    uint32_t  m_noisyReads;  // The read succeeds, but the last byte read is corrupted
     unsigned  m_numReads;
     unsigned  m_numWrites;
 
@@ -66,6 +67,7 @@ public:
         m_failReads  = failReads;
         m_shortReads = shortReads;
         m_failWrites = failWrites;
+        m_noisyReads = 0;
         m_numReads   = 0;
         m_numWrites  = 0;
     }
@@ -98,6 +100,10 @@ public:
             bytesToRead = SHORT_READ_LEN;
         }
         memcpy( dstBuffer, m_data + offset, bytesToRead );
+        if ( isArmed( m_noisyReads, callIdx ) && bytesToRead > 0 )
+        {
+            static_cast<uint8_t*>( dstBuffer )[bytesToRead - 1] ^= 0x01;
+        }
         return bytesToRead;
     }
 
@@ -477,6 +483,71 @@ TEST_CASE( "Chunk fault handling" )
         counts = Counts_T();
         REQUIRE( uut.loadData( smaller ) == false );
         REQUIRE( counts.reads == 2 );
+        uut.stop();
+    }
+
+    SECTION( "EDC mismatch is re-read" )
+    {
+        RamMedia     media( counts );
+        Crc          uut( media, edc );
+        SizedPayload loaded( 10, 'x' );
+
+        // Erased media: the data length is out of range -->no re-read
+        REQUIRE( uut.start( mockEventQueue ) );
+        counts = Counts_T();
+        REQUIRE( uut.loadData( loaded ) == false );
+        REQUIRE( counts.reads == 1 );
+        REQUIRE( uut.updateData( payloadA ) );
+
+        // Noise on the first read -->the re-read recovers the chunk
+        media.arm( 0, 0, 0 );
+        media.m_noisyReads = 0x1;
+        counts             = Counts_T();
+        REQUIRE( uut.loadData( loaded ) );
+        REQUIRE( counts.reads == 2 );
+        REQUIRE( loaded.loadedMatches( 10, 'a' ) );
+
+        // Noise on every read -->fails after OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES re-reads
+        media.arm( 0, 0, 0 );
+        media.m_noisyReads = ~0u;
+        counts             = Counts_T();
+        REQUIRE( uut.loadData( loaded ) == false );
+        REQUIRE( counts.reads == 1 + OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES );
+
+        // Corrupted in the media (i.e. not noise) -->fails after the re-read(s)
+        media.arm( 0, 0, 0 );
+        media.m_data[sizeof( Size_T ) + 1] ^= 0x01;
+        counts                              = Counts_T();
+        REQUIRE( uut.loadData( loaded ) == false );
+        REQUIRE( counts.reads == 1 + OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES );
+
+        // A failed transfer is NOT re-read by the chunk (the IMedia instance owns transfer errors)
+        media.m_data[sizeof( Size_T ) + 1] ^= 0x01;
+        media.arm( 0x3, 0, 0 );
+        counts = Counts_T();
+        REQUIRE( uut.loadData( loaded ) == false );
+        REQUIRE( counts.reads == 2 );  // Full read + header-only fallback read
+        uut.stop();
+    }
+
+    SECTION( "Mirrored: EDC mismatch is re-read" )
+    {
+        RamMedia mediaA( counts );
+        RamMedia mediaB( counts );
+        Mirrored uut( mediaA, mediaB, edc );
+        REQUIRE( uut.start( mockEventQueue ) );
+        REQUIRE( uut.loadData( payloadA ) == false );
+        REQUIRE( uut.updateData( payloadA ) );
+
+        // Noise when reading the newest copy (A) -->recovered by the re-read, i.e. A is still the newest copy
+        SizedPayload loaded( 10, 'x' );
+        mediaA.arm( 0, 0, 0 );
+        mediaB.arm( 0, 0, 0 );
+        mediaA.m_noisyReads = 0x1;
+        counts              = Counts_T();
+        REQUIRE( uut.loadData( loaded ) );
+        REQUIRE( counts.reads == 3 );
+        REQUIRE( loaded.loadedMatches( 10, 'a' ) );
         uut.stop();
     }
 

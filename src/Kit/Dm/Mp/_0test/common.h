@@ -48,7 +48,6 @@ public:
     /// Constructor
     Viewer( Kit::EventQueue::IQueue& myMbox, MPTYPE& mpToMonitor )
         : Kit::Itc::OpenCloseSync( myMbox )
-        , m_observerMp1( myMbox )
         , m_mp( mpToMonitor )
         , m_notificationCount( 0 )
         , m_lastValid( false )
@@ -67,6 +66,7 @@ public:
     ///
     void request( Kit::Itc::IOpenRequest::OpenMsg& msg ) noexcept override
     {
+        m_observerMp1.setEventQueue( m_eventQueue );
         m_mp.attach( m_observerMp1 );
         msg.getPayload().success = true;
         msg.returnToSender();
@@ -108,7 +108,6 @@ public:
     /// Constructor
     ViewerArray( Kit::EventQueue::IQueue& myMbox, MPTYPE& mpToMonitor )
         : Kit::Itc::OpenCloseSync( myMbox )
-        , m_observerMp1( myMbox )
         , m_mp( mpToMonitor )
         , m_notificationCount( 0 )
         , m_lastValid( false )
@@ -127,6 +126,7 @@ public:
     ///
     void request( Kit::Itc::IOpenRequest::OpenMsg& msg ) noexcept override
     {
+        m_observerMp1.setEventQueue( m_eventQueue );
         m_mp.attach( m_observerMp1 );
         msg.getPayload().success = true;
         msg.returnToSender();

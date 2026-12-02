@@ -64,6 +64,11 @@ namespace Framework {
       IMPORTANT: The application MUST open the sink after the boot-counter
                  record has been loaded (and incremented).
 
+    - Lost entries.  An entry that fails to be written to persistent storage
+      is discarded.  Its loss is recorded as a gap in the Journal's entry
+      timestamps (see Kit::Persistence::Record::Journal::IEntry::addEntry()),
+      i.e. readers of the journal can detect - and count - the lost entries.
+
     NOTE: When the RingBufferMP 'incomingEntriesBuffer' is created it MUST be
           created with the 'initializeMemory' constructor flag set to false,
           since EntryData_T has a vtable pointer.

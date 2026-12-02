@@ -64,6 +64,44 @@ Here is a simplified class diagram for the Journal namespace
 
   - The larger an timestamp value is, the newer the entry is.
 
+  - Each add consumes the next timestamp value - even when the add fails. The
+    timestamps of the stored entries are therefore consecutive, except that a
+    lost entry (failed write) leaves a gap. A reader can detect - and count -
+    missing entries from the timestamps alone. The exception is a failed add
+    while there are no stored entries (e.g. after `resetHead()`): it does not
+    consume a timestamp, i.e. the first stored entry always has a timestamp of
+    one. This is what allows `getPrevious()` to stop at the oldest entry
+    instead of returning entries left over from before a reset.
+
+  - **KNOWN LIMITATION**: The boundary between the entries stored since the
+    last reset and the entries left over from before it is derived from the
+    timestamp order only (it is not persistently stored). When the first
+    entry after a reset is unreadable (i.e. corrupt) **and** failed adds have
+    left a timestamp gap after it, an entry from before the reset can have a
+    smaller timestamp than the entries stored after the reset. In that case
+    `getPrevious()` (when skipping the corrupt entry) and the TShell `log`
+    viewer (when the newest entries cannot be read) can return the entry from
+    before the reset as if it were an older entry. The reset count does not
+    detect this, because a read reports the *current* reset count, not the
+    reset count from when the entry was written.
+
+  - Each entry's `Marker_T` also reports its *entry index*, i.e. the index to
+    use with `getByEntryIndex()`. Once the Journal has been started, the latest
+    entry's marker is always reported by `getLatest()` - even when the latest
+    entry cannot be read. While the Journal is not started, only the marker's
+    reset count is updated (its timestamp is not).
+
+  - The timestamps restart at one after `resetHead()`, so a timestamp
+    identifies an entry only together with the Journal's *reset count*. Each
+    successful reset increments the count, and every `Marker_T` returned by a
+    read reports it - even when the read fails. The count is kept in RAM only
+    (it starts at zero when the Journal is constructed), i.e. a reader can
+    detect a reset that happened while it was reading.
+
+- The `ObservableEntryRecord` class extends `EntryRecord` to publish the
+  record's starting timestamp and its latest timestamp via Model Points, i.e.
+  readers in other threads can monitor the Journal for new entries.
+
 - On-startup - only the "head record" is loaded into the RAM
 
 ## Application Interfaces

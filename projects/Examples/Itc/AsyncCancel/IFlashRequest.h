@@ -12,7 +12,6 @@
 
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
-#include "Kit/Itc/SAP.h"
 
 ///
 namespace Examples {
@@ -35,10 +34,6 @@ struct FlashPattern_T
  */
 class IFlashRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<IFlashRequest> SAP;
-
 public:
     /** Payload for Flash Message.
         IN --> data passed to the service

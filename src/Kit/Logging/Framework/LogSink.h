@@ -47,7 +47,13 @@ namespace Framework {
 class LogSink : public Kit::Itc::OpenCloseSync
 {
 public:
-    /// Constructor
+    /** Constructor.
+
+        NOTE: The constructor does NOT access 'myEventQueue' - the observer is
+              bound to the event queue when the sink is opened.  This allows
+              the sink to be statically constructed in any order with respect
+              to its event queue (see Kit::Dm::ObserverBase).
+     */
     LogSink( Kit::EventQueue::IQueue&                                            myEventQueue,
              Kit::Container::RingBufferMP<Kit::Logging::Framework::EntryData_T>& incomingEntriesBuffer ) noexcept;
 
@@ -70,7 +76,7 @@ protected:
     }
 
 protected:
-    /// Observer for change notification (to the RingBuffer)
+    /// Observer for change notification (to the RingBuffer).  NOTE: Bound to the event queue when opened
     Kit::Dm::ObserverCallback<Kit::Dm::Mp::Uint32> m_obElementCount;
 
     /// The Log Ring Buffer

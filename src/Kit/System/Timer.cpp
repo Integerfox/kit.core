@@ -16,14 +16,8 @@ namespace Kit {
 namespace System {
 
 /////////////////////////////
-Timer::Timer( ITimingSource& timingSource ) noexcept
-    : m_timingSource( &timingSource )
-    , m_count( 0 )
-{
-}
-
-Timer::Timer( ITimingSource* timingSourcePtr ) noexcept
-    : m_timingSource( timingSourcePtr )
+Timer::Timer() noexcept
+    : m_timingSource( nullptr )
     , m_count( 0 )
 {
 }

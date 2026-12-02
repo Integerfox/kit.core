@@ -30,17 +30,32 @@ namespace Dm {
 
 /** This mostly concrete class defines the Observer interface - for change
     notifications - to a Model Points data/state
+
+    Binding to an event queue:
+        An observer is NOT bound to an event queue when it is constructed.
+        The observer's owner MUST call setEventQueue() BEFORE the observer is
+        attached to a Model Point - typically when the owner is
+        started/opened, i.e. in the event queue's thread.  This is by design,
+        so that an observer that is - or is a member of - a statically
+        allocated object can NOT read its event queue during static
+        construction.  An event queue (Kit::EventQueue::IQueue) inherits
+        IChangeNotification VIRTUALLY, i.e. converting a reference/pointer to
+        an event queue to an IChangeNotification reference/pointer reads the
+        event queue object (its vtable).  The construction order of statically
+        allocated objects across translation units is unspecified, so
+        performing the conversion in a constructor fails (typically a crash)
+        when the event queue has not been constructed yet.  For the same
+        reason, do NOT call setEventQueue() from a constructor.
  */
 class ObserverBase : public IObserver
 {
 public:
-    /// Constructor
-    ObserverBase( Kit::EventQueue::IChangeNotification& myEventQueue ) noexcept;
-
-    /// Constructor (should only be used when creating an array of Observers)
+    /** Constructor.  NOTE: setEventQueue() MUST be called before the Observer
+        is attached (see 'Binding to an event queue')
+     */
     ObserverBase() noexcept;
 
-    /// Sets the Event Loop (must be called before subscribing)
+    /// Sets the Event Queue (must be called before subscribing).  See 'Binding to an event queue'
     void setEventQueue( Kit::EventQueue::IChangeNotification& myEventQueue );
 
 public:
@@ -93,11 +108,7 @@ public:
     virtual void modelPointChanged( MP& modelPointThatChanged, IObserver& clientObserver ) noexcept = 0;
 
 public:
-    /// Constructor
-    Observer( Kit::EventQueue::IChangeNotification& myEventQueue )
-        : ObserverBase( myEventQueue ) {}
-
-    /// Default Constructor
+    /// Constructor.  NOTE: setEventQueue() MUST be called before the Observer is attached
     Observer()
         : ObserverBase() {}
 

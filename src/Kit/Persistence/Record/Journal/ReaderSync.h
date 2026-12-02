@@ -57,6 +57,9 @@ protected:
     {
     }
 
+    /// Helper method: updates 'dst' with the 'retrieved' marker when an entry was 'found' - else only its reset count
+    static void setMarker( IEntry::Marker_T& dst, const IEntry::Marker_T& retrieved, bool found ) noexcept;
+
 protected:
     /// IEventQueue of the child class implementing the IReaderRequest methods
     Kit::EventQueue::IQueue& m_myEventQueue;

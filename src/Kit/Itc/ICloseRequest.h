@@ -12,7 +12,6 @@
 
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
-#include "Kit/Itc/SAP.h"
 
 ///
 namespace Kit {
@@ -24,10 +23,6 @@ namespace Itc {
  */
 class ICloseRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<ICloseRequest> SAP;
-
 public:
     /// Close Payload
     struct ClosePayload_T

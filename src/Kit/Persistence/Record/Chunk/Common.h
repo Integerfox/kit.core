@@ -10,11 +10,27 @@
  *----------------------------------------------------------------------------*/
 /** @file */
 
+#include "kit_config.h"
 #include "Kit/Persistence/Record/IPayload.h"
 #include "Kit/Persistence/Record/IChunk.h"
 #include "Kit/Persistence/Record/IMedia.h"
 #include "Kit/Checksum/IEdc.h"
 #include "Kit/System/Assert.h"
+
+/** The number of times a chunk is re-read - immediately - when the chunk was
+    transferred successfully, but its EDC check failed.  A re-read recovers
+    from data that was corrupted while being read (e.g. a bit flipped by noise
+    without a transfer error), and costs one additional read for a chunk that
+    is corrupted in the persistent storage.  Set to zero to disable re-reads.
+
+    NOTE: Transfer errors (i.e. IMedia::read() fails) are NOT retried by the
+          chunk - the IMedia instance owns retrying transfer errors.  Also, a
+          chunk whose stored data length is out of range (e.g. erased media)
+          is NOT re-read.
+ */
+#ifndef OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES
+#define OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES 1
+#endif
 
 ///
 namespace Kit {
@@ -41,6 +57,9 @@ namespace Chunk {
       virtual wrapper methods.  By having a virtual wrapper - pushing/pulling
       to/from the data record facilitates future child classes to extend existing
       chunk classes with the ability to decrypt/encrypt the record data
+
+    - readChunk() implements the IChunk requirement to re-read data that fails
+      the integrity check (see OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES).
  */
 class Common : public IChunk
 {
@@ -72,11 +91,26 @@ protected:
         data length is larger than 'expectedDataLen', or when the single read
         fails (e.g. the media is shorter than the expected chunk length).
 
+        When the chunk is transferred successfully, but its EDC check fails,
+        the chunk is re-read up to OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES
+        times.
+
         Returns true and sets 'dataLen' if the chunk is valid; else false is
         returned.  NOTE: m_workBuffer is overwritten, i.e. any previous chunk
         (or pointers into it) are invalidated.
      */
     bool readChunk( IMedia& media, Size_T index, Size_T headerLen, Size_T expectedDataLen, Size_T& dataLen ) noexcept;
+
+    /// Result of a single read of a chunk
+    enum class ReadResult_T
+    {
+        eVALID,         //!< The chunk is valid
+        eFAILED,        //!< A media read failed, or the stored data length is out of range
+        eEDC_MISMATCH,  //!< The chunk was read, but its EDC check failed
+    };
+
+    /// Helper method: reads and validates a chunk ONCE.  See readChunk()
+    ReadResult_T readChunkOnce( IMedia& media, Size_T index, Size_T headerLen, Size_T expectedDataLen, Size_T& dataLen ) noexcept;
 
     /** Helper method that computes the EDC over the first 'len' bytes of
         m_workBuffer (i.e. header + record data), appends the EDC to the

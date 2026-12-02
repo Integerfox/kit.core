@@ -13,7 +13,6 @@
 
 #include "Kit/Itc/RequestMessage.h"
 #include "Kit/Itc/ResponseMessage.h"
-#include "Kit/Itc/SAP.h"
 
 ///
 namespace Kit {
@@ -35,10 +34,6 @@ namespace Persistence {
  */
 class IManageRequest
 {
-public:
-    /// SAP for this API
-    typedef Kit::Itc::SAP<IManageRequest> SAP;
-
 public:
     /// Payload for Message: Flush
     class FlushPayload

@@ -49,7 +49,6 @@ public:
     /// Constructor
     Server( Kit::EventQueue::IQueue& myEventQueue ) noexcept
         : Kit::Itc::OpenCloseSync( myEventQueue )
-        , Timer( myEventQueue )
         , m_currentFlashMsg( nullptr )
         , m_opened( false )
     {
@@ -67,6 +66,9 @@ public:
             m_currentFlashMsg = nullptr;
             m_onCycle         = false;
             m_repeatCount     = UINT32_MAX;
+
+            // Bind the timer to my event queue.  NOTE: This is done here - and NOT in the constructor - since the constructor can execute before the event queue is constructed (e.g. static construction)
+            Timer::setTimingSource( m_eventQueue );
         }
 
         // This request never fails

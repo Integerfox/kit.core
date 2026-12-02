@@ -11,6 +11,7 @@
 #include "Common.h"
 #include "Kit/Persistence/Record/IMedia.h"
 #include "Kit/Persistence/Types.h"
+#include "Kit/System/Trace.h"
 
 #define SECT_ "Kit::Persistence::Record::Chunk::Common"
 
@@ -24,6 +25,17 @@ namespace Chunk {
 /////////////////////
 bool Common::readChunk( IMedia& media, Size_T index, Size_T headerLen, Size_T expectedDataLen, Size_T& dataLen ) noexcept
 {
+    ReadResult_T result = readChunkOnce( media, index, headerLen, expectedDataLen, dataLen );
+    for ( unsigned retries = 0; result == ReadResult_T::eEDC_MISMATCH && retries < OPTION_KIT_PERSISTENCE_RECORD_CHUNK_EDC_RETRIES; retries++ )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "readChunk(): EDC mismatch at index=%lu, re-reading", static_cast<unsigned long>( index ) );
+        result = readChunkOnce( media, index, headerLen, expectedDataLen, dataLen );
+    }
+    return result == ReadResult_T::eVALID;
+}
+
+Common::ReadResult_T Common::readChunkOnce( IMedia& media, Size_T index, Size_T headerLen, Size_T expectedDataLen, Size_T& dataLen ) noexcept
+{
     // Largest possible chunk (bounded by the work buffer and the media's remaining space)
     Size_T mediaSize = media.getMaxSize();
     Size_T available = index < mediaSize ? mediaSize - index : 0;
@@ -31,7 +43,7 @@ bool Common::readChunk( IMedia& media, Size_T index, Size_T headerLen, Size_T ex
     Size_T metaLen   = headerLen + m_crc.getEdcSize();
     if ( limit < metaLen )
     {
-        return false;
+        return ReadResult_T::eFAILED;
     }
 
     // Read the entire expected chunk with a single read
@@ -43,7 +55,7 @@ bool Common::readChunk( IMedia& media, Size_T index, Size_T headerLen, Size_T ex
         numRead = media.read( index, m_workBuffer, headerLen );
         if ( numRead != headerLen )
         {
-            return false;
+            return ReadResult_T::eFAILED;
         }
     }
 
@@ -52,7 +64,7 @@ bool Common::readChunk( IMedia& media, Size_T index, Size_T headerLen, Size_T ex
     cursor.read( dataLen );
     if ( dataLen > limit - metaLen )
     {
-        return false;
+        return ReadResult_T::eFAILED;
     }
 
     // Only read the remainder when the stored data is larger than what has already been read
@@ -62,13 +74,13 @@ bool Common::readChunk( IMedia& media, Size_T index, Size_T headerLen, Size_T ex
         Size_T remaining = chunkLen - numRead;
         if ( media.read( index + numRead, m_workBuffer + numRead, remaining ) != remaining )
         {
-            return false;
+            return ReadResult_T::eFAILED;
         }
     }
 
     m_crc.reset();
     m_crc.accumulate( m_workBuffer, chunkLen );
-    return m_crc.isOkay();
+    return m_crc.isOkay() ? ReadResult_T::eVALID : ReadResult_T::eEDC_MISMATCH;
 }
 
 bool Common::writeChunk( IMedia& media, Size_T index, Size_T len, bool invalidate ) noexcept

@@ -34,15 +34,16 @@ class Client : public IFlashResponse, public Kit::Itc::OpenCloseSync
 public:
     /// Constructor
     Client( Kit::EventQueue::IQueue& clientsEventQueue,
-            IFlashRequest::SAP&      serverSAP,
+            IFlashRequest&           server,
+            Kit::EventQueue::IQueue& serversEventQueue,
             FlashPattern_T           flashPatterns[],
             unsigned                 numFlashPatterns,
             Kit::System::Semaphore&  shutdownSignal )
         : Kit::Itc::OpenCloseSync( clientsEventQueue )
         , m_shutdownSignal( shutdownSignal )
-        , m_serverSAP( serverSAP )
-        , m_flashResponseMsg( *this, clientsEventQueue, serverSAP, m_flashPayload )
-        , m_flashCancelResponseMsg( *this, clientsEventQueue, serverSAP, m_flashCancelPayload )
+        , m_serversEventQueue( serversEventQueue )
+        , m_flashResponseMsg( *this, clientsEventQueue, server, m_flashPayload )
+        , m_flashCancelResponseMsg( *this, clientsEventQueue, server, m_flashCancelPayload )
         , m_flashPatterns( flashPatterns )
         , m_numFlashPatterns( numFlashPatterns )
         , m_maxNumberOfRequests( 0 )
@@ -90,7 +91,7 @@ public:
             KIT_SYSTEM_TRACE_MSG( "main", "Cancelling any pending flash request before closing." );
             m_closedMsg                           = &msg;
             m_flashCancelPayload.flashMsgToCancel = &m_flashResponseMsg.getRequestMsg();
-            m_serverSAP.post( m_flashCancelResponseMsg.getRequestMsg() );
+            m_serversEventQueue.post( m_flashCancelResponseMsg.getRequestMsg() );
             return;  // The Close message will be returned once the cancel response is received
         }
 
@@ -180,7 +181,7 @@ protected:
         incrementFlashRateIndex();
 
         // Send the request to the server
-        m_serverSAP.post( m_flashResponseMsg.getRequestMsg() );
+        m_serversEventQueue.post( m_flashResponseMsg.getRequestMsg() );
     }
 
     /// Helper
@@ -193,8 +194,8 @@ protected:
     /// Used to signal the main thread that the client has finished its work.
     Kit::System::Semaphore& m_shutdownSignal;
 
-    /// Server Widget's SAP (aka its fully qualified 'handle')
-    IFlashRequest::SAP& m_serverSAP;
+    /// Server Widget's event queue (i.e. where the server's request messages are posted)
+    Kit::EventQueue::IQueue& m_serversEventQueue;
 
     /// Flash Msg: Payload
     IFlashRequest::FlashPayload_T m_flashPayload;

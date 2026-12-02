@@ -95,9 +95,8 @@ TEST_CASE( "Async" )
 
     SECTION( "happy-path" )
     {
-        MockService       uutServer( serverEventLoop );
-        ITestRequest::SAP serverSAP( uutServer, serverEventLoop );
-        AsyncClient       uutClient( clientEventLoop, serverSAP, Thread::getCurrent() );
+        MockService uutServer( serverEventLoop );
+        AsyncClient uutClient( clientEventLoop, uutServer, serverEventLoop, Thread::getCurrent() );
 
         // Open both client and server. Server MUST be opened first due to how the test is constructed
         bool result = uutServer.open();
@@ -122,9 +121,8 @@ TEST_CASE( "Async" )
 
     SECTION( "abandon" )
     {
-        MockService       uutServer( serverEventLoop );
-        ITestRequest::SAP serverSAP( uutServer, serverEventLoop );
-        AsyncClient       uutClient( clientEventLoop, serverSAP, Thread::getCurrent(), true );
+        MockService uutServer( serverEventLoop );
+        AsyncClient uutClient( clientEventLoop, uutServer, serverEventLoop, Thread::getCurrent(), true );
 
         // Open both client and server. Server MUST be opened first due to hold the test is constructed
         bool result = uutServer.open();

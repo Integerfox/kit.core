@@ -11,7 +11,6 @@
 /** @file */
 
 #include "Kit/Itc/ServerMessage.h"
-#include "Kit/Itc/SAP.h"
 
 
 ///
@@ -37,12 +36,6 @@ public:
         : ServerMessage( returnHandler )
         , m_srv( srv )
         , m_payload( payload )
-    {
-    }
-
-    /// Constructor
-    RequestMessage( SAP<SERVICE>& sapsrv, PAYLOAD& payload, IReturnHandler& returnHandler ) noexcept
-        : ServerMessage( returnHandler ), m_srv( sapsrv.getService() ), m_payload( payload )
     {
     }
 

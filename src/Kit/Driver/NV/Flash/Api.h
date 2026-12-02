@@ -121,7 +121,14 @@ public:
         least config.nvPageSize bytes and must remain valid for the lifetime
         of this object.
 
-        The 'crcAlgo' MUST be a 32-bit wide CRC algorithm.
+        The 'crcAlgo' MUST be a 32-bit wide CRC algorithm (checked by start()).
+
+        NOTE: The constructor does NOT access 'flashDriver' or 'crcAlgo', i.e.
+              they can be statically constructed in any order with respect to
+              this object (including in different translation units).
+              However, 'config' is copied, i.e. a statically allocated 'config'
+              must be constant initialized (e.g. an aggregate of constants), or
+              be constructed before this object.
      */
     Api( Kit::Driver::Flash::IApi& flashDriver,
          Kit::Checksum::IEdc&      crcAlgo,
@@ -146,7 +153,6 @@ public:
         KIT_SYSTEM_ASSERT( config.flashEndAddress > config.flashStartAddress );
         KIT_SYSTEM_ASSERT( workBuffer != nullptr );
         KIT_SYSTEM_ASSERT( workBufferSize >= config.nvPageSize );
-        KIT_SYSTEM_ASSERT( crcAlgo.getEdcSize() == sizeof( uint32_t ) );
 
         if ( config.nvPageSize > 0 )
         {
@@ -165,6 +171,9 @@ public:
         {
             return true;
         }
+
+        // NOTE: Checked here - not in the constructor - since the CRC instance may not have been constructed yet
+        KIT_SYSTEM_ASSERT( m_crcAlgo.getEdcSize() == sizeof( uint32_t ) );
 
         size_t sectorSize   = m_flashDriver.getSectorSize();
         size_t nvRegionSize = m_config.flashEndAddress - m_config.flashStartAddress;

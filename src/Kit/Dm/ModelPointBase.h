@@ -225,6 +225,13 @@ protected:
     /** Helper method that a child a class can override to change behavior when
         an MP is set to the invalid state.  The default behavior is to zero out
         the data (i.e. perform a memset(m_dataPtr,0, m_dataSize) call on the data)
+
+        NOTE: When the MP is constructed in the invalid state, the constructor
+              calls this method.  During construction a virtual call resolves
+              to ModelPointBase's implementation, i.e. a child class's override
+              is NOT called for the initial invalid state.  A child class that
+              needs its own initial-invalid behavior must perform it in its own
+              constructor.
      */
     virtual void hookSetInvalid() noexcept;
 
