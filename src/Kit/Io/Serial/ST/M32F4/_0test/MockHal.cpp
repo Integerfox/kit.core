@@ -9,11 +9,18 @@
 /** @file */
 
 #include "MockHalTest.h"
+#include "Kit/System/Api.h"
+#include "Kit/System/Thread.h"
+#include <mutex>
 #include <string.h>
 
 /** Host HAL substitute: records the driver's HAL calls and lets the tests
     invoke the registered callbacks to model the UART interrupts.  Like the ST
     HAL, callbacks can only be (un)registered while the UART is idle.
+
+    Disabling the UART IRQ locks a mutex that the modeled interrupts also hold,
+    so a modeled interrupt delivered from another thread cannot run inside the
+    driver's critical sections.
  */
 namespace MockHal {
 Fail     failRegistration = Fail::none;
@@ -22,11 +29,24 @@ unsigned transmitCount;
 unsigned receiveCount;
 unsigned nvicDisableCount;
 unsigned nvicEnableCount;
+bool     schedulingEnabled = true;
+
+std::function<void()> onPreemptionPoint;
+
+static std::mutex irqLock;
 
 void resetMock()
 {
-    failRegistration = Fail::none;
+    failRegistration  = Fail::none;
+    onPreemptionPoint = nullptr;
+    schedulingEnabled = true;
     abortCount = transmitCount = receiveCount = nvicDisableCount = nvicEnableCount = 0;
+}
+
+unsigned lockedRead( const unsigned& counter )
+{
+    std::lock_guard<std::mutex> lock( irqLock );
+    return counter;
 }
 
 void initHandle( UART_HandleTypeDef& handle, USART_TypeDef& registers )
@@ -41,6 +61,7 @@ void initHandle( UART_HandleTypeDef& handle, USART_TypeDef& registers )
 void completeTransmit( UART_HandleTypeDef& handle )
 {
     // The HAL marks the transmitter idle before invoking the callback
+    std::lock_guard<std::mutex> lock( irqLock );
     handle.gState = HAL_UART_STATE_READY;
     handle.TxCpltCallback( &handle );
 }
@@ -56,6 +77,7 @@ static void append( UART_HandleTypeDef& handle, const char* data )
 
 uint16_t receive( UART_HandleTypeDef& handle, const char* data )
 {
+    std::lock_guard<std::mutex> lock( irqLock );
     if ( handle.RxState != HAL_UART_STATE_BUSY_RX )
     {
         return 0;
@@ -69,6 +91,7 @@ uint16_t receive( UART_HandleTypeDef& handle, const char* data )
 
 void error( UART_HandleTypeDef& handle, bool overrun, const char* data )
 {
+    std::lock_guard<std::mutex> lock( irqLock );
     if ( handle.RxState == HAL_UART_STATE_BUSY_RX )
     {
         append( handle, data );
@@ -83,13 +106,32 @@ void error( UART_HandleTypeDef& handle, bool overrun, const char* data )
 
 using namespace MockHal;
 
+// Replaces the default implementation (Thread2.cpp is excluded from the build)
+// so that the tests can model the scheduler not yet being started.  The host
+// always reports scheduling as enabled.
+Kit::System::Thread* Kit::System::getBlockableThread() noexcept
+{
+    return schedulingEnabled ? Kit::System::Thread::tryGetCurrent() : nullptr;
+}
+
+// The driver's critical sections are not nested, so a plain mutex suffices
 void HAL_NVIC_DisableIRQ( IRQn_Type )
 {
+    irqLock.lock();
     ++nvicDisableCount;
 }
 void HAL_NVIC_EnableIRQ( IRQn_Type )
 {
     ++nvicEnableCount;
+    irqLock.unlock();
+
+    // Clear the hook before calling it: the hook can enter critical sections
+    if ( onPreemptionPoint )
+    {
+        std::function<void()> hook = std::move( onPreemptionPoint );
+        onPreemptionPoint          = nullptr;
+        hook();
+    }
 }
 
 HAL_UART_StateTypeDef HAL_UART_GetState( const UART_HandleTypeDef* handle )

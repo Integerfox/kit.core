@@ -79,7 +79,10 @@ public:
     /// Pull in overloaded methods from base class
     using Kit::Io::IInputOutput::write;
 
-    /// See Kit::Io::Output
+    /** See Kit::Io::Output.  Note: All bytes are written on success; on
+        failure 'bytesWritten' is zero since the number of bytes (if any)
+        written before the failure is unknown.
+     */
     bool write( const void* buffer, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& bytesWritten ) noexcept override;
 
     /// See Kit::Io::Output

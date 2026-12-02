@@ -58,6 +58,32 @@ void enableScheduling() noexcept;
 bool isSchedulingEnabled() noexcept;
 
 
+/// Forward declaration
+class Thread;
+
+/** This function returns the calling thread if the caller can block, i.e. it
+    is a KIT thread AND scheduling has been enabled (see isSchedulingEnabled()).
+    Otherwise nullptr is returned.  This function is intended for code (e.g.
+    drivers) that can be called from a non-KIT thread and/or before scheduling
+    has been enabled, and that must only block (e.g. Thread::wait()) when the
+    caller can block.
+
+    NOTE: Before scheduling has been enabled the platform's 'current thread'
+          is not necessarily the caller (e.g. on FreeRTOS it is the highest
+          priority task created so far) - so no caller can block.
+
+    NOTE: This function must only be called from thread context, i.e. NOT
+          from an ISR.  When called from an ISR it returns the interrupted
+          thread - which can not block on behalf of the ISR.
+
+    NOTE: The default implementation is provided in the Thread2.cpp file.  A
+          build (e.g. a unit test) can provide its own implementation by
+          excluding the file, i.e. 'src/Kit/System > Thread2.cpp' in its
+          libdirs.b file.
+ */
+Thread* getBlockableThread() noexcept;
+
+
 /*----------------------------------------------------------------------------*/
 /** This method causes the current thread to be suspended for
     n milliseconds.

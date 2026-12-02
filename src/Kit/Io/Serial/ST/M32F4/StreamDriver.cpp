@@ -106,20 +106,25 @@ void StreamDriverBase::stop( void ) noexcept
     HAL_UART_UnRegisterRxEventCallback( m_uartHdl );
     HAL_UART_UnRegisterCallback( m_uartHdl, HAL_UART_ERROR_CB_ID );
 
-    // Free up any blocked clients (if there are any)
-    if ( m_txWaiterPtr )
-    {
-        m_txWaiterPtr->signal();
-    }
-    if ( m_rxWaiterPtr )
-    {
-        m_rxWaiterPtr->signal();
-    }
+    // Mark the driver as stopped BEFORE releasing the blocked clients (if there
+    // are any) so that a released client sees that the driver was stopped
+    ENTER_CRITICAL_SECTION();
+    Kit::System::Thread* txWaiter = m_txWaiterPtr;
+    Kit::System::Thread* rxWaiter = m_rxWaiterPtr;
+    m_txWaiterPtr                 = nullptr;
+    m_rxWaiterPtr                 = nullptr;
+    m_uartHdl                     = nullptr;
+    EXIT_CRITICAL_SECTION();
 
-    // Housekeeping
-    m_txWaiterPtr = nullptr;
-    m_rxWaiterPtr = nullptr;
-    m_uartHdl     = nullptr;
+    // Free up any blocked clients
+    if ( txWaiter )
+    {
+        txWaiter->signal();
+    }
+    if ( rxWaiter )
+    {
+        rxWaiter->signal();
+    }
 }
 
 
@@ -138,8 +143,11 @@ bool StreamDriverBase::write( const void* data, Kit::Type::SSize_T numBytesToTx 
         return true;
     }
 
-    // Loop until all data has been transferred to the outbound buffer
-    uint8_t* ptr = (uint8_t*)data;
+    // Loop until all data has been transferred to the outbound buffer.  Note:
+    // Only a caller that can block (i.e. a Kit thread after the scheduler has
+    // been started) can write more than what fits in the buffer.
+    Kit::System::Thread* myThread = Kit::System::getBlockableThread();
+    uint8_t*             ptr      = (uint8_t*)data;
     for ( ;; )
     {
         // Transfer my data to the outbound buffer
@@ -162,37 +170,49 @@ bool StreamDriverBase::write( const void* data, Kit::Type::SSize_T numBytesToTx 
             }
         }
 
-        // If not all my outbound data fits in the buffer -->I will block
-        if ( numBytesToTx )
+        // INTERRUPT/CRITICAL SECTION: Register as the waiter (if not all my
+        // outbound data fits in the buffer) and start transmitting (if there is
+        // no 'transmit in progress').  NOTE: Once I am the registered waiter the
+        // driver can be stopped (from another thread) - so the UART MUST NOT be
+        // accessed after the critical section (until I have been released).
+        ENTER_CRITICAL_SECTION();
+        if ( m_uartHdl == nullptr )
         {
-            Kit::System::Thread& myThread = Kit::System::Thread::getCurrent();
-
-            // INTERRUPT/CRITICAL SECTION: Set Waiter
-            ENTER_CRITICAL_SECTION();
-            m_txWaiterPtr = &myThread;
             EXIT_CRITICAL_SECTION();
+            return false;
         }
-
-        // Do nothing if there is a 'transmit in progress'
+        if ( numBytesToTx && myThread != nullptr )
+        {
+            m_txWaiterPtr = myThread;
+        }
         if ( ( HAL_UART_GetState( m_uartHdl ) & HAL_UART_STATE_BUSY_TX ) != HAL_UART_STATE_BUSY_TX )
         {
             // The HAL expects a 'flat' buffer (not a ring buffer) - so we have to
             // extract the 'flat portion' of ring buffer to pass to the HAL.
-            ENTER_CRITICAL_SECTION();
             uint8_t* txPtr = m_txBuffer.peekNextRemoveItems( m_txSize );
-
-            // Start transmitting
             if ( txPtr )
             {
                 HAL_UART_Transmit_IT( m_uartHdl, txPtr, m_txSize );
             }
-            EXIT_CRITICAL_SECTION();  // NOTE: The Critical section MUST include the call to HAL_UART_Transmit_IT()
         }
+        EXIT_CRITICAL_SECTION();
 
         // Wait (if necessary) for buffer to be transmitted/drained
         if ( numBytesToTx )
         {
+            // Fail the write if I can't block (the queued bytes are still transmitted)
+            if ( myThread == nullptr )
+            {
+                return false;
+            }
+
             Kit::System::Thread::wait();
+
+            // Fail the write if the driver was stopped while I was waiting
+            if ( m_uartHdl == nullptr )
+            {
+                return false;
+            }
         }
 
         // All done -->exit outer loop
@@ -292,19 +312,35 @@ bool StreamDriverBase::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type:
         return true;
     }
 
-    // Block if there is no data available
+    // Block if there is no data available.  Note: Only a caller that can block
+    // (i.e. a Kit thread after the scheduler has been started) can wait for
+    // data - other callers can only read data that is already in the inbound
+    // buffer.
     // NOTE: A RX Error has the potential to unblock the reader WHILE the RX FIFO is still empty
-    Kit::System::Thread& myThread = Kit::System::Thread::getCurrent();
+    Kit::System::Thread* myThread = Kit::System::getBlockableThread();
     for ( ;; )
     {
         ENTER_CRITICAL_SECTION();
         if ( m_rxBuffer.getNumItems() == 0 )
         {
-            m_rxWaiterPtr = &myThread;
+            // Fail the read if I can't block
+            if ( myThread == nullptr )
+            {
+                EXIT_CRITICAL_SECTION();
+                return false;
+            }
+
+            m_rxWaiterPtr = myThread;
             EXIT_CRITICAL_SECTION();
 
             // Wait for incoming byte
             Kit::System::Thread::wait();
+
+            // Fail the read if the driver was stopped while I was waiting
+            if ( m_uartHdl == nullptr )
+            {
+                return false;
+            }
         }
         else
         {
@@ -330,9 +366,11 @@ bool StreamDriverBase::read( void* data, Kit::Type::SSize_T maxBytes, Kit::Type:
             numBytesRx++;
             maxBytes--;
 
-            // NOW that there is some room in the FIFO - restart the Receiver if it was disabled due to the FIFO being full
+            // NOW that there is some room in the FIFO - restart the Receiver if
+            // it was disabled due to the FIFO being full (unless the driver was
+            // stopped while I was reading)
             ENTER_CRITICAL_SECTION();
-            if ( m_rxActive == false )
+            if ( m_rxActive == false && m_uartHdl != nullptr )
             {
                 unsigned availBytes = 0;
                 m_rxActive          = true;

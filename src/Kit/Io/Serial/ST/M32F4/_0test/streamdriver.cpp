@@ -11,9 +11,11 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Kit/Io/Serial/ST/M32F4/InputOutput.h"
 #include "Kit/Container/RingBufferAllocate.h"
+#include "Kit/System/_testsupport/ShutdownUnitTesting.h"
+#include "Kit/_support/testing/helpers.h"
 #include "MockHalTest.h"
-#include <chrono>
 #include <string.h>
+#include <string>
 #include <thread>
 
 using Kit::Io::Serial::ST::M32F4::InputOutput;
@@ -44,7 +46,10 @@ TEST_CASE( "StreamDriver" )
         REQUIRE_FALSE( driver.available() );
         REQUIRE( driver.getRXErrorsCounts() == 0 );
         driver.stop();
-        InputOutput io( driver );
+        InputOutput        io( driver );
+        Kit::Type::SSize_T written = -1;
+        REQUIRE_FALSE( io.write( "ab", 2, written ) );
+        REQUIRE( written == 0 );
         io.close();
         REQUIRE( abortCount == 0 );
         REQUIRE( nvicDisableCount == 0 );
@@ -93,6 +98,9 @@ TEST_CASE( "StreamDriver" )
         REQUIRE_FALSE( io.start( USART3_IRQn, &handle ) );
         handle.gState = HAL_UART_STATE_READY;
         REQUIRE( io.start( USART3_IRQn, &handle ) );
+        Kit::Type::SSize_T written = 0;
+        REQUIRE( io.write( "hi", 2, written ) );
+        REQUIRE( written == 2 );
     }
 
     SECTION( "restarting stops the driver first" )
@@ -247,15 +255,175 @@ TEST_CASE( "StreamDriver" )
     {
         REQUIRE( driver.start( USART3_IRQn, &handle ) );
 
-        // Deliver the data after the reader has blocked
-        std::thread isr( [&handle]() {
-            std::this_thread::sleep_for( std::chrono::milliseconds( 20 ) );
+        // Deliver the data once the reader has registered itself as the waiter.
+        // Note: Catch2 assertions are not thread safe, so the helper thread only
+        // records whether the wait succeeded - and always performs its action
+        // so that a blocked client is never left blocked.
+        bool        ready = false;
+        std::thread isr( [&handle, &ready]() {
+            ready = waitForCondition( [] { return lockedRead( nvicDisableCount ) >= 1; }, 0, 10000, 1 );
             receive( handle, "z" );
         } );
         bool        result = driver.read( buf, sizeof( buf ), numRx );
         isr.join();
+        REQUIRE( ready );
         REQUIRE( result );
         REQUIRE( numRx == 1 );
         REQUIRE( buf[0] == 'z' );
+    }
+
+    SECTION( "the transmit interrupt wakes a blocked writer" )
+    {
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+
+        // The first FIFO-full of data is in transmit when the writer blocks
+        bool        ready = false;
+        std::thread isr( [&handle, &ready]() {
+            ready = waitForCondition( [] { return lockedRead( transmitCount ) >= 1; }, 0, 10000, 1 );
+            completeTransmit( handle );
+        } );
+        bool        result = driver.write( "0123456789ab", 12 );
+        isr.join();
+        REQUIRE( ready );
+        REQUIRE( result );
+
+        // The rest is transmitted in flat (ring buffer) chunks as each transmit completes
+        std::string sent;
+        while ( handle.gState == HAL_UART_STATE_BUSY_TX )
+        {
+            sent.append( reinterpret_cast<const char*>( handle.pTxBuffPtr ), handle.TxXferSize );
+            completeTransmit( handle );
+        }
+        REQUIRE( sent == "89ab" );
+    }
+
+    SECTION( "stop releases a blocked writer" )
+    {
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        bool        ready = false;
+        std::thread stopper( [&driver, &ready]() {
+            ready = waitForCondition( [] { return lockedRead( transmitCount ) >= 1; }, 0, 10000, 1 );
+            driver.stop();
+        } );
+        bool        result = driver.write( "0123456789ab", 12 );
+        stopper.join();
+        REQUIRE( ready );
+        REQUIRE_FALSE( result );
+    }
+
+    SECTION( "stop releases a blocked reader" )
+    {
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        bool        ready = false;
+        std::thread stopper( [&driver, &ready]() {
+            ready = waitForCondition( [] { return lockedRead( nvicDisableCount ) >= 1; }, 0, 10000, 1 );
+            driver.stop();
+        } );
+        bool        result = driver.read( buf, sizeof( buf ), numRx );
+        stopper.join();
+        REQUIRE( ready );
+        REQUIRE_FALSE( result );
+        REQUIRE( numRx == 0 );
+    }
+
+    SECTION( "a non-Kit thread can write what fits in the TX FIFO" )
+    {
+        // e.g. Trace output before the scheduler has been started
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        Kit::System::ShutdownUnitTesting::clearAndUseCounter();
+        bool        result = false;
+        std::thread foreign( [&driver, &result]() { result = driver.write( "hi", 2 ); } );
+        foreign.join();
+        REQUIRE( result );
+        REQUIRE( transmitCount == 1 );
+        REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
+    }
+
+    SECTION( "a non-Kit thread write that would block fails" )
+    {
+        // The data that fits is still transmitted, but the writer can not wait for the rest
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        Kit::System::ShutdownUnitTesting::clearAndUseCounter();
+        bool        result = true;
+        std::thread foreign( [&driver, &result]() { result = driver.write( "0123456789ab", 12 ); } );
+        foreign.join();
+        REQUIRE_FALSE( result );
+        REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
+        REQUIRE( transmitCount == 1 );
+        REQUIRE( handle.TxXferSize == FIFO_SIZE );
+        REQUIRE( memcmp( handle.pTxBuffPtr, "01234567", FIFO_SIZE ) == 0 );
+
+        // No waiter was registered: completing the transmit drains the FIFO
+        completeTransmit( handle );
+        REQUIRE( handle.gState == HAL_UART_STATE_READY );
+    }
+
+    SECTION( "a non-Kit thread can only read data that is already buffered" )
+    {
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        Kit::System::ShutdownUnitTesting::clearAndUseCounter();
+
+        // No data: the reader can not wait for it
+        bool        result = true;
+        std::thread empty( [&]() { result = driver.read( buf, sizeof( buf ), numRx ); } );
+        empty.join();
+        REQUIRE_FALSE( result );
+        REQUIRE( numRx == 0 );
+
+        // No waiter was registered: data arriving later is simply buffered
+        REQUIRE( receive( handle, "ab" ) == 2 );
+        std::thread buffered( [&]() { result = driver.read( buf, sizeof( buf ), numRx ); } );
+        buffered.join();
+        REQUIRE( result );
+        REQUIRE( numRx == 2 );
+        REQUIRE( memcmp( buf, "ab", 2 ) == 0 );
+        REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
+    }
+
+    SECTION( "a Kit thread can not block before the scheduler is started" )
+    {
+        // e.g. main() after creating threads - but before enabling scheduling
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        Kit::System::ShutdownUnitTesting::clearAndUseCounter();
+        schedulingEnabled = false;
+
+        // A write that would block fails, but the data that fits is still transmitted
+        REQUIRE_FALSE( driver.write( "0123456789ab", 12 ) );
+        REQUIRE( transmitCount == 1 );
+        REQUIRE( memcmp( handle.pTxBuffPtr, "01234567", FIFO_SIZE ) == 0 );
+        completeTransmit( handle );
+        REQUIRE( handle.gState == HAL_UART_STATE_READY );
+
+        // A read can only return data that is already buffered
+        REQUIRE_FALSE( driver.read( buf, sizeof( buf ), numRx ) );
+        REQUIRE( numRx == 0 );
+        REQUIRE( receive( handle, "ab" ) == 2 );
+        REQUIRE( driver.read( buf, sizeof( buf ), numRx ) );
+        REQUIRE( numRx == 2 );
+        REQUIRE( memcmp( buf, "ab", 2 ) == 0 );
+        REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
+    }
+
+    SECTION( "a writer stopped before it waits does not access the UART" )
+    {
+        // Model another thread stopping the driver as soon as the writer can be
+        // preempted - i.e. after it has registered itself as the waiter
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        onPreemptionPoint = [&driver]() { driver.stop(); };
+        REQUIRE_FALSE( driver.write( "0123456789ab", 12 ) );
+        REQUIRE( abortCount == 1 );
+    }
+
+    SECTION( "a reader stopped while reading does not restart the receiver" )
+    {
+        // A full FIFO disables the receiver; reading normally restarts it
+        REQUIRE( driver.start( USART3_IRQn, &handle ) );
+        REQUIRE( receive( handle, "abcdefgh" ) == FIFO_SIZE );
+        REQUIRE( receiveCount == 1 );
+        onPreemptionPoint = [&driver]() { driver.stop(); };
+        REQUIRE( driver.read( buf, sizeof( buf ), numRx ) );
+        REQUIRE( numRx == FIFO_SIZE );
+        REQUIRE( memcmp( buf, "abcdefgh", FIFO_SIZE ) == 0 );
+        REQUIRE( receiveCount == 1 );
     }
 }

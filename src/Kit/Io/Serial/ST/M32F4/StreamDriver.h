@@ -43,7 +43,9 @@ namespace M32F4 {
 
     It is okay to call the start(), stop(), write() from  different threads -
     but the calls CANNOT be concurrent.  It is the application's  responsibility
-    to provide additional thread-safety/concurrence protection.
+    to provide additional thread-safety/concurrence protection.  The exception
+    is stop(): it can be called while other thread(s) are blocked in read()
+    and/or write() - the blocked calls are released and return false.
 
     Callback registration is automatic.  The application must not replace the
     driver's HAL UART callbacks while the driver is started.
@@ -86,7 +88,9 @@ public:
     /** This method will stop/disable the driver.  The driver can be restarted
         by call start() again.  The state of the contents of the outbound buffer
         and the byte(s) 'in transmit' when the driver is stop is undetermined.
-        Calling stop() on a driver that is not started does nothing.
+        A client that is blocked in read() or write() is released, i.e. its
+        call returns false.  Calling stop() on a driver that is not started
+        does nothing.
      */
     virtual void stop( void ) noexcept;
 
@@ -97,9 +101,16 @@ public:
         until all bytes have been transferred to the outbound buffer. The
         application CANNOT  assume that the byte(s) have been physically
         transmitted on the 'wire' when this method returns. The method returns
-        true if successful; else false is returned  When an error is encounter
-        there is no guaranty/information-available with  respect to how many (if
-        any) bytes where transmitted.
+        true if successful; else false is returned (e.g. the driver is not
+        started or was stopped while the method was blocked).  When an error is
+        encounter there is no guaranty/information-available with  respect to
+        how many (if any) bytes where transmitted.
+
+        NOTE: Only a Kit thread can block - and only after the scheduler has
+              been started.  When the caller can't block (i.e. it is not a Kit
+              thread or the scheduler has not been started) the method fails if
+              not all of the data fits in the outbound buffer; the data that
+              did fit is still transmitted.
      */
     bool write( const void* data, Kit::Type::SSize_T numBytesToTx ) noexcept;
 
@@ -108,7 +119,13 @@ public:
     /** Receives at most the specified maximum number of bytes.  The actual
         number of bytes received is returned via 'numBytesRx'.  The method does
         not  return until at least one byte is available in the inbound buffer.
-        The  method returns true if successful; else false is returned.
+        The  method returns true if successful; else false is returned (e.g.
+        the driver is not started or was stopped while the method was blocked).
+
+        NOTE: Only a Kit thread can block - and only after the scheduler has
+              been started.  When the caller can't block (i.e. it is not a Kit
+              thread or the scheduler has not been started) the method fails if
+              there is no data in the inbound buffer.
 
         NOTE: RX errors are NOT reported to the reader.  A byte received with
               a parity, noise, or framing error is still put into the inbound
@@ -206,7 +223,10 @@ public:
     {
     }
 
-    /// Destructor.  Stops the driver
+    /** Destructor.  Stops the driver.  Note: The application must ensure that
+        no client is blocked in read()/write() when the driver is destroyed,
+        e.g. by stopping the driver and waiting for the clients to return.
+     */
     ~StreamDriver() noexcept override { stop(); }
 
     /// See StreamDriverBase::start()

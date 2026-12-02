@@ -54,8 +54,10 @@ size_t InputOutput::getRxErrorsCounts( bool clearCount ) noexcept
 ////////////////////////////////////
 bool InputOutput::write( const void* buffer, Kit::Type::SSize_T maxBytes, Kit::Type::SSize_T& bytesWritten ) noexcept
 {
-    bytesWritten = maxBytes;
-    return m_driver.write( buffer, (size_t)maxBytes );
+    // On failure the number of bytes queued (if any) is unknown -->report none
+    bool result  = m_driver.write( buffer, maxBytes );
+    bytesWritten = result ? maxBytes : 0;
+    return result;
 }
 
 

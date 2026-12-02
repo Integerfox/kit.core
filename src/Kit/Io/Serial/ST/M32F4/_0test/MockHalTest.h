@@ -11,6 +11,7 @@
 /** @file */
 
 #include "MockHal.h"
+#include <functional>
 
 namespace MockHal {
 
@@ -36,8 +37,27 @@ extern unsigned nvicDisableCount;
 /// Number of HAL_NVIC_EnableIRQ calls
 extern unsigned nvicEnableCount;
 
+/** Controls the test's Kit::System::getBlockableThread(): false models the
+    scheduler not yet being started, i.e. no caller can block.
+ */
+extern bool schedulingEnabled;
+
 /// Reset the observations and failure injection before each test section.
 void resetMock();
+
+/** Returns 'counter' read under the modeled IRQ lock.  The NVIC and transmit
+    counters only change inside the driver's (modeled) critical sections or
+    inside a modeled interrupt, so observing a value also proves that the
+    critical section/interrupt that changed it has completed.  Intended for
+    waitForCondition() predicates.
+ */
+unsigned lockedRead( const unsigned& counter );
+
+/** One-shot hook that is called (and cleared) when the driver next exits a
+    critical section, i.e. at the first point where the calling thread could
+    be preempted.  Used to model another thread running at that point.
+ */
+extern std::function<void()> onPreemptionPoint;
 
 /// Initialize an idle UART handle that uses the specified registers.
 void initHandle( UART_HandleTypeDef& handle, USART_TypeDef& registers );

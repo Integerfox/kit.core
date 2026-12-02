@@ -23,6 +23,7 @@
 #include <cstdint>
 #include <string.h>
 #include <inttypes.h>
+#include <thread>
 
 #define SECT_ "_0test"
 ///
@@ -556,4 +557,17 @@ TEST_CASE( "EventLoop consumes semaphore wakeup when skipping wait" )
     }
 
     uut.stopForTest();
+}
+
+TEST_CASE( "getBlockableThread" )
+{
+    // Scheduling is always enabled on the host, i.e. a KIT thread can block
+    REQUIRE( isSchedulingEnabled() );
+    REQUIRE( getBlockableThread() == &Thread::getCurrent() );
+
+    // A non-KIT thread can not block
+    Thread*     result = &Thread::getCurrent();
+    std::thread foreign( [&result]() { result = getBlockableThread(); } );
+    foreign.join();
+    REQUIRE( result == nullptr );
 }
