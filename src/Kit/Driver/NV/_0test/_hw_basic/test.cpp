@@ -12,20 +12,28 @@
     A single test that can be re-used for all concrete NV drivers.
 */
 
-#include "Kit/System/Api.h"
 #include "kit_config.h"
 #include "test.h"
+#include "Kit/System/Api.h"
 #include "Kit/System/Trace.h"
 #include "Kit/System/ElapsedTime.h"
 #include "Kit/Text/format.h"
 #include "Kit/Text/FString.h"
 #include "Kit/Bsp/Api.h"
-#include <memory.h>
+#include <string.h>
 #include <inttypes.h>
 
 #ifndef OPTION_MAX_PAGE_SIZE
 #define OPTION_MAX_PAGE_SIZE 1024
 #endif
+
+/// Size of the walking counter pattern (deliberately not a multiple of any page size)
+#define WALKING_PATTERN_SIZE 257
+
+/// Value of the last byte of the walking counter pattern
+#define WALKING_PATTERN_MARKER 0xAA
+
+static_assert( OPTION_MAX_PAGE_SIZE >= WALKING_PATTERN_SIZE, "OPTION_MAX_PAGE_SIZE is too small for the walking counter test" );
 
 #define LED_BLINK_FAIL() blinkLed( 10, 100 )
 #define LED_BLINK_PASS() blinkLed( 8, 500 )
@@ -52,19 +60,43 @@ static void printBuffer( const char* header, uint8_t* buffer, size_t numberBytes
 
         Kit::Text::Format::asciiHex( buffer, nbytes, tmpBuffer_ );
         KIT_SYSTEM_TRACE_MSG( SECT_, "  %s", tmpBuffer_.getString() );
-        numberBytes -= 16;
-        buffer      += 16;
+        numberBytes -= nbytes;
+        buffer      += nbytes;
     }
 }
 
 static void fillBuffer( uint8_t* dstBuffer, uint8_t marker )
 {
     int i;
-    for ( i = 0; i < 256; i++ )
+    for ( i = 0; i < WALKING_PATTERN_SIZE - 1; i++ )
     {
         dstBuffer[i] = i;
     }
     dstBuffer[i] = marker;
+}
+
+static uint8_t walkingPatternValue( size_t nvOffset )
+{
+    size_t idx = nvOffset % WALKING_PATTERN_SIZE;
+    return idx < WALKING_PATTERN_SIZE - 1 ? static_cast<uint8_t>( idx ) : WALKING_PATTERN_MARKER;
+}
+
+/// Verifies 'numBytes' read from 'nvOffset' match the walking counter pattern
+static bool verifyWalkingPattern( const uint8_t* buffer, size_t nvOffset, size_t numBytes )
+{
+    for ( size_t i = 0; i < numBytes; i++ )
+    {
+        if ( buffer[i] != walkingPatternValue( nvOffset + i ) )
+        {
+            KIT_SYSTEM_TRACE_MSG( SECT_,
+                                  "Walking pattern mismatch at offset %" PRIu32 ". expected=%02X, actual=%02X",
+                                  static_cast<uint32_t>( nvOffset + i ),
+                                  walkingPatternValue( nvOffset + i ),
+                                  buffer[i] );
+            return false;
+        }
+    }
+    return true;
 }
 
 static void blinkLed( unsigned numTimes, unsigned delayMs )
@@ -110,6 +142,15 @@ bool runtests( Kit::Driver::NV::IApi& uut,
         LED_BLINK_FAIL();
         return false;
     }
+    if ( uut.getPageSize() > OPTION_MAX_PAGE_SIZE )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_,
+                              "Page size exceeds the test buffers. pageSize=%" PRIu32 ", OPTION_MAX_PAGE_SIZE=%" PRIu32,
+                              static_cast<uint32_t>( uut.getPageSize() ),
+                              static_cast<uint32_t>( OPTION_MAX_PAGE_SIZE ) );
+        LED_BLINK_FAIL();
+        return false;
+    }
     if ( uut.getTotalSize() != expectedTotalSize )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_,
@@ -120,10 +161,47 @@ bool runtests( Kit::Driver::NV::IApi& uut,
         return false;
     }
 
+    // Read/write must fail when the driver is not started
+    if ( uut.write( 0, expectedBuffer_, 1 ) || uut.read( 0, pageBuffer_, sizeof( pageBuffer_ ), 1 ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#10 read/write succeeded when the NV driver is not started" );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
     // Start the NV driver
     if ( !uut.start() )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_, "Failed to start the NV driver" );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
+    // Offset/length values that overflow 'offset + length' must be rejected
+    if ( uut.write( SIZE_MAX, expectedBuffer_, 2 ) ||
+         uut.write( 1, expectedBuffer_, SIZE_MAX ) ||
+         uut.read( SIZE_MAX, pageBuffer_, sizeof( pageBuffer_ ), 2 ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#11 read/write accepted an overflowing offset/length" );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
+    // Read must fail when the destination buffer is too small
+    if ( uut.read( 0, pageBuffer_, 4, 5 ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#12 read succeeded with numBytesToRead > sizeDstData" );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
+    // Zero-length requests are no-ops that succeed
+    memset( pageBuffer_, 0x5A, sizeof( pageBuffer_ ) );
+    if ( !uut.write( 0, expectedBuffer_, 0 ) ||
+         !uut.read( 0, pageBuffer_, sizeof( pageBuffer_ ), 0 ) ||
+         pageBuffer_[0] != 0x5A )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#13 zero-length read/write" );
         LED_BLINK_FAIL();
         return false;
     }
@@ -144,7 +222,7 @@ bool runtests( Kit::Driver::NV::IApi& uut,
     // Attempt to read pass the end of the memory
     offset = uut.getTotalSize() - 10;
     len    = 11;
-    if ( uut.read( offset, pageBuffer_, sizeof(pageBuffer_), len ) )
+    if ( uut.read( offset, pageBuffer_, sizeof( pageBuffer_ ), len ) )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_,
                               "FAILED reading passed end of memory. offset=%" PRIu32 ", len=%" PRIu32 "...",
@@ -180,7 +258,7 @@ bool runtests( Kit::Driver::NV::IApi& uut,
     for ( size_t i = 0; i < uut.getNumPages(); i++ )
     {
         memset( pageBuffer_, 0x01, uut.getPageSize() );
-        if ( !uut.read( i * uut.getPageSize(), pageBuffer_, sizeof(pageBuffer_), uut.getPageSize() ) )
+        if ( !uut.read( i * uut.getPageSize(), pageBuffer_, sizeof( pageBuffer_ ), uut.getPageSize() ) )
         {
             KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED to read page %" PRIu32, static_cast<uint32_t>( i ) );
             LED_BLINK_FAIL();
@@ -225,7 +303,7 @@ bool runtests( Kit::Driver::NV::IApi& uut,
                           "Verifying non-aligned buffer - Check1 (start=%" PRIu32 ", val=%02X)...",
                           static_cast<uint32_t>( startingOffset ),
                           startVal );
-    if ( !uut.read( 0, pageBuffer_, sizeof(pageBuffer_), uut.getPageSize() ) )
+    if ( !uut.read( 0, pageBuffer_, sizeof( pageBuffer_ ), uut.getPageSize() ) )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_,
                               "FAILED#1 reading back page0 for non-aligned verify - Check1 (start=%" PRIu32 ", val=%02X)",
@@ -234,7 +312,7 @@ bool runtests( Kit::Driver::NV::IApi& uut,
         LED_BLINK_FAIL();
         return false;
     }
-    if ( !uut.read( uut.getPageSize(), pageBuffer2_, sizeof(pageBuffer2_), uut.getPageSize() ) )
+    if ( !uut.read( uut.getPageSize(), pageBuffer2_, sizeof( pageBuffer2_ ), uut.getPageSize() ) )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_,
                               "FAILED#3 reading back page1 for non-aligned verify - Check1 (start=%" PRIu32 ", val=%02X)",
@@ -252,7 +330,7 @@ bool runtests( Kit::Driver::NV::IApi& uut,
                               static_cast<uint32_t>( startingOffset ),
                               startVal );
         printBuffer( "PageBuffer0", pageBuffer_ + startingOffset, page0Bytes );
-        printBuffer( "PageBuffer1", pageBuffer2_ + startingOffset, page0Bytes );
+        printBuffer( "ExpectedBuffer", expectedBuffer_, page0Bytes );
         LED_BLINK_FAIL();
         return false;
     }
@@ -307,13 +385,13 @@ bool runtests( Kit::Driver::NV::IApi& uut,
                           startVal );
 
     // Walking counter, non-page size writes
-    fillBuffer( expectedBuffer_, 0xAA );
+    fillBuffer( expectedBuffer_, WALKING_PATTERN_MARKER );
     size_t bytesRemaining = uut.getTotalSize();
     offset                = 0;
     KIT_SYSTEM_TRACE_MSG( SECT_, "Walking counter test (total size=%" PRIu32 ", page=%" PRIu32 ", size=%" PRIu32 ")...", static_cast<uint32_t>( bytesRemaining ), static_cast<uint32_t>( uut.getNumPages() ), static_cast<uint32_t>( uut.getPageSize() ) );
     while ( bytesRemaining )
     {
-        size_t bytesToWrite = bytesRemaining > 257 ? 257 : bytesRemaining;
+        size_t bytesToWrite = bytesRemaining > WALKING_PATTERN_SIZE ? WALKING_PATTERN_SIZE : bytesRemaining;
         if ( !uut.write( offset, expectedBuffer_, bytesToWrite ) )
         {
             KIT_SYSTEM_TRACE_MSG( SECT_,
@@ -331,9 +409,9 @@ bool runtests( Kit::Driver::NV::IApi& uut,
     offset         = 0;
     while ( bytesRemaining )
     {
-        size_t bytesToRead = bytesRemaining > 257 ? 257 : bytesRemaining;
-        memset( pageBuffer_, 0, 257 );
-        if ( !uut.read( offset, pageBuffer_, sizeof(pageBuffer_), bytesToRead ) )
+        size_t bytesToRead = bytesRemaining > WALKING_PATTERN_SIZE ? WALKING_PATTERN_SIZE : bytesRemaining;
+        memset( pageBuffer_, 0, WALKING_PATTERN_SIZE );
+        if ( !uut.read( offset, pageBuffer_, sizeof( pageBuffer_ ), bytesToRead ) )
         {
             KIT_SYSTEM_TRACE_MSG( SECT_,
                                   "FAILED#8 Read-back walking counter (start=%" PRIu32 ", bytes=%" PRIu32 ")",
@@ -353,6 +431,47 @@ bool runtests( Kit::Driver::NV::IApi& uut,
         }
         bytesRemaining -= bytesToRead;
         offset         += bytesToRead;
+    }
+
+    // Single read that spans multiple pages and starts at a non-page-aligned offset
+    offset = uut.getPageSize() / 2 + 3;
+    len    = uut.getTotalSize() - offset < sizeof( pageBuffer_ ) ? uut.getTotalSize() - offset : sizeof( pageBuffer_ );
+    KIT_SYSTEM_TRACE_MSG( SECT_,
+                          "Multi-page read (start=%" PRIu32 ", bytes=%" PRIu32 ")...",
+                          static_cast<uint32_t>( offset ),
+                          static_cast<uint32_t>( len ) );
+    memset( pageBuffer_, 0, sizeof( pageBuffer_ ) );
+    if ( !uut.read( offset, pageBuffer_, sizeof( pageBuffer_ ), len ) || !verifyWalkingPattern( pageBuffer_, offset, len ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_,
+                              "FAILED#14 multi-page read (start=%" PRIu32 ", bytes=%" PRIu32 ")",
+                              static_cast<uint32_t>( offset ),
+                              static_cast<uint32_t>( len ) );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
+    // Read that ends exactly at the end of the storage
+    len    = 10;
+    offset = uut.getTotalSize() - len;
+    memset( pageBuffer_, 0, sizeof( pageBuffer_ ) );
+    if ( !uut.read( offset, pageBuffer_, sizeof( pageBuffer_ ), len ) || !verifyWalkingPattern( pageBuffer_, offset, len ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_,
+                              "FAILED#15 read at end of storage (start=%" PRIu32 ", bytes=%" PRIu32 ")",
+                              static_cast<uint32_t>( offset ),
+                              static_cast<uint32_t>( len ) );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
+    // Read/write must fail after the driver is stopped
+    uut.stop();
+    if ( uut.write( 0, expectedBuffer_, 1 ) || uut.read( 0, pageBuffer_, sizeof( pageBuffer_ ), 1 ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#16 read/write succeeded after the NV driver was stopped" );
+        LED_BLINK_FAIL();
+        return false;
     }
 
 

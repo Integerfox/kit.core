@@ -18,7 +18,7 @@
 #include "Kit/Driver/NV/IApi.h"
 
 
-/** Runs the NV hardware test.  This method does NOT return.
+/** Runs the NV hardware test.
 
     The caller is responsible for:
       - Creating the thread that this method executes in
@@ -36,7 +36,7 @@
 bool runtests( Kit::Driver::NV::IApi& nvDriver,
                size_t                 expectedPages,
                size_t                 expectedBytesPerPage,
-               size_t                 expectedTotalSize );
+               size_t                 expectedTotalSize ) noexcept;
 
 
 #endif  // end header latch

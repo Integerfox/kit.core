@@ -16,7 +16,10 @@
 #include "Kit/System/Trace.h"
 #include "Kit/Driver/I2C/ST/M32F4/MasterIsr.h"
 #include "Kit/Driver/NV/_0test/_hw_basic/test.h"
+#include "Kit/System/FatalError.h"
+#include "Kit/System/Shutdown.h"
 #include <new>
+#include <stdio.h>
 
 #define SECT_ "_0test"
 
@@ -31,7 +34,7 @@ using namespace Kit::System;
 ////////////////////////////////////////////////////////////////////////////////
 namespace {
 
-/// Runnable that executes the platform-independent SPI test in its own thread
+/// Runnable that executes the platform-independent NV test in its own thread
 class TestRunnable : public IRunnable
 {
 public:
@@ -46,8 +49,8 @@ public:
 public:
     void entry() noexcept override
     {
-        unsigned count = 3;
-        bool success = true;
+        unsigned count   = 3;
+        bool     success = true;
         while ( success && count-- )
         {
             success = runtests( m_nvDriver,
@@ -65,7 +68,7 @@ public:
     }
 };
 
-};  // end namespace
+}  // end namespace
 
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -88,15 +91,34 @@ int main( void )
     //       starts the first thread.
 
     // Create the concrete drivers (caller responsibility).
-    // Uses the I2C1 peripheral for communication with the CAT24C512 NV device.
-    auto  i2cDriver = new ( std::nothrow ) Kit::Driver::I2C::ST::M32F4::MasterIsr<I2C2_BASE>( &hi2c2 );
-    auto* nvDriver  = new ( std::nothrow ) Kit::Driver::NV::Onsemi::CAT24C512::Api( *i2cDriver, OPTION_I2C_DEV_ADDRESS );
+    // Uses the I2C2 peripheral for communication with the CAT24C512 NV device.
+    auto* i2cDriver = new ( std::nothrow ) Kit::Driver::I2C::ST::M32F4::MasterIsr<I2C2_BASE>( &hi2c2 );
+    if ( !i2cDriver )
+    {
+        FatalError::logf( Shutdown::eFAILURE, "I2C driver allocation failed" );
+        return 1;
+    }
+    auto* nvDriver = new ( std::nothrow ) Kit::Driver::NV::Onsemi::CAT24C512::Api( *i2cDriver, OPTION_I2C_DEV_ADDRESS );
+    if ( !nvDriver )
+    {
+        FatalError::logf( Shutdown::eFAILURE, "NV driver allocation failed" );
+        return 1;
+    }
 
     // Start the I2C driver (caller responsibility).
-    i2cDriver->start();
+    if ( !i2cDriver->start() )
+    {
+        FatalError::logf( Shutdown::eFAILURE, "I2C driver start failed" );
+        return 1;
+    }
 
     // Create the test thread (caller responsibility)
     TestRunnable* testRunnable = new ( std::nothrow ) TestRunnable( *nvDriver );
+    if ( !testRunnable )
+    {
+        FatalError::logf( Shutdown::eFAILURE, "NV test allocation failed" );
+        return 1;
+    }
     Thread::create( *testRunnable, "NvTest" );
 
     // Start the scheduler (caller responsibility)

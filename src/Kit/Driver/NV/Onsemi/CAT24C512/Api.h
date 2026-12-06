@@ -1,5 +1,5 @@
-#ifndef KIT_KIT_DRIVER_NV_ONSEMI_CAT24C512_API_H_
-#define KIT_KIT_DRIVER_NV_ONSEMI_CAT24C512_API_H_
+#ifndef KIT_DRIVER_NV_ONSEMI_CAT24C512_API_H_
+#define KIT_DRIVER_NV_ONSEMI_CAT24C512_API_H_
 /*------------------------------------------------------------------------------
  * Copyright Integer Fox Authors
  *
@@ -21,7 +21,15 @@
 #define OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_NUM_PAGES 512
 #endif
 
-/// Number of bytes per page
+/** Number of bytes per page.  Must be a power of two and must NOT exceed the
+    physical write-page size of the EEPROM device (128 bytes for the CAT24C512).
+    A larger value causes writes to wrap within a device page and corrupt data.
+    Override (along with NUM_PAGES) when using a compatible 2-byte-address
+    EEPROM, e.g. 64 for a 24xx256 or 256 for a 64KB part with 256-byte pages.
+
+    NOTICE: A local buffer is allocated on the stack to hold a single
+    page (+2 bytes) during write operations.
+ */
 #ifndef OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_BYTES_PER_PAGE
 #define OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_BYTES_PER_PAGE 128
 #endif
@@ -39,7 +47,7 @@
     is greater than the maximum write/erase cycle time.
  */
 #ifndef OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_MAX_WAIT_RETRIES
-#define OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_MAX_WAIT_RETRIES 6
+#define OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_MAX_WAIT_RETRIES 8  // leave some margin for write completion
 #endif
 
 
@@ -68,7 +76,7 @@ class Api : public Driver::NV::IApi
 {
 public:
     /// Total number of bytes in the EEPROM
-    static constexpr size_t TOTAL_SIZE = (OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_NUM_PAGES * OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_BYTES_PER_PAGE); 
+    static constexpr size_t TOTAL_SIZE = ( OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_NUM_PAGES * OPTION_KIT_DRIVER_NV_ONSEMI_CAT24C512_BYTES_PER_PAGE );
 
 public:
     /// Constructor
@@ -103,9 +111,6 @@ public:
     size_t getTotalSize() const noexcept override;
 
 protected:
-    /// Helper method to set the EEPROM internal address/offset pointer.
-    bool setReadOffsetPointer( size_t newOffset );
-
     /// Helper method to write data to the EEPROM
     bool writePage( size_t offset, const uint8_t* srcBuffer, size_t numBytesToWrite );
 
