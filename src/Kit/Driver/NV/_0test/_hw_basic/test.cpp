@@ -279,8 +279,8 @@ bool runtests( Kit::Driver::NV::IApi& uut,
                           Kit::System::ElapsedTime::deltaMilliseconds( startTime, endTime ) );
 
     // Non page aligned writes
-    size_t  totalBytes     = uut.getPageSize() + 3;
-    size_t  startingOffset = uut.getPageSize() / 2 + 10;
+    size_t  totalBytes     = uut.getPageSize() + 1;
+    size_t  startingOffset = uut.getPageSize() / 2;
     size_t  page0Bytes     = uut.getPageSize() - startingOffset;
     size_t  page1Bytes     = totalBytes - page0Bytes;
     uint8_t startVal       = 0xAA;

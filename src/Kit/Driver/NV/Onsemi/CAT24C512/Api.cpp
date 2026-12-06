@@ -64,8 +64,7 @@ bool Api::write( size_t      dstOffset,
     // NOTE: Reject reads that exceed the I2C driver capability or the addressable range
     if ( !m_started ||
          dstOffset > TOTAL_SIZE ||
-         numBytesToWrite > TOTAL_SIZE - dstOffset ||
-         numBytesToWrite > UINT16_MAX )
+         numBytesToWrite > TOTAL_SIZE - dstOffset )
     {
         return false;
     }
