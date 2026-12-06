@@ -61,10 +61,10 @@ bool Api::write( size_t      dstOffset,
                  size_t      numBytesToWrite ) noexcept
 {
     // Fail if not started or write is out of range
-    // NOTE: Reject reads that exceed the I2C driver capability or the addressable range
     if ( !m_started ||
          dstOffset > TOTAL_SIZE ||
-         numBytesToWrite > TOTAL_SIZE - dstOffset )
+         numBytesToWrite > TOTAL_SIZE - dstOffset )
+
     {
         return false;
     }

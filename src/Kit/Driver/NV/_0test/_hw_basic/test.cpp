@@ -123,6 +123,22 @@ bool runtests( Kit::Driver::NV::IApi& uut,
                           static_cast<uint32_t>( expectedBytesPerPage ),
                           static_cast<uint32_t>( expectedTotalSize ) );
 
+    // Read/write must fail when the driver is not started
+    if ( uut.write( 0, expectedBuffer_, 1 ) || uut.read( 0, pageBuffer_, sizeof( pageBuffer_ ), 1 ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#10 read/write succeeded when the NV driver is not started" );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
+    // Start the NV driver
+    if ( !uut.start() )
+    {
+        KIT_SYSTEM_TRACE_MSG( SECT_, "Failed to start the NV driver" );
+        LED_BLINK_FAIL();
+        return false;
+    }
+
     // Verify page info
     if ( uut.getNumPages() != expectedPages )
     {
@@ -157,22 +173,6 @@ bool runtests( Kit::Driver::NV::IApi& uut,
                               "Incorrect total size. expected=%" PRIu32 ", actual=%" PRIu32,
                               static_cast<uint32_t>( expectedTotalSize ),
                               static_cast<uint32_t>( uut.getTotalSize() ) );
-        LED_BLINK_FAIL();
-        return false;
-    }
-
-    // Read/write must fail when the driver is not started
-    if ( uut.write( 0, expectedBuffer_, 1 ) || uut.read( 0, pageBuffer_, sizeof( pageBuffer_ ), 1 ) )
-    {
-        KIT_SYSTEM_TRACE_MSG( SECT_, "FAILED#10 read/write succeeded when the NV driver is not started" );
-        LED_BLINK_FAIL();
-        return false;
-    }
-
-    // Start the NV driver
-    if ( !uut.start() )
-    {
-        KIT_SYSTEM_TRACE_MSG( SECT_, "Failed to start the NV driver" );
         LED_BLINK_FAIL();
         return false;
     }
