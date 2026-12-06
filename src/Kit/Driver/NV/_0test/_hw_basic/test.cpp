@@ -17,7 +17,7 @@
 #include "Kit/System/Api.h"
 #include "Kit/System/Trace.h"
 #include "Kit/System/ElapsedTime.h"
-#include "Kit/Text/format.h"
+#include "Kit/Text/Format.h"
 #include "Kit/Text/FString.h"
 #include "Kit/Bsp/Api.h"
 #include <string.h>
