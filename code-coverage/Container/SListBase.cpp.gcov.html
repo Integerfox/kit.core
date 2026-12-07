@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 23:36:38</td>
+            <td class="headerValue">2026-12-07 15:14:30</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">89.1&nbsp;%</td>
@@ -106,10 +106,10 @@
 <span id="L44"><span class="lineNum">      44</span>                 :             :     }</span>
 <span id="L45"><span class="lineNum">      45</span>                 :<span class="tlaGNC">           2 : }</span></span>
 <span id="L46"><span class="lineNum">      46</span>                 :             : </span>
-<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">        6720 : ListItem* SListBase::getFirst() noexcept</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">        6724 : ListItem* SListBase::getFirst() noexcept</span></span>
 <span id="L48"><span class="lineNum">      48</span>                 :             : {</span>
 <span id="L49"><span class="lineNum">      49</span>                 :             :     ListItem* nextPtr;</span>
-<span id="L50"><span class="lineNum">      50</span>         [<span class="tlaGBC" title="Branch 0 was taken 3634 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3086 times"> + </span>]:<span class="tlaGNC">        6720 :     if ( ( nextPtr = m_headPtr ) )</span></span>
+<span id="L50"><span class="lineNum">      50</span>         [<span class="tlaGBC" title="Branch 0 was taken 3634 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3090 times"> + </span>]:<span class="tlaGNC">        6724 :     if ( ( nextPtr = m_headPtr ) )</span></span>
 <span id="L51"><span class="lineNum">      51</span>                 :             :     {</span>
 <span id="L52"><span class="lineNum">      52</span>         [<span class="tlaGBC" title="Branch 0 was taken 1607 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2027 times"> + </span>]:<span class="tlaGNC">        3634 :         if ( !( m_headPtr = nextPtr-&gt;m_nextPtr_ ) )</span></span>
 <span id="L53"><span class="lineNum">      53</span>                 :             :         {</span>
@@ -117,8 +117,8 @@
 <span id="L55"><span class="lineNum">      55</span>                 :             :         }</span>
 <span id="L56"><span class="lineNum">      56</span>                 :             :     }</span>
 <span id="L57"><span class="lineNum">      57</span>                 :             : </span>
-<span id="L58"><span class="lineNum">      58</span>                 :<span class="tlaGNC">        6720 :     ListItem::remove_( nextPtr );</span></span>
-<span id="L59"><span class="lineNum">      59</span>                 :<span class="tlaGNC">        6720 :     return nextPtr;</span></span>
+<span id="L58"><span class="lineNum">      58</span>                 :<span class="tlaGNC">        6724 :     ListItem::remove_( nextPtr );</span></span>
+<span id="L59"><span class="lineNum">      59</span>                 :<span class="tlaGNC">        6724 :     return nextPtr;</span></span>
 <span id="L60"><span class="lineNum">      60</span>                 :             : }</span>
 <span id="L61"><span class="lineNum">      61</span>                 :             : </span>
 <span id="L62"><span class="lineNum">      62</span>                 :<span class="tlaGNC">           1 : ListItem* SListBase::getLast() noexcept</span></span>
@@ -171,16 +171,16 @@
 <span id="L109"><span class="lineNum">     109</span>                 :             :     {</span>
 <span id="L110"><span class="lineNum">     110</span>                 :             :         ListItem* nxtPtr;</span>
 <span id="L111"><span class="lineNum">     111</span>                 :             :         ListItem* prvPtr;</span>
-<span id="L112"><span class="lineNum">     112</span>         [<span class="tlaGBC" title="Branch 0 was taken 223 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">         223 :         for ( nxtPtr = first(), prvPtr = nullptr; nxtPtr;</span></span>
-<span id="L113"><span class="lineNum">     113</span>                 :<span class="tlaGNC">         109 :               prvPtr = nxtPtr, nxtPtr = next( *nxtPtr ) )</span></span>
+<span id="L112"><span class="lineNum">     112</span>         [<span class="tlaGBC" title="Branch 0 was taken 221 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">         221 :         for ( nxtPtr = first(), prvPtr = nullptr; nxtPtr;</span></span>
+<span id="L113"><span class="lineNum">     113</span>                 :<span class="tlaGNC">         107 :               prvPtr = nxtPtr, nxtPtr = next( *nxtPtr ) )</span></span>
 <span id="L114"><span class="lineNum">     114</span>                 :             :         {</span>
-<span id="L115"><span class="lineNum">     115</span>         [<span class="tlaGBC" title="Branch 0 was taken 114 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 109 times"> + </span>]:<span class="tlaGNC">         223 :             if ( nxtPtr == &amp;item )</span></span>
+<span id="L115"><span class="lineNum">     115</span>         [<span class="tlaGBC" title="Branch 0 was taken 114 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 107 times"> + </span>]:<span class="tlaGNC">         221 :             if ( nxtPtr == &amp;item )</span></span>
 <span id="L116"><span class="lineNum">     116</span>                 :             :             {</span>
 <span id="L117"><span class="lineNum">     117</span>         [<span class="tlaGBC" title="Branch 0 was taken 89 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 25 times"> + </span>]:<span class="tlaGNC">         114 :                 if ( prvPtr )</span></span>
 <span id="L118"><span class="lineNum">     118</span>                 :             :                 {</span>
-<span id="L119"><span class="lineNum">     119</span>         [<span class="tlaGBC" title="Branch 0 was taken 71 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 18 times"> + </span>]:<span class="tlaGNC">          89 :                     if ( !( prvPtr-&gt;m_nextPtr_ = nxtPtr-&gt;m_nextPtr_ ) )</span></span>
+<span id="L119"><span class="lineNum">     119</span>         [<span class="tlaGBC" title="Branch 0 was taken 68 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 21 times"> + </span>]:<span class="tlaGNC">          89 :                     if ( !( prvPtr-&gt;m_nextPtr_ = nxtPtr-&gt;m_nextPtr_ ) )</span></span>
 <span id="L120"><span class="lineNum">     120</span>                 :             :                     {</span>
-<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">          71 :                         m_tailPtr = prvPtr;</span></span>
+<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">          68 :                         m_tailPtr = prvPtr;</span></span>
 <span id="L122"><span class="lineNum">     122</span>                 :             :                     }</span>
 <span id="L123"><span class="lineNum">     123</span>                 :             :                 }</span>
 <span id="L124"><span class="lineNum">     124</span>                 :             :                 else</span>
@@ -244,11 +244,11 @@
 <span id="L182"><span class="lineNum">     182</span>                 :             :     }</span>
 <span id="L183"><span class="lineNum">     183</span>                 :             : }</span>
 <span id="L184"><span class="lineNum">     184</span>                 :             : </span>
-<span id="L185"><span class="lineNum">     185</span>                 :<span class="tlaGNC">      102186 : ListItem* SListBase::next( const ListItem&amp; item ) const noexcept</span></span>
+<span id="L185"><span class="lineNum">     185</span>                 :<span class="tlaGNC">       94663 : ListItem* SListBase::next( const ListItem&amp; item ) const noexcept</span></span>
 <span id="L186"><span class="lineNum">     186</span>                 :             : {</span>
-<span id="L187"><span class="lineNum">     187</span>         [<span class="tlaGBC" title="Branch 0 was taken 102185 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">      102186 :     if ( item.validateNextOkay_( this ) )</span></span>
+<span id="L187"><span class="lineNum">     187</span>         [<span class="tlaGBC" title="Branch 0 was taken 94662 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">       94663 :     if ( item.validateNextOkay_( this ) )</span></span>
 <span id="L188"><span class="lineNum">     188</span>                 :             :     {</span>
-<span id="L189"><span class="lineNum">     189</span>                 :<span class="tlaGNC">      102185 :         return item.m_nextPtr_;</span></span>
+<span id="L189"><span class="lineNum">     189</span>                 :<span class="tlaGNC">       94662 :         return item.m_nextPtr_;</span></span>
 <span id="L190"><span class="lineNum">     190</span>                 :             :     }</span>
 <span id="L191"><span class="lineNum">     191</span>                 :<span class="tlaGNC">           1 :     return nullptr;</span></span>
 <span id="L192"><span class="lineNum">     192</span>                 :             : }</span>

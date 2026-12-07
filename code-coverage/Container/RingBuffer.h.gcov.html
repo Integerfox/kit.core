@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 23:36:38</td>
+            <td class="headerValue">2026-12-07 15:14:30</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -156,9 +156,9 @@
 <span id="L94"><span class="lineNum">      94</span>                 :             :     /** Removes an item from the ring buffer.  Returns true on success.  If the</span>
 <span id="L95"><span class="lineNum">      95</span>                 :             :         ring buffer is empty, then false is returned (and the 'item' argument</span>
 <span id="L96"><span class="lineNum">      96</span>                 :             :         is not updated) */</span>
-<span id="L97"><span class="lineNum">      97</span>                 :<span class="tlaGNC">         309 :     virtual bool remove( ITEM&amp; item ) noexcept</span></span>
+<span id="L97"><span class="lineNum">      97</span>                 :<span class="tlaGNC">         315 :     virtual bool remove( ITEM&amp; item ) noexcept</span></span>
 <span id="L98"><span class="lineNum">      98</span>                 :             :     {</span>
-<span id="L99"><span class="lineNum">      99</span>                 :<span class="tlaGNC">         309 :         return RingBufferBaseType::remove( &amp;item, sizeof( ITEM ), m_bufferMemory );</span></span>
+<span id="L99"><span class="lineNum">      99</span>                 :<span class="tlaGNC">         315 :         return RingBufferBaseType::remove( &amp;item, sizeof( ITEM ), m_bufferMemory );</span></span>
 <span id="L100"><span class="lineNum">     100</span>                 :             :     }</span>
 <span id="L101"><span class="lineNum">     101</span>                 :             : </span>
 <span id="L102"><span class="lineNum">     102</span>                 :             :     /** This method inspects the head of the ring buffer without removing it.</span>

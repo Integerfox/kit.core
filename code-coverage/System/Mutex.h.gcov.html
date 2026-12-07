@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 23:36:38</td>
+            <td class="headerValue">2026-12-07 15:14:30</td>
             <td></td>
           </tr>
                   <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
@@ -144,11 +144,11 @@
 <span id="L86"><span class="lineNum">      86</span>              : </span>
 <span id="L87"><span class="lineNum">      87</span>              :     public:</span>
 <span id="L88"><span class="lineNum">      88</span>              :         /// Constructor.  This will block until the mutex lock is acquired.</span>
-<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">      390471 :         ScopeLock( Mutex&amp; mutex ) noexcept</span></span>
-<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">      390471 :             : m_mutex( mutex ) { m_mutex.lock(); }</span></span>
+<span id="L89"><span class="lineNum">      89</span> <span class="tlaGNC">      390516 :         ScopeLock( Mutex&amp; mutex ) noexcept</span></span>
+<span id="L90"><span class="lineNum">      90</span> <span class="tlaGNC">      390516 :             : m_mutex( mutex ) { m_mutex.lock(); }</span></span>
 <span id="L91"><span class="lineNum">      91</span>              : </span>
 <span id="L92"><span class="lineNum">      92</span>              :         /// Destructor.  This method releases ownership of the mutex</span>
-<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">      390471 :         ~ScopeLock() { m_mutex.unlock(); }</span></span>
+<span id="L93"><span class="lineNum">      93</span> <span class="tlaGNC">      390516 :         ~ScopeLock() { m_mutex.unlock(); }</span></span>
 <span id="L94"><span class="lineNum">      94</span>              : </span>
 <span id="L95"><span class="lineNum">      95</span>              : </span>
 <span id="L96"><span class="lineNum">      96</span>              :     protected:</span>

@@ -6,10 +6,10 @@
 <area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="128,230,220,201,216,206,132,235"/>
 <area shape="rect" id="Node000007" href="$class_kit_1_1_driver_1_1_i2_c_1_1_i_master.html" title="This class defines a non&#45;platform specific interface for an I2C master device driver." alt="" coords="197,238,370,266"/>
 <area shape="poly" id="edge6_Node000001_Node000007" title=" " alt="" coords="150,249,199,250,195,253,153,254"/>
-<area shape="rect" id="Node000010" href="$class_kit_1_1_driver_1_1_n_v_1_1_i_api.html" title="This class defines the interface for a platform independent Non&#45;volatile storage driver." alt="" coords="211,387,357,415"/>
-<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="105,272,264,385,260,388,104,277"/>
-<area shape="rect" id="Node000016" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_i_half_duplex.html" title="This class defines the interface for a platform independent half&#45;duplex SPI driver." alt="" coords="184,534,384,562"/>
-<area shape="poly" id="edge15_Node000001_Node000016" title=" " alt="" coords="88,276,132,345,186,425,273,533,267,534,182,428,128,348,88,282"/>
+<area shape="rect" id="Node000010" href="$class_kit_1_1_driver_1_1_n_v_1_1_i_api.html" title="This class defines the interface for a platform independent Non&#45;volatile storage driver." alt="" coords="211,418,357,446"/>
+<area shape="poly" id="edge9_Node000001_Node000010" title=" " alt="" coords="101,273,268,416,263,418,100,278"/>
+<area shape="rect" id="Node000017" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_i_half_duplex.html" title="This class defines the interface for a platform independent half&#45;duplex SPI driver." alt="" coords="184,568,384,596"/>
+<area shape="poly" id="edge16_Node000001_Node000017" title=" " alt="" coords="85,277,129,359,186,456,232,518,272,568,267,568,228,521,181,458,124,362,85,282"/>
 <area shape="rect" id="Node000003" href="$class_kit_1_1_driver_1_1_dio_1_1_s_t_1_1_m32_f4_1_1_output.html" title="Concrete digital output driver for the STM32F4 HAL." alt="" coords="472,5,614,50"/>
 <area shape="poly" id="edge2_Node000002_Node000003" title=" " alt="" coords="376,56,474,39,470,42,379,61"/>
 <area shape="rect" id="Node000005" href="$class_kit_1_1_driver_1_1_flash_1_1_mock_flash.html" title="Mock flash driver that simulates flash memory in RAM." alt="" coords="440,74,646,136"/>
@@ -17,19 +17,21 @@
 <area shape="rect" id="Node000006" href="$class_kit_1_1_driver_1_1_flash_1_1_w25_q_1_1_std_spi24.html" title="This class implements the Flash::IApi interface for the Winbond W25Q series SPI NOR flash devices usi..." alt="" coords="476,160,610,205"/>
 <area shape="poly" id="edge5_Node000004_Node000006" title=" " alt="" coords="363,180,478,181,474,184,365,185"/>
 <area shape="rect" id="Node000008" href="$class_kit_1_1_driver_1_1_i2_c_1_1_s_t_1_1_m32_f4_1_1_master_isr_base.html" title="Concrete synchronous I2C master using STM32F4 HAL interrupt transfers." alt="" coords="456,229,630,274"/>
-<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="385,249,458,251,453,253,387,254"/>
+<area shape="poly" id="edge7_Node000007_Node000008" title=" " alt="" coords="385,249,458,250,453,253,387,254"/>
 <area shape="rect" id="Node000009" href="$class_kit_1_1_driver_1_1_i2_c_1_1_s_t_1_1_m32_f4_1_1_master_isr.html" title="Use a distinct INSTANCE value for each concurrently started driver, e.g." alt="" coords="702,229,940,274"/>
-<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="645,249,704,251,699,252,646,254"/>
+<area shape="poly" id="edge8_Node000008_Node000009" title=" " alt="" coords="645,249,704,251,699,253,647,254"/>
 <area shape="rect" id="Node000011" href="$class_kit_1_1_driver_1_1_n_v_1_1_file_1_1_api.html" title="This class implements the Non&#45;volatile storage driver using the Kit::Io::File interfaces." alt="" coords="456,298,630,326"/>
-<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="326,378,376,355,431,334,473,325,468,327,433,340,378,360,329,382"/>
+<area shape="poly" id="edge10_Node000010_Node000011" title=" " alt="" coords="313,406,366,369,431,335,466,325,462,327,433,339,369,374,317,410"/>
 <area shape="rect" id="Node000012" href="$class_kit_1_1_driver_1_1_n_v_1_1_flash_1_1_api.html" title="This class implements the NV::IApi interface using a flash device (via Flash::IApi) for persistent st..." alt="" coords="432,349,654,394"/>
-<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="371,389,434,383,429,385,373,394"/>
+<area shape="poly" id="edge11_Node000010_Node000012" title=" " alt="" coords="360,411,446,393,441,396,362,416"/>
 <area shape="rect" id="Node000013" href="$class_kit_1_1_driver_1_1_n_v_1_1_gang.html" title="This class implements the Non&#45;volatile storage driver using a collection of NV drivers to provide a &#39;..." alt="" coords="466,418,621,446"/>
-<area shape="poly" id="edge12_Node000010_Node000013" title=" " alt="" coords="372,409,468,422,463,423,373,414"/>
+<area shape="poly" id="edge12_Node000010_Node000013" title=" " alt="" coords="372,429,468,431,463,433,373,434"/>
 <area shape="rect" id="Node000014" href="$class_kit_1_1_driver_1_1_n_v_1_1_null.html" title="This concrete class provides a &#39;null&#39; implementation of the NV::IApi interface." alt="" coords="470,470,617,498"/>
-<area shape="poly" id="edge13_Node000010_Node000014" title=" " alt="" coords="333,418,433,454,479,469,474,469,431,460,333,424"/>
-<area shape="rect" id="Node000015" href="$class_kit_1_1_driver_1_1_n_v_1_1_write_with_verify.html" title="This class extends IApi interface so that all write operations are verified by reading back the data ..." alt="" coords="450,521,636,566"/>
-<area shape="poly" id="edge14_Node000010_Node000015" title=" " alt="" coords="312,422,367,465,433,507,462,521,456,521,431,511,364,470,311,428"/>
-<area shape="rect" id="Node000017" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_polled.html" title="Concrete half&#45;duplex SPI driver for the STM32F4 HAL using polling mode." alt="" coords="474,591,613,635"/>
-<area shape="poly" id="edge16_Node000016_Node000017" title=" " alt="" coords="357,563,476,595,471,596,356,569"/>
+<area shape="poly" id="edge13_Node000010_Node000014" title=" " alt="" coords="371,447,473,468,468,470,372,452"/>
+<area shape="rect" id="Node000015" href="$class_kit_1_1_driver_1_1_n_v_1_1_onsemi_1_1_c_a_t24_c512_1_1_api.html" title="This class implements the Non&#45;volatile storage driver for the Onsemi CAT24C512 serial 512Kb (64KB) I2..." alt="" coords="458,521,629,566"/>
+<area shape="poly" id="edge14_Node000010_Node000015" title=" " alt="" coords="322,451,375,479,433,507,466,521,461,521,431,511,372,484,322,456"/>
+<area shape="rect" id="Node000016" href="$class_kit_1_1_driver_1_1_n_v_1_1_write_with_verify.html" title="This class extends IApi interface so that all write operations are verified by reading back the data ..." alt="" coords="450,591,636,635"/>
+<area shape="poly" id="edge15_Node000010_Node000016" title=" " alt="" coords="306,456,360,517,395,549,433,576,458,590,453,590,431,581,392,553,356,520,304,461"/>
+<area shape="rect" id="Node000018" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_polled.html" title="Concrete half&#45;duplex SPI driver for the STM32F4 HAL using polling mode." alt="" coords="474,660,613,705"/>
+<area shape="poly" id="edge17_Node000017_Node000018" title=" " alt="" coords="329,600,433,645,476,662,470,662,431,650,328,606"/>
 </map>

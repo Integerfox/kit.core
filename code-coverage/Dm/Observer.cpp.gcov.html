@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 23:36:38</td>
+            <td class="headerValue">2026-12-07 15:14:30</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">75.0&nbsp;%</td>
@@ -92,53 +92,53 @@
 <span id="L30"><span class="lineNum">      30</span>                 :<span class="tlaGNC">          56 :     m_eventQueueHdl = &amp;myEventQueue;</span></span>
 <span id="L31"><span class="lineNum">      31</span>                 :<span class="tlaGNC">          56 : }</span></span>
 <span id="L32"><span class="lineNum">      32</span>                 :             : </span>
-<span id="L33"><span class="lineNum">      33</span>                 :<span class="tlaGNC">         183 : Kit::EventQueue::IChangeNotification* ObserverBase::getIChangeNotification_() const noexcept</span></span>
+<span id="L33"><span class="lineNum">      33</span>                 :<span class="tlaGNC">         194 : Kit::EventQueue::IChangeNotification* ObserverBase::getIChangeNotification_() const noexcept</span></span>
 <span id="L34"><span class="lineNum">      34</span>                 :             : {</span>
-<span id="L35"><span class="lineNum">      35</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 183 times"> + </span>]:<span class="tlaGNC">         183 :     if ( m_eventQueueHdl == nullptr )</span></span>
+<span id="L35"><span class="lineNum">      35</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 194 times"> + </span>]:<span class="tlaGNC">         194 :     if ( m_eventQueueHdl == nullptr )</span></span>
 <span id="L36"><span class="lineNum">      36</span>                 :             :     {</span>
 <span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaUNC">           0 :         Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL,</span></span>
 <span id="L38"><span class="lineNum">      38</span>                 :             :                                        &quot;Kit::Dm::Observer().  Protocol Error.  getIChangeNotification_() was called before setEventQueue()&quot; );</span>
 <span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaUNC">           0 :         return nullptr;</span></span>
 <span id="L40"><span class="lineNum">      40</span>                 :             :     }</span>
 <span id="L41"><span class="lineNum">      41</span>                 :             : </span>
-<span id="L42"><span class="lineNum">      42</span>                 :<span class="tlaGNC">         183 :     return m_eventQueueHdl;</span></span>
+<span id="L42"><span class="lineNum">      42</span>                 :<span class="tlaGNC">         194 :     return m_eventQueueHdl;</span></span>
 <span id="L43"><span class="lineNum">      43</span>                 :             : }</span>
 <span id="L44"><span class="lineNum">      44</span>                 :             : </span>
-<span id="L45"><span class="lineNum">      45</span>                 :<span class="tlaGNC">         400 : void ObserverBase::setModelPoint_( IModelPoint* modelPoint ) noexcept</span></span>
+<span id="L45"><span class="lineNum">      45</span>                 :<span class="tlaGNC">         421 : void ObserverBase::setModelPoint_( IModelPoint* modelPoint ) noexcept</span></span>
 <span id="L46"><span class="lineNum">      46</span>                 :             : {</span>
-<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">         400 :     m_point = modelPoint;</span></span>
-<span id="L48"><span class="lineNum">      48</span>                 :<span class="tlaGNC">         400 : }</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :<span class="tlaGNC">         421 :     m_point = modelPoint;</span></span>
+<span id="L48"><span class="lineNum">      48</span>                 :<span class="tlaGNC">         421 : }</span></span>
 <span id="L49"><span class="lineNum">      49</span>                 :             : </span>
-<span id="L50"><span class="lineNum">      50</span>                 :<span class="tlaGNC">         876 : int ObserverBase::getState_() const noexcept</span></span>
+<span id="L50"><span class="lineNum">      50</span>                 :<span class="tlaGNC">         925 : int ObserverBase::getState_() const noexcept</span></span>
 <span id="L51"><span class="lineNum">      51</span>                 :             : {</span>
-<span id="L52"><span class="lineNum">      52</span>                 :<span class="tlaGNC">         876 :     return m_state;</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :<span class="tlaGNC">         925 :     return m_state;</span></span>
 <span id="L53"><span class="lineNum">      53</span>                 :             : }</span>
 <span id="L54"><span class="lineNum">      54</span>                 :             : </span>
-<span id="L55"><span class="lineNum">      55</span>                 :<span class="tlaGNC">         696 : void ObserverBase::setState_( int newState ) noexcept</span></span>
+<span id="L55"><span class="lineNum">      55</span>                 :<span class="tlaGNC">         734 : void ObserverBase::setState_( int newState ) noexcept</span></span>
 <span id="L56"><span class="lineNum">      56</span>                 :             : {</span>
-<span id="L57"><span class="lineNum">      57</span>                 :<span class="tlaGNC">         696 :     m_state = newState;</span></span>
-<span id="L58"><span class="lineNum">      58</span>                 :<span class="tlaGNC">         696 : }</span></span>
+<span id="L57"><span class="lineNum">      57</span>                 :<span class="tlaGNC">         734 :     m_state = newState;</span></span>
+<span id="L58"><span class="lineNum">      58</span>                 :<span class="tlaGNC">         734 : }</span></span>
 <span id="L59"><span class="lineNum">      59</span>                 :             : </span>
-<span id="L60"><span class="lineNum">      60</span>                 :<span class="tlaGNC">         283 : uint16_t ObserverBase::getSequenceNumber_() const noexcept</span></span>
+<span id="L60"><span class="lineNum">      60</span>                 :<span class="tlaGNC">         294 : uint16_t ObserverBase::getSequenceNumber_() const noexcept</span></span>
 <span id="L61"><span class="lineNum">      61</span>                 :             : {</span>
-<span id="L62"><span class="lineNum">      62</span>                 :<span class="tlaGNC">         283 :     return m_seqNumber;</span></span>
+<span id="L62"><span class="lineNum">      62</span>                 :<span class="tlaGNC">         294 :     return m_seqNumber;</span></span>
 <span id="L63"><span class="lineNum">      63</span>                 :             : }</span>
 <span id="L64"><span class="lineNum">      64</span>                 :             : </span>
-<span id="L65"><span class="lineNum">      65</span>                 :<span class="tlaGNC">         459 : void ObserverBase::setSequenceNumber_( uint16_t newSeqNumber ) noexcept</span></span>
+<span id="L65"><span class="lineNum">      65</span>                 :<span class="tlaGNC">         486 : void ObserverBase::setSequenceNumber_( uint16_t newSeqNumber ) noexcept</span></span>
 <span id="L66"><span class="lineNum">      66</span>                 :             : {</span>
-<span id="L67"><span class="lineNum">      67</span>                 :<span class="tlaGNC">         459 :     m_seqNumber = newSeqNumber;</span></span>
-<span id="L68"><span class="lineNum">      68</span>                 :<span class="tlaGNC">         459 : }</span></span>
+<span id="L67"><span class="lineNum">      67</span>                 :<span class="tlaGNC">         486 :     m_seqNumber = newSeqNumber;</span></span>
+<span id="L68"><span class="lineNum">      68</span>                 :<span class="tlaGNC">         486 : }</span></span>
 <span id="L69"><span class="lineNum">      69</span>                 :             : </span>
-<span id="L70"><span class="lineNum">      70</span>                 :<span class="tlaGNC">         370 : IModelPoint* ObserverBase::getModelPoint_() noexcept</span></span>
+<span id="L70"><span class="lineNum">      70</span>                 :<span class="tlaGNC">         392 : IModelPoint* ObserverBase::getModelPoint_() noexcept</span></span>
 <span id="L71"><span class="lineNum">      71</span>                 :             : {</span>
-<span id="L72"><span class="lineNum">      72</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 368 times"> + </span>]:<span class="tlaGNC">         370 :     if ( m_point == nullptr )</span></span>
+<span id="L72"><span class="lineNum">      72</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 390 times"> + </span>]:<span class="tlaGNC">         392 :     if ( m_point == nullptr )</span></span>
 <span id="L73"><span class="lineNum">      73</span>                 :             :     {</span>
 <span id="L74"><span class="lineNum">      74</span>                 :<span class="tlaGNC">           2 :         Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL,</span></span>
 <span id="L75"><span class="lineNum">      75</span>                 :             :                                        &quot;Kit::Dm::Observer().  Protocol Error.  getModelPoint_() was called before setModelPoint_()&quot; );</span>
 <span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaGNC">           2 :         return nullptr;</span></span>
 <span id="L77"><span class="lineNum">      77</span>                 :             :     }</span>
 <span id="L78"><span class="lineNum">      78</span>                 :             : </span>
-<span id="L79"><span class="lineNum">      79</span>                 :<span class="tlaGNC">         368 :     return m_point;</span></span>
+<span id="L79"><span class="lineNum">      79</span>                 :<span class="tlaGNC">         390 :     return m_point;</span></span>
 <span id="L80"><span class="lineNum">      80</span>                 :             : }</span>
 <span id="L81"><span class="lineNum">      81</span>                 :             : </span>
 <span id="L82"><span class="lineNum">      82</span>                 :             : }  // end namespace</span>

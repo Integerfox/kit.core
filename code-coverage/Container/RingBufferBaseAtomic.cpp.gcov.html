@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 23:36:38</td>
+            <td class="headerValue">2026-12-07 15:14:30</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -85,20 +85,20 @@
 <span id="L23"><span class="lineNum">      23</span>                 :             : {</span>
 <span id="L24"><span class="lineNum">      24</span>                 :<span class="tlaGNC">         104 : }</span></span>
 <span id="L25"><span class="lineNum">      25</span>                 :             : </span>
-<span id="L26"><span class="lineNum">      26</span>                 :<span class="tlaGNC">         286 : bool RingBufferBaseAtomic::remove( void* elemPtr, size_t elemSize, const void* srcRingBufMemory ) noexcept</span></span>
+<span id="L26"><span class="lineNum">      26</span>                 :<span class="tlaGNC">         292 : bool RingBufferBaseAtomic::remove( void* elemPtr, size_t elemSize, const void* srcRingBufMemory ) noexcept</span></span>
 <span id="L27"><span class="lineNum">      27</span>                 :             : {</span>
 <span id="L28"><span class="lineNum">      28</span>                 :             :     KIT_SYSTEM_ASSERT( elemPtr != nullptr );</span>
 <span id="L29"><span class="lineNum">      29</span>                 :             :     KIT_SYSTEM_ASSERT( elemSize &gt; 0 );</span>
 <span id="L30"><span class="lineNum">      30</span>                 :             :     KIT_SYSTEM_ASSERT( srcRingBufMemory != nullptr );</span>
 <span id="L31"><span class="lineNum">      31</span>                 :             : </span>
 <span id="L32"><span class="lineNum">      32</span>                 :             :     // Snapshot of ring buffer's indexes</span>
-<span id="L33"><span class="lineNum">      33</span>                 :<span class="tlaGNC">         286 :     const unsigned readIdx  = m_readIdx.load( std::memory_order_relaxed );</span></span>
-<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">         286 :     const unsigned writeIdx = m_writeIdx.load( std::memory_order_acquire );</span></span>
+<span id="L33"><span class="lineNum">      33</span>                 :<span class="tlaGNC">         292 :     const unsigned readIdx  = m_readIdx.load( std::memory_order_relaxed );</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">         292 :     const unsigned writeIdx = m_writeIdx.load( std::memory_order_acquire );</span></span>
 <span id="L35"><span class="lineNum">      35</span>                 :             : </span>
 <span id="L36"><span class="lineNum">      36</span>                 :             :     // Trap - the Ring buffer is empty</span>
-<span id="L37"><span class="lineNum">      37</span>         [<span class="tlaGBC" title="Branch 0 was taken 75 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 211 times"> + </span>]:<span class="tlaGNC">         286 :     if ( readIdx == writeIdx )</span></span>
+<span id="L37"><span class="lineNum">      37</span>         [<span class="tlaGBC" title="Branch 0 was taken 81 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 211 times"> + </span>]:<span class="tlaGNC">         292 :     if ( readIdx == writeIdx )</span></span>
 <span id="L38"><span class="lineNum">      38</span>                 :             :     {</span>
-<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">          75 :         return false;</span></span>
+<span id="L39"><span class="lineNum">      39</span>                 :<span class="tlaGNC">          81 :         return false;</span></span>
 <span id="L40"><span class="lineNum">      40</span>                 :             :     }</span>
 <span id="L41"><span class="lineNum">      41</span>                 :             : </span>
 <span id="L42"><span class="lineNum">      42</span>                 :             :     // Copy the element data from the ring buffer to the provided pointer</span>

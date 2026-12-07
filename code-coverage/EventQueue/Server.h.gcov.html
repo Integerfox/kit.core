@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-02 23:36:38</td>
+            <td class="headerValue">2026-12-07 15:14:30</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -112,10 +112,10 @@
 <span id="L50"><span class="lineNum">      50</span>                 :             : </span>
 <span id="L51"><span class="lineNum">      51</span>                 :             : public:</span>
 <span id="L52"><span class="lineNum">      52</span>                 :             :     /// See Kit::EventQueue::IChangeNotification</span>
-<span id="L53"><span class="lineNum">      53</span>                 :<span class="tlaGNC">         183 :     void addPendingChangingNotification( Kit::Dm::IObserver&amp; observer ) noexcept override</span></span>
+<span id="L53"><span class="lineNum">      53</span>                 :<span class="tlaGNC">         194 :     void addPendingChangingNotification( Kit::Dm::IObserver&amp; observer ) noexcept override</span></span>
 <span id="L54"><span class="lineNum">      54</span>                 :             :     {</span>
-<span id="L55"><span class="lineNum">      55</span>                 :<span class="tlaGNC">         183 :         m_changeHandler.addPendingChangingNotification( observer, *this );</span></span>
-<span id="L56"><span class="lineNum">      56</span>                 :<span class="tlaGNC">         183 :     }</span></span>
+<span id="L55"><span class="lineNum">      55</span>                 :<span class="tlaGNC">         194 :         m_changeHandler.addPendingChangingNotification( observer, *this );</span></span>
+<span id="L56"><span class="lineNum">      56</span>                 :<span class="tlaGNC">         194 :     }</span></span>
 <span id="L57"><span class="lineNum">      57</span>                 :             : </span>
 <span id="L58"><span class="lineNum">      58</span>                 :             :     /// See Kit::EventQueue::IChangeNotification</span>
 <span id="L59"><span class="lineNum">      59</span>                 :<span class="tlaUNC">           0 :     void removePendingChangingNotification( Kit::Dm::IObserver&amp; observer ) noexcept override</span></span>
@@ -125,17 +125,17 @@
 <span id="L63"><span class="lineNum">      63</span>                 :             : </span>
 <span id="L64"><span class="lineNum">      64</span>                 :             : protected:</span>
 <span id="L65"><span class="lineNum">      65</span>                 :             :     /// See Kit::EventQueue::ServerBase</span>
-<span id="L66"><span class="lineNum">      66</span>                 :<span class="tlaGNC">         978 :     bool serverWaitAndProcessEvents() noexcept override</span></span>
+<span id="L66"><span class="lineNum">      66</span>                 :<span class="tlaGNC">         986 :     bool serverWaitAndProcessEvents() noexcept override</span></span>
 <span id="L67"><span class="lineNum">      67</span>                 :             :     {</span>
-<span id="L68"><span class="lineNum">      68</span>   [<span class="tlaGBC" title="Branch 0 was taken 972 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 58 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 914 times"> + </span>]:<span class="tlaGNC">         978 :         return waitAndProcessEvents( isPendingMessage() || m_changeHandler.isPendingChangingNotifications() );</span></span>
+<span id="L68"><span class="lineNum">      68</span>   [<span class="tlaGBC" title="Branch 0 was taken 982 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 63 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 919 times"> + </span>]:<span class="tlaGNC">         986 :         return waitAndProcessEvents( isPendingMessage() || m_changeHandler.isPendingChangingNotifications() );</span></span>
 <span id="L69"><span class="lineNum">      69</span>                 :             :     }</span>
 <span id="L70"><span class="lineNum">      70</span>                 :             : </span>
 <span id="L71"><span class="lineNum">      71</span>                 :             :     /// See Kit::EventQueue::ServerBase</span>
-<span id="L72"><span class="lineNum">      72</span>                 :<span class="tlaGNC">        1103 :     void serverProcessEvents() noexcept override</span></span>
+<span id="L72"><span class="lineNum">      72</span>                 :<span class="tlaGNC">        1111 :     void serverProcessEvents() noexcept override</span></span>
 <span id="L73"><span class="lineNum">      73</span>                 :             :     {</span>
-<span id="L74"><span class="lineNum">      74</span>                 :<span class="tlaGNC">        1103 :         m_changeHandler.processChangeNotifications();</span></span>
-<span id="L75"><span class="lineNum">      75</span>                 :<span class="tlaGNC">        1103 :         processMessages();</span></span>
-<span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaGNC">        1103 :     }</span></span>
+<span id="L74"><span class="lineNum">      74</span>                 :<span class="tlaGNC">        1111 :         m_changeHandler.processChangeNotifications();</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :<span class="tlaGNC">        1111 :         processMessages();</span></span>
+<span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaGNC">        1111 :     }</span></span>
 <span id="L77"><span class="lineNum">      77</span>                 :             : </span>
 <span id="L78"><span class="lineNum">      78</span>                 :             : protected:</span>
 <span id="L79"><span class="lineNum">      79</span>                 :             :     /// Change Handler for processing Data Model change notifications</span>
