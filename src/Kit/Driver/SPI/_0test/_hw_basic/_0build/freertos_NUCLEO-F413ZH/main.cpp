@@ -68,13 +68,12 @@ int main( void )
     //       starts the first thread.
 
     // Create the concrete drivers (caller responsibility).
-    // Uses the SPI3 peripheral and the LD3 LED pin (GPIOB, GPIO_PIN_14 on
-    // NUCLEO-F413ZH) as a chip-select substitute for loopback testing.
-    extern SPI_HandleTypeDef             hspi3;
-    Kit::Driver::SPI::ST::M32F4::Polled* spiDriver =
-        new ( std::nothrow ) Kit::Driver::SPI::ST::M32F4::Polled( &hspi3 );
-    Kit::Driver::Dio::ST::M32F4::Output* csPin =
-        new ( std::nothrow ) Kit::Driver::Dio::ST::M32F4::Output( LD3_GPIO_Port, LD3_Pin );
+    // Uses the SPI3 peripheral and the CS_SPI_Flash pin (GPIOD, GPIO_PIN_14 on
+    // NUCLEO-F413ZH) as the chip-select
+    auto  spiDriver = new ( std::nothrow ) Kit::Driver::SPI::ST::M32F4::Polled( &hspi3 );
+    
+    // SPI flash chip-select is active-low
+    auto* csPin     = new ( std::nothrow ) Kit::Driver::Dio::ST::M32F4::Output( CS_SPI_Flash_GPIO_Port, CS_SPI_Flash_Pin, false );
 
     // Start the drivers (caller responsibility).  The chip-select idles
     // de-asserted (logical false).

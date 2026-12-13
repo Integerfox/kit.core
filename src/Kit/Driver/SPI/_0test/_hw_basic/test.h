@@ -18,7 +18,8 @@
 #include "Kit/Driver/Dio/IOutput.h"
 
 
-/** Runs the SPI loopback hardware test.  This method does NOT return.
+/** Runs the SPI hardware test by periodically reading (and tracing) the
+    JEDEC ID of an external SPI flash chip.  This method does NOT return.
 
     The caller is responsible for:
       - Creating the thread that this method executes in
