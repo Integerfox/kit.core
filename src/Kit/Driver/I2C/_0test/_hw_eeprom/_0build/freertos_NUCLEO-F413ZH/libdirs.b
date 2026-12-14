@@ -1,5 +1,5 @@
 # Unit test
-src/Kit/Driver/I2C/_0test/_hw_basic
+src/Kit/Driver/I2C/_0test/_hw_eeprom
 
 # Drivers under test
 src/Kit/Driver/I2C/ST/M32F4 < MasterIsr.cpp

@@ -13,7 +13,7 @@
 #include "Kit/System/Thread.h"
 #include "Kit/System/Trace.h"
 #include "Kit/Driver/I2C/ST/M32F4/MasterIsr.h"
-#include "Kit/Driver/I2C/_0test/_hw_basic/test.h"
+#include "Kit/Driver/I2C/_0test/_hw_eeprom/test.h"
 #include "Kit/System/FatalError.h"
 #include "Kit/System/Shutdown.h"
 #include <new>
