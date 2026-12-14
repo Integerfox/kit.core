@@ -25,7 +25,7 @@
 #include "Kit/Driver/SPI/ST/M32F4/Polled.h"
 #include "Kit/Driver/Dio/ST/M32F4/Output.h"
 #include "Kit/Driver/Flash/W25Q/StdSpi24.h"
-#include "Kit/Driver/Flash/_0test/_hw_basic/test.h"
+#include "Kit/Driver/Flash/W25Q/_0test/test.h"
 #include "spi.h"
 #include <new>
 

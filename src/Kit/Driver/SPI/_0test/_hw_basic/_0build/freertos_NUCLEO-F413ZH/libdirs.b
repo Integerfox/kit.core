@@ -1,9 +1,6 @@
 # Unit test
 src/Kit/Driver/SPI/_0test/_hw_basic
 
-# Platform-specific main
-src/Kit/Driver/SPI/_0test/_hw_basic/_0build/freertos_NUCLEO-F413ZH
-
 # Drivers under test
 src/Kit/Driver/SPI/ST/M32F4
 src/Kit/Driver/Dio/ST/M32F4

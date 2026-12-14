@@ -1,9 +1,6 @@
 # Unit test
 src/Kit/Driver/I2C/_0test/_hw_basic
 
-# Platform-specific main
-src/Kit/Driver/I2C/_0test/_hw_basic/_0build/freertos_NUCLEO-F413ZH
-
 # Drivers under test
 src/Kit/Driver/I2C/ST/M32F4 < MasterIsr.cpp
 
