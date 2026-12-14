@@ -1,0 +1,231 @@
+/*------------------------------------------------------------------------------
+ * Copyright Integer Fox Authors
+ *
+ * Distributed under the BSD 3 Clause License. See the license agreement at:
+ * https://github.com/Integerfox/kit.core/blob/main/LICENSE
+ *
+ * Redistributions of the source code must retain the above copyright notice.
+ *----------------------------------------------------------------------------*/
+
+#include "catch2/catch_test_macros.hpp"
+#include "Kit/Driver/SPI/ST/M32F4/SyncDma.h"
+#include "MockHal.h"
+#include <chrono>
+#include <future>
+#include <thread>
+
+using Kit::Driver::SPI::ST::M32F4::SyncDma;
+using namespace MockHal;
+
+TEST_CASE( "STM32F4 SPI SyncDma" )
+{
+    reset();
+    SPI_HandleTypeDef handle;
+    SyncDma<0>        driver( &handle, 10 );
+    uint8_t           data[3] = { 1, 2, 3 };
+
+    SECTION( "lifecycle and registration rollback" )
+    {
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        for ( int id = 0; id < 3; ++id )
+        {
+            failRegistration = id;
+            REQUIRE_FALSE( driver.start() );
+            for ( auto callback : handle.callbacks )
+            {
+                REQUIRE( callback == nullptr );
+            }
+        }
+        failRegistration = -1;
+        REQUIRE( driver.start() );
+        REQUIRE( driver.start() );
+        driver.stop();
+        driver.stop();
+        for ( auto callback : handle.callbacks )
+        {
+            REQUIRE( callback == nullptr );
+        }
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( driver.start() );
+    }
+    SECTION( "instance can be reused after the previous owner stops" )
+    {
+        SPI_HandleTypeDef other;
+        SyncDma<0>        duplicate( &other );
+        REQUIRE( driver.start() );
+        duplicate.stop();
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+        driver.stop();
+        REQUIRE( duplicate.start() );
+        REQUIRE( duplicate.write( data, sizeof( data ) ) );
+        driver.stop();
+        REQUIRE( duplicate.read( data, sizeof( data ) ) );
+    }
+    SECTION( "both DMA handles must be linked before start" )
+    {
+        handle.hdmatx = nullptr;
+        REQUIRE_FALSE( driver.start() );
+        REQUIRE( handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID] == nullptr );
+        handle.hdmatx = &handle.txDma;
+        handle.hdmarx = nullptr;
+        REQUIRE_FALSE( driver.start() );
+        handle.hdmarx = &handle.rxDma;
+        REQUIRE( driver.start() );
+    }
+    SECTION( "distinct instances route independently" )
+    {
+        SPI_HandleTypeDef other;
+        SyncDma<1>        second( &other );
+        REQUIRE( driver.start() );
+        REQUIRE( second.start() );
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( second.read( data, sizeof( data ) ) );
+    }
+    SECTION( "synchronous completion and dummy bytes" )
+    {
+        REQUIRE( driver.start() );
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( txBuffer == data );
+        REQUIRE( transferSize == sizeof( data ) );
+        REQUIRE( data[0] == 1 );
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( dummyWasZero );
+        REQUIRE( data[0] == 0xA5 );
+        REQUIRE( data[2] == 0xA5 );
+        outcome = Outcome::hang;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 1 );
+    }
+    SECTION( "byte count boundaries" )
+    {
+        REQUIRE( driver.start() );
+        REQUIRE_FALSE( driver.write( nullptr, 1 ) );
+        REQUIRE_FALSE( driver.read( nullptr, 1 ) );
+        REQUIRE_FALSE( driver.write( data, 0 ) );
+        REQUIRE_FALSE( driver.read( data, 0 ) );
+        REQUIRE_FALSE( driver.write( data, size_t( UINT16_MAX ) + 1 ) );
+        REQUIRE_FALSE( driver.read( data, size_t( UINT16_MAX ) + 1 ) );
+        REQUIRE( callCount == 0 );
+        static uint8_t maximum[UINT16_MAX];
+        REQUIRE( driver.write( maximum, sizeof( maximum ) ) );
+        REQUIRE( transferSize == UINT16_MAX );
+        REQUIRE( driver.read( maximum, sizeof( maximum ) ) );
+        REQUIRE( dummyWasZero );
+    }
+    SECTION( "failed start does not wait or abort" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::startFailure;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 0 );
+        outcome = Outcome::complete;
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+    }
+    SECTION( "errors and timeouts quiesce buffers and permit next transfer" )
+    {
+        REQUIRE( driver.start() );
+        for ( auto failure : { Outcome::error, Outcome::hang, Outcome::foreignEvent, Outcome::wrongDirection } )
+        {
+            outcome = failure;
+            REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+            REQUIRE( abortWasQuiesced );
+            REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+            REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+            outcome = Outcome::complete;
+            REQUIRE( driver.write( data, sizeof( data ) ) );
+        }
+        REQUIRE( abortCount == 4 );
+    }
+    SECTION( "partial DMA start failure aborts the already started RX stream" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::partialStartFailure;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 1 );
+        REQUIRE( abortWasQuiesced );
+        REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+        outcome = Outcome::complete;
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
+    SECTION( "DMA errors abort a companion stream even when SPI requests are cleared" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::dmaError;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( dmaAbortCount == 1 );
+        REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+        REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+        outcome = Outcome::complete;
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
+    SECTION( "companion DMA abort failure stops the driver" )
+    {
+        REQUIRE( driver.start() );
+        outcome      = Outcome::dmaError;
+        failDmaAbort = true;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( dmaAbortCount == 1 );
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( callCount == 1 );
+    }
+    SECTION( "late callback cannot leave a stale semaphore signal" )
+    {
+        REQUIRE( driver.start() );
+        auto callback = handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID];
+        outcome       = Outcome::hang;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        callback( &handle );
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 2 );
+    }
+    SECTION( "abort failure stops driver and allows explicit restart" )
+    {
+        REQUIRE( driver.start() );
+        outcome   = Outcome::hang;
+        failAbort = true;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( callCount == 1 );
+        for ( auto callback : handle.callbacks )
+        {
+            REQUIRE( callback == nullptr );
+        }
+        failAbort = false;
+        outcome   = Outcome::complete;
+        REQUIRE( driver.start() );
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+    }
+}
+
+TEST_CASE( "SPI DMA completion wakes a caller blocked on a Kit semaphore" )
+{
+    reset();
+    SPI_HandleTypeDef handle;
+    uint32_t          timeout = 1000;
+    SECTION( "finite wait" )
+    {
+    }
+    SECTION( "untimed wait" )
+    {
+        timeout = UINT32_MAX;
+    }
+    SyncDma<0> driver( &handle, timeout );
+    uint8_t    data = 1;
+    REQUIRE( driver.start() );
+    outcome       = Outcome::hang;
+    auto caller   = std::async( std::launch::async, [&]() { return driver.write( &data, 1 ); } );
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds( 1 );
+    while ( !entered && std::chrono::steady_clock::now() < deadline )
+    {
+        std::this_thread::yield();
+    }
+    bool didEnter        = entered;
+    auto beforeInterrupt = caller.wait_for( std::chrono::milliseconds( 20 ) );
+    handle.State         = HAL_SPI_STATE_READY;
+    handle.interrupts    = 0;
+    handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID]( &handle );
+    bool result = caller.get();
+    REQUIRE( didEnter );
+    REQUIRE( beforeInterrupt == std::future_status::timeout );
+    REQUIRE( result );
+}

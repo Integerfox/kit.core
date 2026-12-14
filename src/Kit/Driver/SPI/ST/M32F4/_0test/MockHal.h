@@ -1,0 +1,120 @@
+#ifndef KIT_DRIVER_SPI_ST_M32F4_TEST_MOCKHAL_H_
+#define KIT_DRIVER_SPI_ST_M32F4_TEST_MOCKHAL_H_
+/*------------------------------------------------------------------------------
+ * Copyright Integer Fox Authors
+ *
+ * Distributed under the BSD 3 Clause License. See the license agreement at:
+ * https://github.com/Integerfox/kit.core/blob/main/LICENSE
+ *
+ * Redistributions of the source code must retain the above copyright notice.
+ *----------------------------------------------------------------------------*/
+
+#include <cstdint>
+#include <atomic>
+
+// Host-only HAL subset. Register constants model behavior, not hardware values.
+#define USE_HAL_SPI_REGISTER_CALLBACKS       1
+#define Bsp_yield_on_exit_MAP( value )       ( (void)( value ) )
+#define SPI_MODE_MASTER                      1u
+#define SPI_DIRECTION_2LINES                 2u
+#define SPI_DATASIZE_8BIT                    8u
+#define SPI_CRCCALCULATION_DISABLE           0u
+#define SPI_IT_TXE                           1u
+#define SPI_IT_RXNE                          2u
+#define SPI_IT_ERR                           4u
+#define __HAL_SPI_DISABLE_IT( handle, mask ) ( ( handle )->interrupts &= ~( mask ) )
+#define __HAL_SPI_DISABLE( handle )          ( ( handle )->enabled = false )
+
+struct SPI_HandleTypeDef;
+typedef void ( *pSPI_CallbackTypeDef )( SPI_HandleTypeDef* );
+enum HAL_StatusTypeDef
+{
+    HAL_OK,
+    HAL_ERROR,
+    HAL_BUSY,
+    HAL_TIMEOUT
+};
+enum HAL_SPI_StateTypeDef
+{
+    HAL_SPI_STATE_RESET,
+    HAL_SPI_STATE_READY,
+    HAL_SPI_STATE_BUSY
+};
+enum HAL_SPI_CallbackIDTypeDef
+{
+    HAL_SPI_TX_COMPLETE_CB_ID,
+    HAL_SPI_RX_COMPLETE_CB_ID,
+    HAL_SPI_ERROR_CB_ID
+};
+enum HAL_DMA_StateTypeDef
+{
+    HAL_DMA_STATE_READY,
+    HAL_DMA_STATE_BUSY
+};
+struct DMA_HandleTypeDef
+{
+    HAL_DMA_StateTypeDef State = HAL_DMA_STATE_READY;
+};
+struct SPI_HandleTypeDef
+{
+    DMA_HandleTypeDef  txDma;
+    DMA_HandleTypeDef  rxDma;
+    DMA_HandleTypeDef* hdmatx = &txDma;
+    DMA_HandleTypeDef* hdmarx = &rxDma;
+    struct
+    {
+        uint32_t Mode           = SPI_MODE_MASTER;
+        uint32_t Direction      = SPI_DIRECTION_2LINES;
+        uint32_t DataSize       = SPI_DATASIZE_8BIT;
+        uint32_t CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+    } Init;
+    HAL_SPI_StateTypeDef State        = HAL_SPI_STATE_READY;
+    pSPI_CallbackTypeDef callbacks[3] = {};
+    uint32_t             interrupts   = 0;
+    bool                 enabled      = false;
+    bool                 txDmaRequest = false;
+    bool                 rxDmaRequest = false;
+};
+
+HAL_SPI_StateTypeDef HAL_SPI_GetState( SPI_HandleTypeDef* );
+HAL_StatusTypeDef    HAL_SPI_RegisterCallback( SPI_HandleTypeDef*, HAL_SPI_CallbackIDTypeDef, pSPI_CallbackTypeDef );
+HAL_StatusTypeDef    HAL_SPI_UnRegisterCallback( SPI_HandleTypeDef*, HAL_SPI_CallbackIDTypeDef );
+HAL_StatusTypeDef    HAL_SPI_Transmit_DMA( SPI_HandleTypeDef*, const uint8_t*, uint16_t );
+HAL_StatusTypeDef    HAL_SPI_Receive_DMA( SPI_HandleTypeDef*, uint8_t*, uint16_t );
+HAL_StatusTypeDef    HAL_SPI_Abort( SPI_HandleTypeDef* );
+HAL_DMA_StateTypeDef HAL_DMA_GetState( DMA_HandleTypeDef* );
+HAL_StatusTypeDef    HAL_DMA_Abort( DMA_HandleTypeDef* );
+HAL_StatusTypeDef    HAL_SPI_Transmit( SPI_HandleTypeDef*, const uint8_t*, uint16_t, uint32_t );
+HAL_StatusTypeDef    HAL_SPI_Receive( SPI_HandleTypeDef*, uint8_t*, uint16_t, uint32_t );
+
+namespace MockHal {
+enum class Outcome
+{
+    complete,
+    error,
+    hang,
+    startFailure,
+    foreignEvent,
+    wrongDirection,
+    partialStartFailure,
+    dmaError
+};
+extern Outcome            outcome;
+extern int                failRegistration;
+extern bool               failAbort;
+extern unsigned           callCount;
+extern unsigned           abortCount;
+extern unsigned           dmaAbortCount;
+extern bool               failDmaAbort;
+extern bool               abortWasQuiesced;
+extern bool               dummyWasZero;
+extern const uint8_t*     txBuffer;
+extern uint16_t           transferSize;
+extern std::atomic<bool>  entered;
+extern HAL_StatusTypeDef  pollingStatus;
+extern SPI_HandleTypeDef* transferHandle;
+extern uint8_t*           rxBuffer;
+extern uint32_t           transferTimeout;
+void                      reset();
+}
+#endif
