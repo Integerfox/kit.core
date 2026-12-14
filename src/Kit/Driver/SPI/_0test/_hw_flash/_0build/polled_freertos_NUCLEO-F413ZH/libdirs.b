@@ -1,5 +1,5 @@
 # Unit test
-src/Kit/Driver/SPI/_0test/_hw_basic
+src/Kit/Driver/SPI/_0test/_hw_flash
 
 # Drivers under test
 src/Kit/Driver/SPI/ST/M32F4

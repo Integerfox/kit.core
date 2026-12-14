@@ -8,7 +8,7 @@
  *----------------------------------------------------------------------------*/
 /** @file */
 
-#include "SyncIsr.h"
+#include "SyncDma.h"
 #include "Kit/System/Assert.h"
 #include <cstring>
 
@@ -18,7 +18,7 @@ namespace SPI {
 namespace ST {
 namespace M32F4 {
 
-SyncIsrBase::SyncIsrBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept
+SyncDmaBase::SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept
     : m_spiHandle( handle )
     , m_txCallback( txCallback )
     , m_rxCallback( rxCallback )
@@ -32,19 +32,23 @@ SyncIsrBase::SyncIsrBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_Ca
     KIT_SYSTEM_ASSERT( handle != nullptr );
 }
 
-bool SyncIsrBase::start( void* ) noexcept
+bool SyncDmaBase::start( void* ) noexcept
 {
+    if ( !m_spiHandle->hdmatx || !m_spiHandle->hdmarx )
+    {
+        return false;
+    }
     m_started = registerCallbacks();
     return m_started;
 }
 
-void SyncIsrBase::stop() noexcept
+void SyncDmaBase::stop() noexcept
 {
     unregisterCallbacks();
     m_started = false;
 }
 
-bool SyncIsrBase::registerCallbacks() noexcept
+bool SyncDmaBase::registerCallbacks() noexcept
 {
     if ( HAL_SPI_RegisterCallback( m_spiHandle, HAL_SPI_TX_COMPLETE_CB_ID, m_txCallback ) != HAL_OK )
     {
@@ -64,24 +68,24 @@ bool SyncIsrBase::registerCallbacks() noexcept
     return true;
 }
 
-void SyncIsrBase::unregisterCallbacks() noexcept
+void SyncDmaBase::unregisterCallbacks() noexcept
 {
     HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_TX_COMPLETE_CB_ID );
     HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_RX_COMPLETE_CB_ID );
     HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_ERROR_CB_ID );
 }
 
-bool SyncIsrBase::write( const void* data, size_t size ) noexcept
+bool SyncDmaBase::write( const void* data, size_t size ) noexcept
 {
     return transfer( data, nullptr, size );
 }
 
-bool SyncIsrBase::read( void* data, size_t size ) noexcept
+bool SyncDmaBase::read( void* data, size_t size ) noexcept
 {
     return transfer( nullptr, data, size );
 }
 
-bool SyncIsrBase::transfer( const void* txData, void* rxData, size_t size ) noexcept
+bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noexcept
 {
     if ( !m_started || ( !txData && !rxData ) || size == 0 || size > UINT16_MAX )
     {
@@ -101,11 +105,16 @@ bool SyncIsrBase::transfer( const void* txData, void* rxData, size_t size ) noex
     // Perform the transfer
     m_pending                = true;
     HAL_StatusTypeDef status = m_readPhase
-                                   ? HAL_SPI_Receive_IT( m_spiHandle, static_cast<uint8_t*>( rxData ), static_cast<uint16_t>( size ) )
-                                   : HAL_SPI_Transmit_IT( m_spiHandle, const_cast<uint8_t*>( static_cast<const uint8_t*>( txData ) ), static_cast<uint16_t>( size ) );
+                                   ? HAL_SPI_Receive_DMA( m_spiHandle, static_cast<uint8_t*>( rxData ), static_cast<uint16_t>( size ) )
+                                   : HAL_SPI_Transmit_DMA( m_spiHandle, static_cast<const uint8_t*>( txData ), static_cast<uint16_t>( size ) );
     if ( status != HAL_OK )
     {
         m_pending = false;
+        // A failed DMA start can leave the RX stream running or HAL busy.
+        if ( status != HAL_BUSY )
+        {
+            recover();
+        }
         return false;
     }
 
@@ -128,22 +137,22 @@ bool SyncIsrBase::transfer( const void* txData, void* rxData, size_t size ) noex
             recover();
             return false;
         }
-        
+
         // The callback claimed the transfer first; consume its imminent signal.
         m_completion.wait();
     }
-    
+
     // Reset the HAL if the transfer was not successful.
     if ( !m_success )
     {
         recover();
         return false;
     }
-    
+
     return true;
 }
 
-void SyncIsrBase::su_onTransmitComplete( SPI_HandleTypeDef* handle ) noexcept
+void SyncDmaBase::su_onTransmitComplete( SPI_HandleTypeDef* handle ) noexcept
 {
     if ( handle == m_spiHandle && !m_readPhase )
     {
@@ -151,7 +160,7 @@ void SyncIsrBase::su_onTransmitComplete( SPI_HandleTypeDef* handle ) noexcept
     }
 }
 
-void SyncIsrBase::su_onReceiveComplete( SPI_HandleTypeDef* handle ) noexcept
+void SyncDmaBase::su_onReceiveComplete( SPI_HandleTypeDef* handle ) noexcept
 {
     if ( handle == m_spiHandle && m_readPhase )
     {
@@ -159,7 +168,7 @@ void SyncIsrBase::su_onReceiveComplete( SPI_HandleTypeDef* handle ) noexcept
     }
 }
 
-void SyncIsrBase::su_onError( SPI_HandleTypeDef* handle ) noexcept
+void SyncDmaBase::su_onError( SPI_HandleTypeDef* handle ) noexcept
 {
     if ( handle == m_spiHandle )
     {
@@ -167,7 +176,7 @@ void SyncIsrBase::su_onError( SPI_HandleTypeDef* handle ) noexcept
     }
 }
 
-void SyncIsrBase::su_complete( bool success ) noexcept
+void SyncDmaBase::su_complete( bool success ) noexcept
 {
     if ( m_pending.exchange( false ) )
     {
@@ -176,12 +185,22 @@ void SyncIsrBase::su_complete( bool success ) noexcept
     }
 }
 
-void SyncIsrBase::recover() noexcept
+void SyncDmaBase::recover() noexcept
 {
-    // Quiesce buffer access before abort; HAL otherwise waits for abort IRQs.
     __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_TXE | SPI_IT_RXNE | SPI_IT_ERR );
     __HAL_SPI_DISABLE( m_spiHandle );
-    if ( HAL_SPI_Abort( m_spiHandle ) != HAL_OK )
+    bool recovered = HAL_SPI_Abort( m_spiHandle ) == HAL_OK;
+    
+    // HAL's DMA-error path can clear SPI DMA requests without stopping the other stream.
+    if ( HAL_DMA_GetState( m_spiHandle->hdmatx ) == HAL_DMA_STATE_BUSY )
+    {
+        recovered = ( HAL_DMA_Abort( m_spiHandle->hdmatx ) == HAL_OK ) && recovered;
+    }
+    if ( HAL_DMA_GetState( m_spiHandle->hdmarx ) == HAL_DMA_STATE_BUSY )
+    {
+        recovered = ( HAL_DMA_Abort( m_spiHandle->hdmarx ) == HAL_OK ) && recovered;
+    }
+    if ( !recovered )
     {
         stop();
     }

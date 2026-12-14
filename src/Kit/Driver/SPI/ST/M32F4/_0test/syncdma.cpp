@@ -8,20 +8,20 @@
  *----------------------------------------------------------------------------*/
 
 #include "catch2/catch_test_macros.hpp"
-#include "Kit/Driver/SPI/ST/M32F4/SyncIsr.h"
+#include "Kit/Driver/SPI/ST/M32F4/SyncDma.h"
 #include "MockHal.h"
 #include <chrono>
 #include <future>
 #include <thread>
 
-using Kit::Driver::SPI::ST::M32F4::SyncIsr;
+using Kit::Driver::SPI::ST::M32F4::SyncDma;
 using namespace MockHal;
 
-TEST_CASE( "STM32F4 SPI SyncIsr" )
+TEST_CASE( "STM32F4 SPI SyncDma" )
 {
     reset();
     SPI_HandleTypeDef handle;
-    SyncIsr<0>        driver( &handle, 10 );
+    SyncDma<0>        driver( &handle, 10 );
     uint8_t           data[3] = { 1, 2, 3 };
 
     SECTION( "lifecycle and registration rollback" )
@@ -51,7 +51,7 @@ TEST_CASE( "STM32F4 SPI SyncIsr" )
     SECTION( "instance can be reused after the previous owner stops" )
     {
         SPI_HandleTypeDef other;
-        SyncIsr<0>        duplicate( &other );
+        SyncDma<0>        duplicate( &other );
         REQUIRE( driver.start() );
         duplicate.stop();
         REQUIRE( driver.write( data, sizeof( data ) ) );
@@ -61,10 +61,21 @@ TEST_CASE( "STM32F4 SPI SyncIsr" )
         driver.stop();
         REQUIRE( duplicate.read( data, sizeof( data ) ) );
     }
+    SECTION( "both DMA handles must be linked before start" )
+    {
+        handle.hdmatx = nullptr;
+        REQUIRE_FALSE( driver.start() );
+        REQUIRE( handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID] == nullptr );
+        handle.hdmatx = &handle.txDma;
+        handle.hdmarx = nullptr;
+        REQUIRE_FALSE( driver.start() );
+        handle.hdmarx = &handle.rxDma;
+        REQUIRE( driver.start() );
+    }
     SECTION( "distinct instances route independently" )
     {
         SPI_HandleTypeDef other;
-        SyncIsr<1>        second( &other );
+        SyncDma<1>        second( &other );
         REQUIRE( driver.start() );
         REQUIRE( second.start() );
         REQUIRE( driver.write( data, sizeof( data ) ) );
@@ -118,10 +129,44 @@ TEST_CASE( "STM32F4 SPI SyncIsr" )
             outcome = failure;
             REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
             REQUIRE( abortWasQuiesced );
+            REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+            REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
             outcome = Outcome::complete;
             REQUIRE( driver.write( data, sizeof( data ) ) );
         }
         REQUIRE( abortCount == 4 );
+    }
+    SECTION( "partial DMA start failure aborts the already started RX stream" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::partialStartFailure;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 1 );
+        REQUIRE( abortWasQuiesced );
+        REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+        outcome = Outcome::complete;
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
+    SECTION( "DMA errors abort a companion stream even when SPI requests are cleared" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::dmaError;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( dmaAbortCount == 1 );
+        REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+        REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+        outcome = Outcome::complete;
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
+    SECTION( "companion DMA abort failure stops the driver" )
+    {
+        REQUIRE( driver.start() );
+        outcome      = Outcome::dmaError;
+        failDmaAbort = true;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( dmaAbortCount == 1 );
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( callCount == 1 );
     }
     SECTION( "late callback cannot leave a stale semaphore signal" )
     {
@@ -152,7 +197,7 @@ TEST_CASE( "STM32F4 SPI SyncIsr" )
     }
 }
 
-TEST_CASE( "SPI ISR wakes a caller blocked on a Kit semaphore" )
+TEST_CASE( "SPI DMA completion wakes a caller blocked on a Kit semaphore" )
 {
     reset();
     SPI_HandleTypeDef handle;
@@ -164,7 +209,7 @@ TEST_CASE( "SPI ISR wakes a caller blocked on a Kit semaphore" )
     {
         timeout = UINT32_MAX;
     }
-    SyncIsr<0> driver( &handle, timeout );
+    SyncDma<0> driver( &handle, timeout );
     uint8_t    data = 1;
     REQUIRE( driver.start() );
     outcome       = Outcome::hang;

@@ -1,5 +1,5 @@
-#ifndef KIT_DRIVER_SPI_ST_M32F4_SYNCISR_H_
-#define KIT_DRIVER_SPI_ST_M32F4_SYNCISR_H_
+#ifndef KIT_DRIVER_SPI_ST_M32F4_SYNCDMA_H_
+#define KIT_DRIVER_SPI_ST_M32F4_SYNCDMA_H_
 /*------------------------------------------------------------------------------
  * Copyright Integer Fox Authors
  *
@@ -18,12 +18,12 @@
 #include <cstdint>
 
 #if !defined( USE_HAL_SPI_REGISTER_CALLBACKS ) || ( USE_HAL_SPI_REGISTER_CALLBACKS != 1 )
-#error "SyncIsr requires USE_HAL_SPI_REGISTER_CALLBACKS enabled"
+#error "SyncDma requires USE_HAL_SPI_REGISTER_CALLBACKS enabled"
 #endif
 
 /// Default semaphore wait timeout, in milliseconds.
-#ifndef OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_ISR_DEFAULT_TIMEOUT_MS
-#define OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_ISR_DEFAULT_TIMEOUT_MS 1000
+#ifndef OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_DMA_DEFAULT_TIMEOUT_MS
+#define OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_DMA_DEFAULT_TIMEOUT_MS 1000
 #endif
 
 namespace Kit {
@@ -32,23 +32,33 @@ namespace SPI {
 namespace ST {
 namespace M32F4 {
 
-/** Synchronous, interrupt-driven implementation of IHalfDuplex.
+/** Synchronous, DMA-based implementation of IHalfDuplex.
 
     The configuration/initialization of the HAL is assumed to be handled by
     CubeMX/application.  The HAL handle must be initialized by the application
     and remain valid for the driver's lifetime. Chip select is managed by
     the caller.
 
-    The application must enable the SPI IRQ and forward it to HAL_SPI_IRQHandler().
-    Its priority must permit Kit::System::BSemaphore::su_signal().
+    Configure an 8-bit, two-line master with CRC disabled. Both hdmatx and
+    hdmarx must be linked to initialized, dedicated DMA streams in normal mode,
+    byte alignment, memory increment enabled, peripheral increment disabled,
+    and FIFO disabled. Reads transmit zero dummy bytes using the receive buffer.
+    Buffers must be DMA-accessible (not STM32F4 CCM RAM) and valid until return.
+
+    The application must enable and forward the SPI IRQ to HAL_SPI_IRQHandler()
+    and both DMA stream IRQs to HAL_DMA_IRQHandler(). All three IRQs must have
+    the same preemption priority, permitting BSemaphore::su_signal(), so HAL
+    handlers cannot nest. The HAL tick must be able to preempt these IRQs.
+    HAL SPI completion callbacks are registered automatically; do not replace
+    HAL's DMA callbacks.
  */
-class SyncIsrBase : public IHalfDuplex
+class SyncDmaBase : public IHalfDuplex
 {
 protected:
     /** Construct with a non-null initialized HAL handle and HAL callbacks.
         UINT32_MAX selects an untimed semaphore wait.
      */
-    SyncIsrBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept;
+    SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept;
 
 public:
     /// See Kit::Driver::IStart
@@ -90,10 +100,10 @@ protected:
     void unregisterCallbacks() noexcept;
 
     /// Prevent copying and moving.
-    SyncIsrBase( const SyncIsrBase& )            = delete;
-    SyncIsrBase& operator=( const SyncIsrBase& ) = delete;
-    SyncIsrBase( SyncIsrBase&& )                 = delete;
-    SyncIsrBase& operator=( SyncIsrBase&& )      = delete;
+    SyncDmaBase( const SyncDmaBase& )            = delete;
+    SyncDmaBase& operator=( const SyncDmaBase& ) = delete;
+    SyncDmaBase( SyncDmaBase&& )                 = delete;
+    SyncDmaBase& operator=( SyncDmaBase&& )      = delete;
 
     Kit::System::BSemaphore m_completion;     //!< Transfer completion notification
     SPI_HandleTypeDef*      m_spiHandle;      //!< Application-owned HAL handle
@@ -112,20 +122,20 @@ protected:
     uniqueness; duplicate instances are not checked.
  */
 template <uintptr_t INSTANCE>
-class SyncIsr : public SyncIsrBase
+class SyncDma : public SyncDmaBase
 {
 public:
-    /// See SyncIsrBase for configuration and threading requirements.
-    explicit SyncIsr( SPI_HandleTypeDef* handle, uint32_t timeoutMs = OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_ISR_DEFAULT_TIMEOUT_MS ) noexcept
-        : SyncIsrBase( handle, timeoutMs, su_txCallback, su_rxCallback, su_errorCallback )
+    /// See SyncDmaBase for configuration and threading requirements.
+    explicit SyncDma( SPI_HandleTypeDef* handle, uint32_t timeoutMs = OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_DMA_DEFAULT_TIMEOUT_MS ) noexcept
+        : SyncDmaBase( handle, timeoutMs, su_txCallback, su_rxCallback, su_errorCallback )
     {
     }
 
-    ~SyncIsr() noexcept override { stop(); }
+    ~SyncDma() noexcept override { stop(); }
 
     bool start( void* startArgs = nullptr ) noexcept override
     {
-        if ( !m_started && SyncIsrBase::start( startArgs ) )
+        if ( !m_started && SyncDmaBase::start( startArgs ) )
         {
             g_instance = this;
         }
@@ -135,18 +145,18 @@ public:
     void stop() noexcept override
     {
         // Clear unconditionally: a failed recovery stops the base without going through this method.
-        SyncIsr* expected = this;
+        SyncDma* expected = this;
         g_instance.compare_exchange_strong( expected, nullptr );
         if ( m_started )
         {
-            SyncIsrBase::stop();
+            SyncDmaBase::stop();
         }
     }
 
 private:
     static void su_txCallback( SPI_HandleTypeDef* handle )
     {
-        SyncIsr* instance = g_instance;
+        SyncDma* instance = g_instance;
         if ( instance )
         {
             instance->su_onTransmitComplete( handle );
@@ -154,7 +164,7 @@ private:
     }
     static void su_rxCallback( SPI_HandleTypeDef* handle )
     {
-        SyncIsr* instance = g_instance;
+        SyncDma* instance = g_instance;
         if ( instance )
         {
             instance->su_onReceiveComplete( handle );
@@ -162,17 +172,17 @@ private:
     }
     static void su_errorCallback( SPI_HandleTypeDef* handle )
     {
-        SyncIsr* instance = g_instance;
+        SyncDma* instance = g_instance;
         if ( instance )
         {
             instance->su_onError( handle );
         }
     }
-    static std::atomic<SyncIsr*> g_instance;  //!< Callback target for this INSTANCE
+    static std::atomic<SyncDma*> g_instance;  //!< Callback target for this INSTANCE
 };
 
 template <uintptr_t INSTANCE>
-std::atomic<SyncIsr<INSTANCE>*> SyncIsr<INSTANCE>::g_instance( nullptr );
+std::atomic<SyncDma<INSTANCE>*> SyncDma<INSTANCE>::g_instance( nullptr );
 
 }
 }

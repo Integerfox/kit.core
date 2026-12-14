@@ -12,16 +12,16 @@
 #include "Kit/System/Api.h"
 #include "Kit/System/Thread.h"
 #include "Kit/System/Trace.h"
-#include "Kit/System/FatalError.h"
-#include "Kit/Driver/SPI/ST/M32F4/SyncIsr.h"
+#include "Kit/Driver/SPI/ST/M32F4/Polled.h"
 #include "Kit/Driver/Dio/ST/M32F4/Output.h"
-#include "Kit/Driver/SPI/_0test/_hw_basic/test.h"
+#include "Kit/Driver/SPI/_0test/_hw_flash/test.h"
 #include <new>
 
 #define SECT_ "_0test"
 
 ///
 using namespace Kit::System;
+
 
 ////////////////////////////////////////////////////////////////////////////////
 namespace {
@@ -70,29 +70,16 @@ int main( void )
     // Create the concrete drivers (caller responsibility).
     // Uses the SPI3 peripheral and the CS_SPI_Flash pin (GPIOD, GPIO_PIN_14 on
     // NUCLEO-F413ZH) as the chip-select
-    auto  spiDriver = new ( std::nothrow ) Kit::Driver::SPI::ST::M32F4::SyncIsr<SPI3_BASE>( &hspi3 );
+    auto  spiDriver = new ( std::nothrow ) Kit::Driver::SPI::ST::M32F4::Polled( &hspi3 );
     
     // SPI flash chip-select is active-low
     auto* csPin     = new ( std::nothrow ) Kit::Driver::Dio::ST::M32F4::Output( CS_SPI_Flash_GPIO_Port, CS_SPI_Flash_Pin, false );
 
     // Start the drivers (caller responsibility).  The chip-select idles
     // de-asserted (logical false).
-    if ( !spiDriver || !csPin )
-    {
-        FatalError::logRaw( Shutdown::eFAILURE, "SPI test driver allocation failed" );
-        return 1;
-    }
-    if ( !spiDriver->start() )
-    {
-        FatalError::logRaw( Shutdown::eFAILURE, "SPI driver start failed" );
-        return 1;
-    }
+    spiDriver->start();
     static Kit::Driver::Dio::ST::M32F4::Output::StartArgs_T csStartArgs( false );
-    if ( !csPin->start( &csStartArgs ) )
-    {
-        FatalError::logRaw( Shutdown::eFAILURE, "SPI chip-select start failed" );
-        return 1;
-    }
+    csPin->start( &csStartArgs );
 
     // Create the test thread (caller responsibility)
     TestRunnable* testRunnable = new ( std::nothrow ) TestRunnable( *spiDriver, *csPin );

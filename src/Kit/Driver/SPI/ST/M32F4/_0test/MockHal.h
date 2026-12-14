@@ -46,8 +46,21 @@ enum HAL_SPI_CallbackIDTypeDef
     HAL_SPI_RX_COMPLETE_CB_ID,
     HAL_SPI_ERROR_CB_ID
 };
+enum HAL_DMA_StateTypeDef
+{
+    HAL_DMA_STATE_READY,
+    HAL_DMA_STATE_BUSY
+};
+struct DMA_HandleTypeDef
+{
+    HAL_DMA_StateTypeDef State = HAL_DMA_STATE_READY;
+};
 struct SPI_HandleTypeDef
 {
+    DMA_HandleTypeDef  txDma;
+    DMA_HandleTypeDef  rxDma;
+    DMA_HandleTypeDef* hdmatx = &txDma;
+    DMA_HandleTypeDef* hdmarx = &rxDma;
     struct
     {
         uint32_t Mode           = SPI_MODE_MASTER;
@@ -59,14 +72,18 @@ struct SPI_HandleTypeDef
     pSPI_CallbackTypeDef callbacks[3] = {};
     uint32_t             interrupts   = 0;
     bool                 enabled      = false;
+    bool                 txDmaRequest = false;
+    bool                 rxDmaRequest = false;
 };
 
 HAL_SPI_StateTypeDef HAL_SPI_GetState( SPI_HandleTypeDef* );
 HAL_StatusTypeDef    HAL_SPI_RegisterCallback( SPI_HandleTypeDef*, HAL_SPI_CallbackIDTypeDef, pSPI_CallbackTypeDef );
 HAL_StatusTypeDef    HAL_SPI_UnRegisterCallback( SPI_HandleTypeDef*, HAL_SPI_CallbackIDTypeDef );
-HAL_StatusTypeDef    HAL_SPI_Transmit_IT( SPI_HandleTypeDef*, const uint8_t*, uint16_t );
-HAL_StatusTypeDef    HAL_SPI_Receive_IT( SPI_HandleTypeDef*, uint8_t*, uint16_t );
+HAL_StatusTypeDef    HAL_SPI_Transmit_DMA( SPI_HandleTypeDef*, const uint8_t*, uint16_t );
+HAL_StatusTypeDef    HAL_SPI_Receive_DMA( SPI_HandleTypeDef*, uint8_t*, uint16_t );
 HAL_StatusTypeDef    HAL_SPI_Abort( SPI_HandleTypeDef* );
+HAL_DMA_StateTypeDef HAL_DMA_GetState( DMA_HandleTypeDef* );
+HAL_StatusTypeDef    HAL_DMA_Abort( DMA_HandleTypeDef* );
 HAL_StatusTypeDef    HAL_SPI_Transmit( SPI_HandleTypeDef*, const uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_SPI_Receive( SPI_HandleTypeDef*, uint8_t*, uint16_t, uint32_t );
 
@@ -78,13 +95,17 @@ enum class Outcome
     hang,
     startFailure,
     foreignEvent,
-    wrongDirection
+    wrongDirection,
+    partialStartFailure,
+    dmaError
 };
 extern Outcome            outcome;
 extern int                failRegistration;
 extern bool               failAbort;
 extern unsigned           callCount;
 extern unsigned           abortCount;
+extern unsigned           dmaAbortCount;
+extern bool               failDmaAbort;
 extern bool               abortWasQuiesced;
 extern bool               dummyWasZero;
 extern const uint8_t*     txBuffer;

@@ -36,6 +36,9 @@
 #include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/i2c.h"    // Access the I2C handles/instances
 #include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/adc.h"    // Access the AIN handles/instances
 #include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/spi.h"    // Access the SPI handles/instances
+#include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/gpio.h"   // Access the GPIO handles/instances
+#include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/dma.h"    // Access the DMA handles/instances
+#include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/tim.h"    // Access the TIM handles/instances
 
 #ifdef ENABLE_BSP_SEGGER_SYSVIEW
 #include "SEGGER_SYSVIEW.h"  // Expose (to the application) the SYSVIEW APIs when enabled
