@@ -27,35 +27,36 @@ void reset()
 }
 }
 
-extern "C" {
-void HAL_GPIO_WritePin( GPIO_TypeDef* port, uint16_t pin, GPIO_PinState state )
+extern "C"
 {
-    MockHal::lastPort = port;
-    MockHal::lastPin  = pin;
-    ++MockHal::writeCount;
-    if ( state == GPIO_PIN_SET )
+    void HAL_GPIO_WritePin( GPIO_TypeDef* port, uint16_t pin, GPIO_PinState state )
     {
-        port->ODR |= pin;
+        MockHal::lastPort = port;
+        MockHal::lastPin  = pin;
+        ++MockHal::writeCount;
+        if ( state == GPIO_PIN_SET )
+        {
+            port->ODR |= pin;
+        }
+        else
+        {
+            port->ODR &= ~static_cast<uint32_t>( pin );
+        }
     }
-    else
+
+    GPIO_PinState HAL_GPIO_ReadPin( GPIO_TypeDef* port, uint16_t pin )
     {
-        port->ODR &= ~static_cast<uint32_t>( pin );
+        MockHal::lastPort = port;
+        MockHal::lastPin  = pin;
+        ++MockHal::readCount;
+        return ( port->ODR & pin ) != 0 ? GPIO_PIN_SET : GPIO_PIN_RESET;
     }
-}
 
-GPIO_PinState HAL_GPIO_ReadPin( GPIO_TypeDef* port, uint16_t pin )
-{
-    MockHal::lastPort = port;
-    MockHal::lastPin  = pin;
-    ++MockHal::readCount;
-    return ( port->ODR & pin ) != 0 ? GPIO_PIN_SET : GPIO_PIN_RESET;
-}
-
-void HAL_GPIO_TogglePin( GPIO_TypeDef* port, uint16_t pin )
-{
-    MockHal::lastPort = port;
-    MockHal::lastPin  = pin;
-    ++MockHal::toggleCount;
-    port->ODR ^= pin;
-}
+    void HAL_GPIO_TogglePin( GPIO_TypeDef* port, uint16_t pin )
+    {
+        MockHal::lastPort = port;
+        MockHal::lastPin  = pin;
+        ++MockHal::toggleCount;
+        port->ODR ^= pin;
+    }
 }

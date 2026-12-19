@@ -35,10 +35,11 @@ extern unsigned      toggleCount;
 void reset();
 }
 
-extern "C" {
-void          HAL_GPIO_WritePin( GPIO_TypeDef*, uint16_t, GPIO_PinState );
-GPIO_PinState HAL_GPIO_ReadPin( GPIO_TypeDef*, uint16_t );
-void          HAL_GPIO_TogglePin( GPIO_TypeDef*, uint16_t );
+extern "C"
+{
+    void          HAL_GPIO_WritePin( GPIO_TypeDef*, uint16_t, GPIO_PinState );
+    GPIO_PinState HAL_GPIO_ReadPin( GPIO_TypeDef*, uint16_t );
+    void          HAL_GPIO_TogglePin( GPIO_TypeDef*, uint16_t );
 }
 
 #endif

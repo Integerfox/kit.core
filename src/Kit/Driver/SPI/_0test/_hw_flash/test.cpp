@@ -104,7 +104,7 @@ static bool writeEnable( Kit::Driver::SPI::IHalfDuplex& spi,
                          Kit::Driver::Dio::IOutput&     cs ) noexcept
 {
     uint8_t status = 0xFF;
-    bool    ok = command( spi, cs, 0x06 ) && command( spi, cs, 0x05, &status, 1 );
+    bool    ok     = command( spi, cs, 0x06 ) && command( spi, cs, 0x05, &status, 1 );
     if ( !ok || ( status & 0x03 ) != 0x02 )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_, "Write enable failed (requires WEL=1, WIP=0)" );

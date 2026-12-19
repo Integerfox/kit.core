@@ -18,8 +18,8 @@ using namespace MockHal;
 TEST_CASE( "STM32F4 DIO Output" )
 {
     reset();
-    GPIO_TypeDef port = {};
-    constexpr uint16_t pin = GPIO_PIN_5;
+    GPIO_TypeDef       port = {};
+    constexpr uint16_t pin  = GPIO_PIN_5;
 
     SECTION( "start and stop control the configured logical state" )
     {
@@ -80,7 +80,7 @@ TEST_CASE( "STM32F4 DIO Output" )
     }
     SECTION( "stop drives the configured active-low state" )
     {
-        Output output( &port, pin, false, true );
+        Output              output( &port, pin, false, true );
         Output::StartArgs_T args;
         REQUIRE( output.start( &args ) );
         REQUIRE_FALSE( output.isAsserted() );

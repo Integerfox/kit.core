@@ -190,7 +190,7 @@ void SyncDmaBase::recover() noexcept
     __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_TXE | SPI_IT_RXNE | SPI_IT_ERR );
     __HAL_SPI_DISABLE( m_spiHandle );
     bool recovered = HAL_SPI_Abort( m_spiHandle ) == HAL_OK;
-    
+
     // HAL's DMA-error path can clear SPI DMA requests without stopping the other stream.
     if ( HAL_DMA_GetState( m_spiHandle->hdmatx ) == HAL_DMA_STATE_BUSY )
     {

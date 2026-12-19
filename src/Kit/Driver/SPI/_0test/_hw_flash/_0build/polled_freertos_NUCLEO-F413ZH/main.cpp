@@ -70,10 +70,10 @@ int main( void )
     // Create the concrete drivers (caller responsibility).
     // Uses the SPI3 peripheral and the CS_SPI_Flash pin (GPIOD, GPIO_PIN_14 on
     // NUCLEO-F413ZH) as the chip-select
-    auto  spiDriver = new ( std::nothrow ) Kit::Driver::SPI::ST::M32F4::Polled( &hspi3 );
-    
+    auto spiDriver = new ( std::nothrow ) Kit::Driver::SPI::ST::M32F4::Polled( &hspi3 );
+
     // SPI flash chip-select is active-low
-    auto* csPin     = new ( std::nothrow ) Kit::Driver::Dio::ST::M32F4::Output( CS_SPI_Flash_GPIO_Port, CS_SPI_Flash_Pin, false );
+    auto* csPin = new ( std::nothrow ) Kit::Driver::Dio::ST::M32F4::Output( CS_SPI_Flash_GPIO_Port, CS_SPI_Flash_Pin, false );
 
     // Start the drivers (caller responsibility).  The chip-select idles
     // de-asserted (logical false).
