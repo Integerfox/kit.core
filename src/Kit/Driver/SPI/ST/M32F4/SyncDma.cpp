@@ -22,10 +22,12 @@ namespace {
 
 bool isSupportedConfig( const SPI_HandleTypeDef* handle ) noexcept
 {
+    // CR1.MSTR is cleared by hardware on a mode fault and only restored by HAL_SPI_Init().
     return handle->Init.Mode == SPI_MODE_MASTER &&
            handle->Init.Direction == SPI_DIRECTION_2LINES &&
            handle->Init.DataSize == SPI_DATASIZE_8BIT &&
-           handle->Init.CRCCalculation == SPI_CRCCALCULATION_DISABLE;
+           handle->Init.CRCCalculation == SPI_CRCCALCULATION_DISABLE &&
+           ( handle->Instance->CR1 & SPI_CR1_MSTR ) != 0;
 }
 
 bool abortStream( DMA_HandleTypeDef* dma ) noexcept
@@ -141,11 +143,14 @@ bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noex
         return false;
     }
 
-    // A write never drains RX, so OVR is raised for every byte and HAL services
-    // (and discards) each one in its IRQ handler. In master mode the only other
-    // SPI error source is MODF, which is polled after completion instead. The
-    // IRQ lock prevents a lost update with HAL ISRs that also modify CR2.
-    if ( !m_readPhase )
+    // A write never drains RX, so OVR is raised for every second byte (HAL's
+    // OVR clear also reads DR, clearing RXNE) and HAL services and discards
+    // each one in its IRQ handler. In master mode the only other SPI error
+    // source is MODF, which requires a hardware NSS input (soft NSS forces SSI
+    // high; hardware NSS output sets SSOE). MODF stalls the DMA, so ERRIE must
+    // stay enabled whenever MODF is possible. The IRQ lock prevents a lost
+    // update with HAL ISRs that also modify CR2.
+    if ( !m_readPhase && m_spiHandle->Init.NSS != SPI_NSS_HARD_INPUT )
     {
         Bsp_disable_irqs();
         __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_ERR );
@@ -227,7 +232,7 @@ void SyncDmaBase::recover() noexcept
 
     // A mode fault drops the peripheral out of master mode; only re-initializing
     // the HAL handle restores it. HAL's IRQ handler reports it via the error
-    // code (reads); writes leave the flag set because ERRIE is disabled.
+    // code when ERRIE is enabled; otherwise the flag is still set.
     bool modeFault = __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) ||
                      ( HAL_SPI_GetError( m_spiHandle ) & HAL_SPI_ERROR_MODF ) != 0;
     if ( modeFault )

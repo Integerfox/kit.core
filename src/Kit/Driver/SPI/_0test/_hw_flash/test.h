@@ -1,5 +1,5 @@
-#ifndef KIT_DRIVER_SPI_0TEST_HW_BASIC_TEST_H_
-#define KIT_DRIVER_SPI_0TEST_HW_BASIC_TEST_H_
+#ifndef KIT_DRIVER_SPI_0TEST_HW_FLASH_TEST_H_
+#define KIT_DRIVER_SPI_0TEST_HW_FLASH_TEST_H_
 /*------------------------------------------------------------------------------
  * Copyright Integer Fox Authors
  *
@@ -13,9 +13,17 @@
     driver.  A single test that can be re-used for all concrete SPI drivers.
 */
 
-
+#include "kit_config.h"
 #include "Kit/Driver/SPI/IHalfDuplex.h"
 #include "Kit/Driver/Dio/IOutput.h"
+
+#ifndef OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_ADDRESS
+#define OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_ADDRESS 0x00100000U
+#endif
+
+#ifndef OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_REGION_SIZE
+#define OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_REGION_SIZE 4096U
+#endif
 
 
 /** Runs a destructive startup test, then continuous read-only verification.
@@ -26,8 +34,8 @@
     programmed into its first/last 256 bytes. Contents are NOT restored.
 
     Define OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_ADDRESS in kit_config.h to an
-    explicitly reserved, 4096-byte-aligned sector address. There is NO default
-    writable address: an unset/invalid address stops before accessing flash.
+    explicitly reserved, 4096-byte-aligned sector address.
+    
     OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_REGION_SIZE defaults to 4096 bytes;
     larger regions must also be sector-aligned. Only the first sector is used.
     The region must fit in the actual chip AND below the 16-MiB address limit.

@@ -22,7 +22,6 @@
     See test.h for flash requirements and reserved-region configuration.
 */
 
-#include "kit_config.h"
 #include "test.h"
 #include "Kit/System/Api.h"
 #include "Kit/System/ElapsedTime.h"
@@ -31,14 +30,6 @@
 #include "Kit/System/Trace.h"
 #include "Kit/Bsp/Api.h"
 #include <cstring>
-
-#ifndef OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_ADDRESS
-#define OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_ADDRESS 0x00100000U
-#endif
-
-#ifndef OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_REGION_SIZE
-#define OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_REGION_SIZE 4096U
-#endif
 
 
 #define SECT_ "_0test"

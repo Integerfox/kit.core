@@ -25,6 +25,10 @@
 #define SPI_DATASIZE_16BIT                   16u
 #define SPI_CRCCALCULATION_DISABLE           0u
 #define SPI_CRCCALCULATION_ENABLE            1u
+#define SPI_NSS_HARD_INPUT                   0u
+#define SPI_NSS_SOFT                         1u
+#define SPI_NSS_HARD_OUTPUT                  2u
+#define SPI_CR1_MSTR                         1u
 #define SPI_IT_TXE                           1u
 #define SPI_IT_RXNE                          2u
 #define SPI_IT_ERR                           4u
@@ -75,6 +79,7 @@ struct DMA_HandleTypeDef
 };
 struct SPI_TypeDef
 {
+    uint32_t CR1 = SPI_CR1_MSTR;  // As left by HAL_SPI_Init() for a master
     uint32_t CR2 = 0;
     uint32_t SR  = 0;
 };
@@ -92,6 +97,7 @@ struct SPI_HandleTypeDef
         uint32_t Direction      = SPI_DIRECTION_2LINES;
         uint32_t DataSize       = SPI_DATASIZE_8BIT;
         uint32_t CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+        uint32_t NSS            = SPI_NSS_SOFT;
     } Init;
     HAL_SPI_StateTypeDef  State        = HAL_SPI_STATE_READY;
     uint32_t              ErrorCode    = HAL_SPI_ERROR_NONE;
@@ -125,7 +131,8 @@ enum class Outcome
     partialStartFailure,
     dmaError,
     txCompleteHang,
-    modeFault
+    modeFault,
+    modeFaultStall
 };
 extern Outcome            outcome;
 extern int                failRegistration;
@@ -134,6 +141,7 @@ extern unsigned           callCount;
 extern unsigned           abortCount;
 extern unsigned           dmaAbortCount;
 extern bool               failDmaAbort;
+extern bool               completeDuringDmaAbort;  // One-shot: the stream finishes as HAL_DMA_Abort() starts
 extern bool               abortWasQuiesced;
 extern bool               dummyWasZero;
 extern const uint8_t*     txBuffer;

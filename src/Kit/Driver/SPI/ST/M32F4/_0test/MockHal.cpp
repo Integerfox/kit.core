@@ -18,6 +18,7 @@ unsigned           callCount;
 unsigned           abortCount;
 unsigned           dmaAbortCount;
 bool               failDmaAbort;
+bool               completeDuringDmaAbort;
 bool               abortWasQuiesced;
 bool               dummyWasZero;
 const uint8_t*     txBuffer;
@@ -30,11 +31,12 @@ uint32_t           transferTimeout;
 
 void reset()
 {
-    outcome          = Outcome::complete;
-    failRegistration = -1;
-    failAbort        = false;
-    failDmaAbort     = false;
-    dmaAbortCount    = 0;
+    outcome                = Outcome::complete;
+    failRegistration       = -1;
+    failAbort              = false;
+    failDmaAbort           = false;
+    completeDuringDmaAbort = false;
+    dmaAbortCount          = 0;
     callCount = abortCount = 0;
     abortWasQuiesced       = false;
     dummyWasZero           = true;
@@ -98,16 +100,16 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     handle->enabled    = true;
     if ( rx )
     {
-        handle->hdmarx->State = HAL_DMA_STATE_BUSY;
+        handle->hdmarx->State  = HAL_DMA_STATE_BUSY;
         handle->Instance->CR2 |= SPI_CR2_RXDMAEN;
         if ( outcome == Outcome::partialStartFailure )
         {
             return HAL_ERROR;
         }
     }
-    handle->hdmatx->State = HAL_DMA_STATE_BUSY;
+    handle->hdmatx->State  = HAL_DMA_STATE_BUSY;
     handle->Instance->CR2 |= SPI_CR2_TXDMAEN;
-    entered = true;
+    entered                = true;
     if ( outcome == Outcome::hang )
     {
         return HAL_OK;
@@ -117,6 +119,13 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
         // A read stalls after its TX stream completes; HAL leaves TXDMAEN set
         // until the RX stream completes.
         handle->hdmatx->State = HAL_DMA_STATE_READY;
+        return HAL_OK;
+    }
+    if ( outcome == Outcome::modeFaultStall )
+    {
+        // Hardware clears SPE and MSTR; with ERRIE off the DMA stalls unseen.
+        handle->Instance->SR  |= SPI_FLAG_MODF;
+        handle->Instance->CR1 &= ~SPI_CR1_MSTR;
         return HAL_OK;
     }
     if ( outcome == Outcome::foreignEvent )
@@ -147,12 +156,14 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     {
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
-    else if ( outcome == Outcome::modeFault && rx )
+    else if ( outcome == Outcome::modeFault && ( rx || handle->Init.NSS == SPI_NSS_HARD_INPUT ) )
     {
-        // ERRIE is enabled for reads: HAL clears MODF, records it, and aborts.
-        handle->ErrorCode     = HAL_SPI_ERROR_MODF;
-        handle->hdmatx->State = HAL_DMA_STATE_READY;
-        handle->hdmarx->State = HAL_DMA_STATE_READY;
+        // ERRIE is enabled (reads, and writes with a hardware NSS input): HAL
+        // clears MODF, records it, and aborts. Hardware has cleared MSTR.
+        handle->Instance->CR1 &= ~SPI_CR1_MSTR;
+        handle->ErrorCode      = HAL_SPI_ERROR_MODF;
+        handle->hdmatx->State  = HAL_DMA_STATE_READY;
+        handle->hdmarx->State  = HAL_DMA_STATE_READY;
         CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
@@ -160,8 +171,9 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     {
         if ( outcome == Outcome::modeFault )
         {
-            // ERRIE is disabled for writes, so HAL never observes the fault.
-            handle->Instance->SR |= SPI_FLAG_MODF;
+            // ERRIE is disabled for this write, so HAL never observes the fault.
+            handle->Instance->SR  |= SPI_FLAG_MODF;
+            handle->Instance->CR1 &= ~SPI_CR1_MSTR;
         }
         handle->hdmatx->State = HAL_DMA_STATE_READY;
         handle->hdmarx->State = HAL_DMA_STATE_READY;
@@ -221,6 +233,11 @@ uint32_t HAL_DMA_GetError( DMA_HandleTypeDef* handle )
 HAL_StatusTypeDef HAL_DMA_Abort( DMA_HandleTypeDef* handle )
 {
     ++dmaAbortCount;
+    if ( completeDuringDmaAbort && handle->State == HAL_DMA_STATE_BUSY )
+    {
+        completeDuringDmaAbort = false;
+        handle->State          = HAL_DMA_STATE_READY;
+    }
     if ( handle->State != HAL_DMA_STATE_BUSY )
     {
         handle->ErrorCode = HAL_DMA_ERROR_NO_XFER;

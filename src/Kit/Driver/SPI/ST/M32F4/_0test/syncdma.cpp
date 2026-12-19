@@ -87,6 +87,9 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         REQUIRE_FALSE( driver.start() );
         REQUIRE( handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID] == nullptr );
         handle.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+        handle.Instance->CR1       = 0;
+        REQUIRE_FALSE( driver.start() );
+        handle.Instance->CR1 = SPI_CR1_MSTR;
         REQUIRE( driver.start() );
     }
     SECTION( "distinct instances route independently" )
@@ -186,13 +189,36 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         outcome = Outcome::complete;
         REQUIRE( driver.read( data, sizeof( data ) ) );
     }
-    SECTION( "mode fault stops the driver" )
+    SECTION( "DMA stream finishing during abort is not an abort failure" )
+    {
+        REQUIRE( driver.start() );
+        outcome                = Outcome::hang;
+        completeDuringDmaAbort = true;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( dmaAbortCount == 1 );
+        REQUIRE_FALSE( completeDuringDmaAbort );
+        outcome = Outcome::complete;
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+    }
+    SECTION( "mode fault stops the driver until the HAL is re-initialized" )
     {
         REQUIRE( driver.start() );
         outcome = Outcome::modeFault;
-        SECTION( "write (polled flag)" )
+        SECTION( "write with hardware NSS input (HAL error code)" )
+        {
+            handle.Init.NSS = SPI_NSS_HARD_INPUT;
+            REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        }
+        SECTION( "write (flag polled after completion)" )
         {
             REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+            REQUIRE_FALSE( __HAL_SPI_GET_FLAG( &handle, SPI_FLAG_MODF ) );
+        }
+        SECTION( "stalled write (flag polled after timeout)" )
+        {
+            outcome = Outcome::modeFaultStall;
+            REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+            REQUIRE( abortCount == 1 );
             REQUIRE_FALSE( __HAL_SPI_GET_FLAG( &handle, SPI_FLAG_MODF ) );
         }
         SECTION( "read (HAL error code)" )
@@ -202,6 +228,8 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         outcome = Outcome::complete;
         REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
         REQUIRE( callCount == 1 );
+        REQUIRE_FALSE( driver.start() );
+        handle.Instance->CR1 |= SPI_CR1_MSTR;  // HAL_SPI_Init()
         REQUIRE( driver.start() );
         REQUIRE( driver.write( data, sizeof( data ) ) );
     }
@@ -266,19 +294,58 @@ TEST_CASE( "SPI DMA completion wakes a caller blocked on a Kit semaphore" )
     {
         std::this_thread::yield();
     }
-    bool didEnter = entered;
-    while ( ( handle.interrupts & SPI_IT_ERR ) && std::chrono::steady_clock::now() < deadline )
-    {
-        std::this_thread::yield();
-    }
-    bool errDisabledWhileWaiting = ( handle.interrupts & SPI_IT_ERR ) == 0;
-    auto beforeInterrupt         = caller.wait_for( std::chrono::milliseconds( 20 ) );
-    handle.State                 = HAL_SPI_STATE_READY;
-    handle.interrupts            = 0;
+    bool didEnter        = entered;
+    auto beforeInterrupt = caller.wait_for( std::chrono::milliseconds( 20 ) );
+    handle.State         = HAL_SPI_STATE_READY;
+    handle.interrupts    = 0;
     handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID]( &handle );
     bool result = caller.get();
     REQUIRE( didEnter );
-    REQUIRE( errDisabledWhileWaiting );
     REQUIRE( beforeInterrupt == std::future_status::timeout );
     REQUIRE( result );
+}
+
+TEST_CASE( "SPI DMA error interrupt state while a transfer waits" )
+{
+    reset();
+    SPI_HandleTypeDef handle;
+    bool              readTransfer     = false;
+    bool              expectErrEnabled = true;
+    SECTION( "write with soft NSS disables ERRIE" )
+    {
+        expectErrEnabled = false;
+    }
+    SECTION( "write with hardware NSS output disables ERRIE" )
+    {
+        handle.Init.NSS  = SPI_NSS_HARD_OUTPUT;
+        expectErrEnabled = false;
+    }
+    SECTION( "write with hardware NSS input keeps ERRIE for mode faults" )
+    {
+        handle.Init.NSS = SPI_NSS_HARD_INPUT;
+    }
+    SECTION( "read keeps ERRIE" )
+    {
+        readTransfer = true;
+    }
+    SyncDma<0> driver( &handle, 1000 );
+    uint8_t    data = 1;
+    REQUIRE( driver.start() );
+    outcome       = Outcome::hang;
+    auto caller   = std::async( std::launch::async, [&]() { return readTransfer ? driver.read( &data, 1 ) : driver.write( &data, 1 ); } );
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds( 1 );
+    while ( !entered && std::chrono::steady_clock::now() < deadline )
+    {
+        std::this_thread::yield();
+    }
+
+    // Once the caller is blocked, the driver has finished configuring interrupts.
+    bool blocked      = caller.wait_for( std::chrono::milliseconds( 50 ) ) == std::future_status::timeout;
+    bool errEnabled   = ( handle.interrupts & SPI_IT_ERR ) != 0;
+    handle.State      = HAL_SPI_STATE_READY;
+    handle.interrupts = 0;
+    handle.callbacks[readTransfer ? HAL_SPI_RX_COMPLETE_CB_ID : HAL_SPI_TX_COMPLETE_CB_ID]( &handle );
+    REQUIRE( caller.get() );
+    REQUIRE( blocked );
+    REQUIRE( errEnabled == expectErrEnabled );
 }

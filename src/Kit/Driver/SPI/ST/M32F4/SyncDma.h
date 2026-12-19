@@ -40,17 +40,22 @@ namespace M32F4 {
     the caller.
 
     Configure an 8-bit, two-line master with CRC disabled; start() fails if the
-    HAL handle is configured otherwise. Any NSS and TI mode setting is
-    supported. Both hdmatx and hdmarx must be linked to initialized, dedicated
+    HAL handle is configured otherwise or the peripheral is not in master mode
+    (e.g. after a mode fault). Any NSS and TI mode setting is supported. Both
+    hdmatx and hdmarx must be linked to initialized, dedicated
     DMA streams in normal mode, byte alignment, memory increment enabled,
     peripheral increment disabled, and FIFO disabled. Reads transmit zero dummy
     bytes using the receive buffer. Buffers must be DMA-accessible (not STM32F4
     CCM RAM) and valid until return.
 
     Writes run with the SPI error interrupt disabled (the undrained RX path
-    would otherwise raise an overrun interrupt per byte); a mode fault is still
-    detected by polling. A mode fault drops the peripheral out of master mode,
-    so the driver stops itself; re-initialize the HAL handle before restarting.
+    would otherwise raise an overrun interrupt for about every second byte),
+    unless NSS is SPI_NSS_HARD_INPUT. Only a hardware NSS input can raise a
+    mode fault, so it keeps the error interrupt enabled for prompt fault
+    reporting at the cost of about one overrun interrupt per two written bytes,
+    even when no error occurs. A mode fault drops the peripheral out of master
+    mode, so the driver stops itself; re-initialize the HAL handle
+    (HAL_SPI_Init()) before restarting.
 
     The application must enable and forward the SPI IRQ to HAL_SPI_IRQHandler()
     and both DMA stream IRQs to HAL_DMA_IRQHandler(). All three IRQs must have
