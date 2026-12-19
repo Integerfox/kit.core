@@ -15,15 +15,32 @@
 // Host-only HAL subset. Register constants model behavior, not hardware values.
 #define USE_HAL_SPI_REGISTER_CALLBACKS       1
 #define Bsp_yield_on_exit_MAP( value )       ( (void)( value ) )
+#define Bsp_disable_irqs_MAP()               ( (void)0 )
+#define Bsp_enable_irqs_MAP()                ( (void)0 )
+#define SPI_MODE_SLAVE                       0u
 #define SPI_MODE_MASTER                      1u
 #define SPI_DIRECTION_2LINES                 2u
+#define SPI_DIRECTION_1LINE                  3u
 #define SPI_DATASIZE_8BIT                    8u
+#define SPI_DATASIZE_16BIT                   16u
 #define SPI_CRCCALCULATION_DISABLE           0u
+#define SPI_CRCCALCULATION_ENABLE            1u
 #define SPI_IT_TXE                           1u
 #define SPI_IT_RXNE                          2u
 #define SPI_IT_ERR                           4u
+#define SPI_CR2_TXDMAEN                      1u
+#define SPI_CR2_RXDMAEN                      2u
+#define SPI_FLAG_MODF                        1u
+#define HAL_SPI_ERROR_NONE                   0u
+#define HAL_SPI_ERROR_MODF                   1u
+#define HAL_DMA_ERROR_NONE                   0u
+#define HAL_DMA_ERROR_TIMEOUT                1u
+#define HAL_DMA_ERROR_NO_XFER                2u
+#define CLEAR_BIT( reg, bits )               ( ( reg ) &= ~( bits ) )
 #define __HAL_SPI_DISABLE_IT( handle, mask ) ( ( handle )->interrupts &= ~( mask ) )
 #define __HAL_SPI_DISABLE( handle )          ( ( handle )->enabled = false )
+#define __HAL_SPI_GET_FLAG( handle, flag )   ( ( ( handle )->Instance->SR & ( flag ) ) == ( flag ) )
+#define __HAL_SPI_CLEAR_MODFFLAG( handle )   ( ( handle )->Instance->SR &= ~SPI_FLAG_MODF, ( handle )->enabled = false )
 
 struct SPI_HandleTypeDef;
 typedef void ( *pSPI_CallbackTypeDef )( SPI_HandleTypeDef* );
@@ -53,10 +70,18 @@ enum HAL_DMA_StateTypeDef
 };
 struct DMA_HandleTypeDef
 {
-    HAL_DMA_StateTypeDef State = HAL_DMA_STATE_READY;
+    HAL_DMA_StateTypeDef State     = HAL_DMA_STATE_READY;
+    uint32_t             ErrorCode = HAL_DMA_ERROR_NONE;
+};
+struct SPI_TypeDef
+{
+    uint32_t CR2 = 0;
+    uint32_t SR  = 0;
 };
 struct SPI_HandleTypeDef
 {
+    SPI_TypeDef        regs;
+    SPI_TypeDef*       Instance = &regs;
     DMA_HandleTypeDef  txDma;
     DMA_HandleTypeDef  rxDma;
     DMA_HandleTypeDef* hdmatx = &txDma;
@@ -68,21 +93,22 @@ struct SPI_HandleTypeDef
         uint32_t DataSize       = SPI_DATASIZE_8BIT;
         uint32_t CRCCalculation = SPI_CRCCALCULATION_DISABLE;
     } Init;
-    HAL_SPI_StateTypeDef State        = HAL_SPI_STATE_READY;
-    pSPI_CallbackTypeDef callbacks[3] = {};
-    uint32_t             interrupts   = 0;
-    bool                 enabled      = false;
-    bool                 txDmaRequest = false;
-    bool                 rxDmaRequest = false;
+    HAL_SPI_StateTypeDef  State        = HAL_SPI_STATE_READY;
+    uint32_t              ErrorCode    = HAL_SPI_ERROR_NONE;
+    pSPI_CallbackTypeDef  callbacks[3] = {};
+    std::atomic<uint32_t> interrupts{ 0 };  // Atomic: observed by a test thread while the driver waits
+    bool                  enabled = false;
 };
 
 HAL_SPI_StateTypeDef HAL_SPI_GetState( SPI_HandleTypeDef* );
+uint32_t             HAL_SPI_GetError( SPI_HandleTypeDef* );
 HAL_StatusTypeDef    HAL_SPI_RegisterCallback( SPI_HandleTypeDef*, HAL_SPI_CallbackIDTypeDef, pSPI_CallbackTypeDef );
 HAL_StatusTypeDef    HAL_SPI_UnRegisterCallback( SPI_HandleTypeDef*, HAL_SPI_CallbackIDTypeDef );
 HAL_StatusTypeDef    HAL_SPI_Transmit_DMA( SPI_HandleTypeDef*, const uint8_t*, uint16_t );
 HAL_StatusTypeDef    HAL_SPI_Receive_DMA( SPI_HandleTypeDef*, uint8_t*, uint16_t );
 HAL_StatusTypeDef    HAL_SPI_Abort( SPI_HandleTypeDef* );
 HAL_DMA_StateTypeDef HAL_DMA_GetState( DMA_HandleTypeDef* );
+uint32_t             HAL_DMA_GetError( DMA_HandleTypeDef* );
 HAL_StatusTypeDef    HAL_DMA_Abort( DMA_HandleTypeDef* );
 HAL_StatusTypeDef    HAL_SPI_Transmit( SPI_HandleTypeDef*, const uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_SPI_Receive( SPI_HandleTypeDef*, uint8_t*, uint16_t, uint32_t );
@@ -97,7 +123,9 @@ enum class Outcome
     foreignEvent,
     wrongDirection,
     partialStartFailure,
-    dmaError
+    dmaError,
+    txCompleteHang,
+    modeFault
 };
 extern Outcome            outcome;
 extern int                failRegistration;

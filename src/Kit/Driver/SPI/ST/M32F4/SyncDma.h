@@ -39,11 +39,18 @@ namespace M32F4 {
     and remain valid for the driver's lifetime. Chip select is managed by
     the caller.
 
-    Configure an 8-bit, two-line master with CRC disabled. Both hdmatx and
-    hdmarx must be linked to initialized, dedicated DMA streams in normal mode,
-    byte alignment, memory increment enabled, peripheral increment disabled,
-    and FIFO disabled. Reads transmit zero dummy bytes using the receive buffer.
-    Buffers must be DMA-accessible (not STM32F4 CCM RAM) and valid until return.
+    Configure an 8-bit, two-line master with CRC disabled; start() fails if the
+    HAL handle is configured otherwise. Any NSS and TI mode setting is
+    supported. Both hdmatx and hdmarx must be linked to initialized, dedicated
+    DMA streams in normal mode, byte alignment, memory increment enabled,
+    peripheral increment disabled, and FIFO disabled. Reads transmit zero dummy
+    bytes using the receive buffer. Buffers must be DMA-accessible (not STM32F4
+    CCM RAM) and valid until return.
+
+    Writes run with the SPI error interrupt disabled (the undrained RX path
+    would otherwise raise an overrun interrupt per byte); a mode fault is still
+    detected by polling. A mode fault drops the peripheral out of master mode,
+    so the driver stops itself; re-initialize the HAL handle before restarting.
 
     The application must enable and forward the SPI IRQ to HAL_SPI_IRQHandler()
     and both DMA stream IRQs to HAL_DMA_IRQHandler(). All three IRQs must have
@@ -90,7 +97,7 @@ protected:
     /// Start a transfer and wait for completion.
     bool transfer( const void* txData, void* rxData, size_t numBytes ) noexcept;
 
-    /// Stop all buffer accesses; stop the driver if HAL abort fails.
+    /// Stop all buffer accesses; stop the driver if HAL abort fails or on a mode fault.
     void recover() noexcept;
 
     /// Install callbacks, rolling back partial registrations on failure.

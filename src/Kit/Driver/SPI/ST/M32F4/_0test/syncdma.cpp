@@ -72,6 +72,23 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         handle.hdmarx = &handle.rxDma;
         REQUIRE( driver.start() );
     }
+    SECTION( "start rejects unsupported SPI configurations" )
+    {
+        handle.Init.Mode = SPI_MODE_SLAVE;
+        REQUIRE_FALSE( driver.start() );
+        handle.Init.Mode      = SPI_MODE_MASTER;
+        handle.Init.Direction = SPI_DIRECTION_1LINE;
+        REQUIRE_FALSE( driver.start() );
+        handle.Init.Direction = SPI_DIRECTION_2LINES;
+        handle.Init.DataSize  = SPI_DATASIZE_16BIT;
+        REQUIRE_FALSE( driver.start() );
+        handle.Init.DataSize       = SPI_DATASIZE_8BIT;
+        handle.Init.CRCCalculation = SPI_CRCCALCULATION_ENABLE;
+        REQUIRE_FALSE( driver.start() );
+        REQUIRE( handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID] == nullptr );
+        handle.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+        REQUIRE( driver.start() );
+    }
     SECTION( "distinct instances route independently" )
     {
         SPI_HandleTypeDef other;
@@ -158,6 +175,36 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         outcome = Outcome::complete;
         REQUIRE( driver.read( data, sizeof( data ) ) );
     }
+    SECTION( "read timeout after TX DMA completion recovers without stopping" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::txCompleteHang;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 1 );
+        REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+        REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+        outcome = Outcome::complete;
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
+    SECTION( "mode fault stops the driver" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::modeFault;
+        SECTION( "write (polled flag)" )
+        {
+            REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+            REQUIRE_FALSE( __HAL_SPI_GET_FLAG( &handle, SPI_FLAG_MODF ) );
+        }
+        SECTION( "read (HAL error code)" )
+        {
+            REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        }
+        outcome = Outcome::complete;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( callCount == 1 );
+        REQUIRE( driver.start() );
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+    }
     SECTION( "companion DMA abort failure stops the driver" )
     {
         REQUIRE( driver.start() );
@@ -219,13 +266,19 @@ TEST_CASE( "SPI DMA completion wakes a caller blocked on a Kit semaphore" )
     {
         std::this_thread::yield();
     }
-    bool didEnter        = entered;
-    auto beforeInterrupt = caller.wait_for( std::chrono::milliseconds( 20 ) );
-    handle.State         = HAL_SPI_STATE_READY;
-    handle.interrupts    = 0;
+    bool didEnter = entered;
+    while ( ( handle.interrupts & SPI_IT_ERR ) && std::chrono::steady_clock::now() < deadline )
+    {
+        std::this_thread::yield();
+    }
+    bool errDisabledWhileWaiting = ( handle.interrupts & SPI_IT_ERR ) == 0;
+    auto beforeInterrupt         = caller.wait_for( std::chrono::milliseconds( 20 ) );
+    handle.State                 = HAL_SPI_STATE_READY;
+    handle.interrupts            = 0;
     handle.callbacks[HAL_SPI_TX_COMPLETE_CB_ID]( &handle );
     bool result = caller.get();
     REQUIRE( didEnter );
+    REQUIRE( errDisabledWhileWaiting );
     REQUIRE( beforeInterrupt == std::future_status::timeout );
     REQUIRE( result );
 }

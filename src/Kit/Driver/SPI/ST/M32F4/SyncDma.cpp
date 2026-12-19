@@ -18,6 +18,29 @@ namespace SPI {
 namespace ST {
 namespace M32F4 {
 
+namespace {
+
+bool isSupportedConfig( const SPI_HandleTypeDef* handle ) noexcept
+{
+    return handle->Init.Mode == SPI_MODE_MASTER &&
+           handle->Init.Direction == SPI_DIRECTION_2LINES &&
+           handle->Init.DataSize == SPI_DATASIZE_8BIT &&
+           handle->Init.CRCCalculation == SPI_CRCCALCULATION_DISABLE;
+}
+
+bool abortStream( DMA_HandleTypeDef* dma ) noexcept
+{
+    if ( HAL_DMA_GetState( dma ) != HAL_DMA_STATE_BUSY )
+    {
+        return true;
+    }
+
+    // NO_XFER: the stream completed between the state check and the abort.
+    return HAL_DMA_Abort( dma ) == HAL_OK || HAL_DMA_GetError( dma ) == HAL_DMA_ERROR_NO_XFER;
+}
+
+}  // end anonymous namespace
+
 SyncDmaBase::SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept
     : m_spiHandle( handle )
     , m_txCallback( txCallback )
@@ -34,7 +57,7 @@ SyncDmaBase::SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_Ca
 
 bool SyncDmaBase::start( void* ) noexcept
 {
-    if ( !m_spiHandle->hdmatx || !m_spiHandle->hdmarx )
+    if ( !m_spiHandle->hdmatx || !m_spiHandle->hdmarx || !isSupportedConfig( m_spiHandle ) )
     {
         return false;
     }
@@ -118,6 +141,17 @@ bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noex
         return false;
     }
 
+    // A write never drains RX, so OVR is raised for every byte and HAL services
+    // (and discards) each one in its IRQ handler. In master mode the only other
+    // SPI error source is MODF, which is polled after completion instead. The
+    // IRQ lock prevents a lost update with HAL ISRs that also modify CR2.
+    if ( !m_readPhase )
+    {
+        Bsp_disable_irqs();
+        __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_ERR );
+        Bsp_enable_irqs();
+    }
+
     // Wait for transfer completion or timeout.
     bool completed = true;
     if ( m_timeoutMs == UINT32_MAX )
@@ -143,7 +177,7 @@ bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noex
     }
 
     // Reset the HAL if the transfer was not successful.
-    if ( !m_success )
+    if ( !m_success || __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) )
     {
         recover();
         return false;
@@ -187,19 +221,30 @@ void SyncDmaBase::su_complete( bool success ) noexcept
 
 void SyncDmaBase::recover() noexcept
 {
+    Bsp_disable_irqs();
     __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_TXE | SPI_IT_RXNE | SPI_IT_ERR );
-    __HAL_SPI_DISABLE( m_spiHandle );
-    bool recovered = HAL_SPI_Abort( m_spiHandle ) == HAL_OK;
+    Bsp_enable_irqs();
 
-    // HAL's DMA-error path can clear SPI DMA requests without stopping the other stream.
-    if ( HAL_DMA_GetState( m_spiHandle->hdmatx ) == HAL_DMA_STATE_BUSY )
+    // A mode fault drops the peripheral out of master mode; only re-initializing
+    // the HAL handle restores it. HAL's IRQ handler reports it via the error
+    // code (reads); writes leave the flag set because ERRIE is disabled.
+    bool modeFault = __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) ||
+                     ( HAL_SPI_GetError( m_spiHandle ) & HAL_SPI_ERROR_MODF ) != 0;
+    if ( modeFault )
     {
-        recovered = ( HAL_DMA_Abort( m_spiHandle->hdmatx ) == HAL_OK ) && recovered;
+        __HAL_SPI_CLEAR_MODFFLAG( m_spiHandle );
     }
-    if ( HAL_DMA_GetState( m_spiHandle->hdmarx ) == HAL_DMA_STATE_BUSY )
-    {
-        recovered = ( HAL_DMA_Abort( m_spiHandle->hdmarx ) == HAL_OK ) && recovered;
-    }
+    __HAL_SPI_DISABLE( m_spiHandle );
+
+    // Stop the streams directly. HAL_SPI_Abort() selects streams by their SPI
+    // DMA request bits, which can be stale in both directions: a stream that
+    // already completed (e.g. TX during a read timeout) fails HAL_DMA_Abort()
+    // with NO_XFER, and HAL's DMA-error path clears the requests without
+    // stopping the companion stream.
+    bool recovered = abortStream( m_spiHandle->hdmatx );
+    recovered      = abortStream( m_spiHandle->hdmarx ) && recovered;
+    CLEAR_BIT( m_spiHandle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
+    recovered = ( HAL_SPI_Abort( m_spiHandle ) == HAL_OK ) && recovered && !modeFault;
     if ( !recovered )
     {
         stop();

@@ -12,6 +12,7 @@
 #include "Kit/System/Api.h"
 #include "Kit/System/Thread.h"
 #include "Kit/System/Trace.h"
+#include "Kit/System/FatalError.h"
 #include "Kit/Driver/SPI/ST/M32F4/Polled.h"
 #include "Kit/Driver/Dio/ST/M32F4/Output.h"
 #include "Kit/Driver/SPI/_0test/_hw_flash/test.h"
@@ -77,12 +78,30 @@ int main( void )
 
     // Start the drivers (caller responsibility).  The chip-select idles
     // de-asserted (logical false).
-    spiDriver->start();
+    if ( !spiDriver || !csPin )
+    {
+        FatalError::logRaw( Shutdown::eFAILURE, "SPI test driver allocation failed" );
+        return 1;
+    }
+    if ( !spiDriver->start() )
+    {
+        FatalError::logRaw( Shutdown::eFAILURE, "SPI driver start failed" );
+        return 1;
+    }
     static Kit::Driver::Dio::ST::M32F4::Output::StartArgs_T csStartArgs( false );
-    csPin->start( &csStartArgs );
+    if ( !csPin->start( &csStartArgs ) )
+    {
+        FatalError::logRaw( Shutdown::eFAILURE, "SPI chip-select start failed" );
+        return 1;
+    }
 
     // Create the test thread (caller responsibility)
     TestRunnable* testRunnable = new ( std::nothrow ) TestRunnable( *spiDriver, *csPin );
+    if ( !testRunnable )
+    {
+        FatalError::logRaw( Shutdown::eFAILURE, "SPI test runnable allocation failed" );
+        return 1;
+    }
     Thread::create( *testRunnable, "SpiTest" );
 
     // Start the scheduler (caller responsibility)

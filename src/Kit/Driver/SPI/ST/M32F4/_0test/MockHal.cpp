@@ -55,6 +55,11 @@ HAL_SPI_StateTypeDef HAL_SPI_GetState( SPI_HandleTypeDef* handle )
     return handle->State;
 }
 
+uint32_t HAL_SPI_GetError( SPI_HandleTypeDef* handle )
+{
+    return handle->ErrorCode;
+}
+
 HAL_StatusTypeDef HAL_SPI_RegisterCallback( SPI_HandleTypeDef* handle, HAL_SPI_CallbackIDTypeDef id, pSPI_CallbackTypeDef callback )
 {
     if ( id == failRegistration )
@@ -88,22 +93,30 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
         }
     }
     handle->State      = HAL_SPI_STATE_BUSY;
+    handle->ErrorCode  = HAL_SPI_ERROR_NONE;
     handle->interrupts = SPI_IT_ERR;
     handle->enabled    = true;
     if ( rx )
     {
         handle->hdmarx->State = HAL_DMA_STATE_BUSY;
-        handle->rxDmaRequest  = true;
+        handle->Instance->CR2 |= SPI_CR2_RXDMAEN;
         if ( outcome == Outcome::partialStartFailure )
         {
             return HAL_ERROR;
         }
     }
     handle->hdmatx->State = HAL_DMA_STATE_BUSY;
-    handle->txDmaRequest  = true;
-    entered               = true;
+    handle->Instance->CR2 |= SPI_CR2_TXDMAEN;
+    entered = true;
     if ( outcome == Outcome::hang )
     {
+        return HAL_OK;
+    }
+    if ( outcome == Outcome::txCompleteHang )
+    {
+        // A read stalls after its TX stream completes; HAL leaves TXDMAEN set
+        // until the RX stream completes.
+        handle->hdmatx->State = HAL_DMA_STATE_READY;
         return HAL_OK;
     }
     if ( outcome == Outcome::foreignEvent )
@@ -127,18 +140,32 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
         // HAL can report an RX DMA error after clearing both peripheral requests,
         // leaving the TX stream busy and invisible to HAL_SPI_Abort.
         handle->hdmarx->State = HAL_DMA_STATE_READY;
-        handle->rxDmaRequest = handle->txDmaRequest = false;
+        CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
     else if ( outcome == Outcome::error )
     {
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
-    else
+    else if ( outcome == Outcome::modeFault && rx )
     {
+        // ERRIE is enabled for reads: HAL clears MODF, records it, and aborts.
+        handle->ErrorCode     = HAL_SPI_ERROR_MODF;
         handle->hdmatx->State = HAL_DMA_STATE_READY;
         handle->hdmarx->State = HAL_DMA_STATE_READY;
-        handle->rxDmaRequest = handle->txDmaRequest = false;
+        CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
+        handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
+    }
+    else
+    {
+        if ( outcome == Outcome::modeFault )
+        {
+            // ERRIE is disabled for writes, so HAL never observes the fault.
+            handle->Instance->SR |= SPI_FLAG_MODF;
+        }
+        handle->hdmatx->State = HAL_DMA_STATE_READY;
+        handle->hdmarx->State = HAL_DMA_STATE_READY;
+        CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
         if ( rx )
         {
             std::memset( rx, 0xA5, size );
@@ -164,17 +191,21 @@ HAL_StatusTypeDef HAL_SPI_Abort( SPI_HandleTypeDef* handle )
 {
     ++abortCount;
     abortWasQuiesced = handle->interrupts == 0 && !handle->enabled;
-    if ( handle->txDmaRequest )
+
+    // Like HAL, abort the streams selected by the SPI DMA request bits.
+    bool dmaFailed = false;
+    if ( handle->Instance->CR2 & SPI_CR2_TXDMAEN )
     {
-        handle->hdmatx->State = HAL_DMA_STATE_READY;
+        dmaFailed = HAL_DMA_Abort( handle->hdmatx ) != HAL_OK;
     }
-    if ( handle->rxDmaRequest )
+    if ( handle->Instance->CR2 & SPI_CR2_RXDMAEN )
     {
-        handle->hdmarx->State = HAL_DMA_STATE_READY;
+        dmaFailed = HAL_DMA_Abort( handle->hdmarx ) != HAL_OK || dmaFailed;
     }
-    handle->rxDmaRequest = handle->txDmaRequest = false;
-    handle->State                               = HAL_SPI_STATE_READY;
-    return failAbort ? HAL_ERROR : HAL_OK;
+    CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
+    handle->State     = HAL_SPI_STATE_READY;
+    handle->ErrorCode = HAL_SPI_ERROR_NONE;
+    return failAbort || dmaFailed ? HAL_ERROR : HAL_OK;
 }
 
 HAL_DMA_StateTypeDef HAL_DMA_GetState( DMA_HandleTypeDef* handle )
@@ -182,11 +213,26 @@ HAL_DMA_StateTypeDef HAL_DMA_GetState( DMA_HandleTypeDef* handle )
     return handle->State;
 }
 
+uint32_t HAL_DMA_GetError( DMA_HandleTypeDef* handle )
+{
+    return handle->ErrorCode;
+}
+
 HAL_StatusTypeDef HAL_DMA_Abort( DMA_HandleTypeDef* handle )
 {
     ++dmaAbortCount;
+    if ( handle->State != HAL_DMA_STATE_BUSY )
+    {
+        handle->ErrorCode = HAL_DMA_ERROR_NO_XFER;
+        return HAL_ERROR;
+    }
     handle->State = HAL_DMA_STATE_READY;
-    return failDmaAbort ? HAL_ERROR : HAL_OK;
+    if ( failDmaAbort )
+    {
+        handle->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
+        return HAL_ERROR;
+    }
+    return HAL_OK;
 }
 
 HAL_StatusTypeDef HAL_SPI_Transmit( SPI_HandleTypeDef* handle, const uint8_t* data, uint16_t size, uint32_t timeout )

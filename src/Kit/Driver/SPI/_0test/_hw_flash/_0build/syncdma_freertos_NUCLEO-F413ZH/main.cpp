@@ -96,6 +96,11 @@ int main( void )
 
     // Create the test thread (caller responsibility)
     TestRunnable* testRunnable = new ( std::nothrow ) TestRunnable( *spiDriver, *csPin );
+    if ( !testRunnable )
+    {
+        FatalError::logRaw( Shutdown::eFAILURE, "SPI test runnable allocation failed" );
+        return 1;
+    }
     Thread::create( *testRunnable, "SpiTest" );
 
     // Start the scheduler (caller responsibility)
