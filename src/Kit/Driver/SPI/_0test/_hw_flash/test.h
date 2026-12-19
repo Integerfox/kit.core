@@ -35,7 +35,7 @@
 
     Define OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_ADDRESS in kit_config.h to an
     explicitly reserved, 4096-byte-aligned sector address.
-    
+
     OPTION_KIT_DRIVER_SPI_HW_TEST_FLASH_REGION_SIZE defaults to 4096 bytes;
     larger regions must also be sector-aligned. Only the first sector is used.
     The region must fit in the actual chip AND below the 16-MiB address limit.
