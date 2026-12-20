@@ -48,12 +48,12 @@
 /// Generic API
 #define Bsp_nop_MAP() __asm( "nop" )
 
-/** Generic API. This method only applies when there is actual RTOS -->in theory
-    this should be mapped to a NOP.  However as a 'CHEAT' to get
-    around "unused variable" warnings - we increment the passed in
-    variable.
+/** Generic API. This method only applies when there is actual RTOS --> mapped
+    to a NOP. The argument is evaluated exactly once and discarded, so callers
+    may pass any int expression (e.g. su_signal() directly) without "unused
+    variable" warnings.
  */
-#define Bsp_yield_on_exit_MAP( r ) r++
+#define Bsp_yield_on_exit_MAP( r ) ( (void)( r ) )
 
 /// Generic API
 #define Bsp_disable_irqs_MAP() \

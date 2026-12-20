@@ -178,6 +178,18 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         outcome = Outcome::complete;
         REQUIRE( driver.read( data, sizeof( data ) ) );
     }
+    SECTION( "error reported after completion fails the transfer and recovers" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::completeThenError;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 1 );
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( abortCount == 2 );
+        outcome = Outcome::complete;
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
     SECTION( "read timeout after TX DMA completion recovers without stopping" )
     {
         REQUIRE( driver.start() );

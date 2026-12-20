@@ -185,6 +185,13 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
         auto callback = handle->callbacks[rx ? HAL_SPI_RX_COMPLETE_CB_ID : HAL_SPI_TX_COMPLETE_CB_ID];
         callback( handle );
         callback( handle );
+        if ( outcome == Outcome::completeThenError )
+        {
+            // TC and TE pending together: HAL_DMA_IRQHandler runs the completion
+            // path first, then SPI_DMAError records the error and reports it.
+            handle->ErrorCode |= HAL_SPI_ERROR_DMA;
+            handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
+        }
     }
     return HAL_OK;
 }

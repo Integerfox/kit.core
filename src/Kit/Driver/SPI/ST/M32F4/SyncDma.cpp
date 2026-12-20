@@ -181,8 +181,12 @@ bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noex
         m_completion.wait();
     }
 
-    // Reset the HAL if the transfer was not successful.
-    if ( !m_success || __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) )
+    // Reset the HAL if the transfer was not successful. HAL's DMA IRQ handler
+    // runs the completion callback before the error callback when TC and TE
+    // are pending together, so the ignored error is only visible in the HAL
+    // error code (HAL resets it when each transfer starts).
+    if ( !m_success || HAL_SPI_GetError( m_spiHandle ) != HAL_SPI_ERROR_NONE ||
+         __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) )
     {
         recover();
         return false;

@@ -37,6 +37,7 @@
 #define SPI_FLAG_MODF                        1u
 #define HAL_SPI_ERROR_NONE                   0u
 #define HAL_SPI_ERROR_MODF                   1u
+#define HAL_SPI_ERROR_DMA                    2u
 #define HAL_DMA_ERROR_NONE                   0u
 #define HAL_DMA_ERROR_TIMEOUT                1u
 #define HAL_DMA_ERROR_NO_XFER                2u
@@ -132,7 +133,8 @@ enum class Outcome
     dmaError,
     txCompleteHang,
     modeFault,
-    modeFaultStall
+    modeFaultStall,
+    completeThenError
 };
 extern Outcome            outcome;
 extern int                failRegistration;
