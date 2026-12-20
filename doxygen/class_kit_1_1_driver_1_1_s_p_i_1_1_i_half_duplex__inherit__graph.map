@@ -1,9 +1,13 @@
 <map id="Kit::Driver::SPI::IHalfDuplex" name="Kit::Driver::SPI::IHalfDuplex">
-<area shape="rect" id="Node000001" title="This class defines the interface for a platform independent half&#45;duplex SPI driver." alt="" coords="46,81,247,109"/>
-<area shape="rect" id="Node000004" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_polled.html" title="Concrete half&#45;duplex SPI driver for the STM32F4 HAL using polling mode." alt="" coords="77,157,216,201"/>
-<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="148,123,149,157,144,155,145,127"/>
-<area shape="rect" id="Node000002" href="$class_kit_1_1_driver_1_1_i_start.html" title="This abstract class defines the method for starting a driver." alt="" coords="5,5,136,33"/>
-<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="95,41,136,80,130,81,94,47"/>
-<area shape="rect" id="Node000003" href="$class_kit_1_1_driver_1_1_i_stop.html" title="This abstract class defines a stop operation that is intended to stop and/or shutdown a driver." alt="" coords="160,5,288,33"/>
-<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="201,42,162,83,158,79,197,46"/>
+<area shape="rect" id="Node000001" title="This class defines the interface for a platform independent half&#45;duplex SPI driver." alt="" coords="66,81,266,109"/>
+<area shape="rect" id="Node000004" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_polled.html" title="Concrete half&#45;duplex SPI driver for the STM32F4 HAL using polling mode." alt="" coords="5,157,145,201"/>
+<area shape="poly" id="edge3_Node000001_Node000004" title=" " alt="" coords="138,122,101,158,97,154,141,117"/>
+<area shape="rect" id="Node000005" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma_base.html" title="Synchronous, DMA&#45;based implementation of IHalfDuplex." alt="" coords="169,157,344,201"/>
+<area shape="poly" id="edge4_Node000001_Node000005" title=" " alt="" coords="192,117,235,156,230,156,191,122"/>
+<area shape="rect" id="Node000002" href="$class_kit_1_1_driver_1_1_i_start.html" title="This abstract class defines the method for starting a driver." alt="" coords="24,5,155,33"/>
+<area shape="poly" id="edge1_Node000001_Node000002" title=" " alt="" coords="114,41,155,80,150,81,114,47"/>
+<area shape="rect" id="Node000003" href="$class_kit_1_1_driver_1_1_i_stop.html" title="This abstract class defines a stop operation that is intended to stop and/or shutdown a driver." alt="" coords="179,5,307,33"/>
+<area shape="poly" id="edge2_Node000001_Node000003" title=" " alt="" coords="216,46,181,82,177,79,220,42"/>
+<area shape="rect" id="Node000006" href="$class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma.html" title="Use a distinct INSTANCE for each concurrently started driver, e.g." alt="" coords="137,249,376,294"/>
+<area shape="poly" id="edge5_Node000005_Node000006" title=" " alt="" coords="258,215,259,251,254,248,254,219"/>
 </map>

@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 460-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -98,12 +98,12 @@ $(function() {
 <div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span><span class="comment">/// Generic API</span></div>
 <div class="line"><a id="l00049" name="l00049"></a><span class="lineno"><a class="line" href="_bsp_2_r_pi_2baremetal__arm__pico2w_2_api_8h.html#af74c8d3148f8317ac3a8aa1e441ed061">   49</a></span><span class="comment"></span><span class="preprocessor">#define Bsp_nop_MAP() __asm( &quot;nop&quot; )</span></div>
 <div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment"></span> </div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">/** Generic API. This method only applies when there is actual RTOS --&gt;in theory</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">    this should be mapped to a NOP.  However as a &#39;CHEAT&#39; to get</span></div>
-<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">    around &quot;unused variable&quot; warnings - we increment the passed in</span></div>
-<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">    variable.</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">/** Generic API. This method only applies when there is actual RTOS --&gt; mapped</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">    to a NOP. The argument is evaluated exactly once and discarded, so callers</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno">   53</span><span class="comment">    may pass any int expression (e.g. su_signal() directly) without &quot;unused</span></div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span><span class="comment">    variable&quot; warnings.</span></div>
 <div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span><span class="comment"> */</span></div>
-<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="_bsp_2_r_pi_2baremetal__arm__pico2w_2_api_8h.html#a3ce6dae6bbf15af162eb365e227cf437">   56</a></span><span class="preprocessor">#define Bsp_yield_on_exit_MAP( r ) r++</span></div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno"><a class="line" href="_bsp_2_r_pi_2baremetal__arm__pico2w_2_api_8h.html#a3ce6dae6bbf15af162eb365e227cf437">   56</a></span><span class="preprocessor">#define Bsp_yield_on_exit_MAP( r ) ( (void)( r ) )</span></div>
 <div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span><span class="comment"></span> </div>
 <div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span><span class="comment">/// Generic API</span></div>
 <div class="line"><a id="l00059" name="l00059"></a><span class="lineno"><a class="line" href="_bsp_2_r_pi_2baremetal__arm__pico2w_2_api_8h.html#a0196bced3108fdcd983e917ffd15f325">   59</a></span><span class="comment"></span><span class="preprocessor">#define Bsp_disable_irqs_MAP() \</span></div>
@@ -190,7 +190,7 @@ $(function() {
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Dec 7 2026 15:06:30 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

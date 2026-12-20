@@ -1,0 +1,414 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+
+<html lang="en">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <title>LCOV - .coverage.info - Driver/SPI/ST/M32F4/SyncDma.cpp</title>
+  <link rel="stylesheet" type="text/css" href="../../../../gcov.css">
+</head>
+
+<body>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="title">LCOV - code coverage report</td></tr>
+            <tr><td class="ruler"><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+
+            <tr>
+              <td width="100%">
+                <table cellpadding=1 border=0 width="100%">
+          <tr>
+            <td width="10%" class="headerItem">Current view:</td>
+            <td width="10%" class="headerValue"><a href="../../../../index.html" title="Click to go to top-level">top level</a> - <a href="index.html" title="Click to go to directory Driver/SPI/ST/M32F4">Driver/SPI/ST/M32F4</a> - SyncDma.cpp</td>
+            <td width="5%"></td>
+            <td width="5%"></td>
+            <td width="5%" class="headerCovTableHead">Coverage</td>
+            <td width="5%" class="headerCovTableHead" title="Covered + Uncovered code">Total</td>
+            <td width="5%" class="headerCovTableHead" title="Exercised code only">Hit</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test:</td>
+            <td class="headerValue">.coverage.info</td>
+            <td></td>
+            <td class="headerItem">Lines:</td>
+            <td class="headerCovTableEntryHi">99.3&nbsp;%</td>
+            <td class="headerCovTableEntry">139</td>
+            <td class="headerCovTableEntry">138</td>
+          </tr>
+          <tr>
+            <td class="headerItem">Test Date:</td>
+            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td></td>
+            <td class="headerItem">Branches:</td>
+            <td class="headerCovTableEntryHi">96.4&nbsp;%</td>
+            <td class="headerCovTableEntry">112</td>
+            <td class="headerCovTableEntry">108</td>
+          </tr>
+                  <tr><td><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr><td class="ruler"><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+          </table>
+
+          <table cellpadding=0 cellspacing=0 border=0>
+            <tr>
+              <td><br></td>
+            </tr>
+            <tr>
+              <td>
+<pre class="sourceHeading">             Branch data     Line data    Source code</pre>
+<pre class="source">
+<span id="L1"><span class="lineNum">       1</span>                 :             : /*------------------------------------------------------------------------------</span>
+<span id="L2"><span class="lineNum">       2</span>                 :             :  * Copyright Integer Fox Authors</span>
+<span id="L3"><span class="lineNum">       3</span>                 :             :  *</span>
+<span id="L4"><span class="lineNum">       4</span>                 :             :  * Distributed under the BSD 3 Clause License. See the license agreement at:</span>
+<span id="L5"><span class="lineNum">       5</span>                 :             :  * https://github.com/Integerfox/kit.core/blob/main/LICENSE</span>
+<span id="L6"><span class="lineNum">       6</span>                 :             :  *</span>
+<span id="L7"><span class="lineNum">       7</span>                 :             :  * Redistributions of the source code must retain the above copyright notice.</span>
+<span id="L8"><span class="lineNum">       8</span>                 :             :  *----------------------------------------------------------------------------*/</span>
+<span id="L9"><span class="lineNum">       9</span>                 :             : /** @file */</span>
+<span id="L10"><span class="lineNum">      10</span>                 :             : </span>
+<span id="L11"><span class="lineNum">      11</span>                 :             : #include &quot;SyncDma.h&quot;</span>
+<span id="L12"><span class="lineNum">      12</span>                 :             : #include &quot;Kit/System/Assert.h&quot;</span>
+<span id="L13"><span class="lineNum">      13</span>                 :             : #include &lt;cstring&gt;</span>
+<span id="L14"><span class="lineNum">      14</span>                 :             : </span>
+<span id="L15"><span class="lineNum">      15</span>                 :             : namespace Kit {</span>
+<span id="L16"><span class="lineNum">      16</span>                 :             : namespace Driver {</span>
+<span id="L17"><span class="lineNum">      17</span>                 :             : namespace SPI {</span>
+<span id="L18"><span class="lineNum">      18</span>                 :             : namespace ST {</span>
+<span id="L19"><span class="lineNum">      19</span>                 :             : namespace M32F4 {</span>
+<span id="L20"><span class="lineNum">      20</span>                 :             : </span>
+<span id="L21"><span class="lineNum">      21</span>                 :             : namespace {</span>
+<span id="L22"><span class="lineNum">      22</span>                 :             : </span>
+<span id="L23"><span class="lineNum">      23</span>                 :<span class="tlaGNC">          52 : bool isSupportedConfig( const SPI_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L24"><span class="lineNum">      24</span>                 :             : {</span>
+<span id="L25"><span class="lineNum">      25</span>                 :             :     // CR1.MSTR is cleared by hardware on a mode fault and only restored by HAL_SPI_Init().</span>
+<span id="L26"><span class="lineNum">      26</span>                 :<span class="tlaGNC">         103 :     return handle-&gt;Init.Mode == SPI_MODE_MASTER &amp;&amp;</span></span>
+<span id="L27"><span class="lineNum">      27</span>         [<span class="tlaGBC" title="Branch 0 was taken 50 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">          51 :            handle-&gt;Init.Direction == SPI_DIRECTION_2LINES &amp;&amp;</span></span>
+<span id="L28"><span class="lineNum">      28</span>         [<span class="tlaGBC" title="Branch 0 was taken 49 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">          50 :            handle-&gt;Init.DataSize == SPI_DATASIZE_8BIT &amp;&amp;</span></span>
+<span id="L29"><span class="lineNum">      29</span>   [<span class="tlaGBC" title="Branch 0 was taken 51 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 48 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1 time"> + </span>]:<span class="tlaGNC">         151 :            handle-&gt;Init.CRCCalculation == SPI_CRCCALCULATION_DISABLE &amp;&amp;</span></span>
+<span id="L30"><span class="lineNum">      30</span>         [<span class="tlaGBC" title="Branch 0 was taken 43 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span>]:<span class="tlaGNC">         100 :            ( handle-&gt;Instance-&gt;CR1 &amp; SPI_CR1_MSTR ) != 0;</span></span>
+<span id="L31"><span class="lineNum">      31</span>                 :             : }</span>
+<span id="L32"><span class="lineNum">      32</span>                 :             : </span>
+<span id="L33"><span class="lineNum">      33</span>                 :<span class="tlaGNC">         133 : bool isStreamEnabled( const DMA_HandleTypeDef* dma ) noexcept</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :             : {</span>
+<span id="L35"><span class="lineNum">      35</span>                 :<span class="tlaGNC">         133 :     return ( dma-&gt;Instance-&gt;CR &amp; DMA_SxCR_EN ) != 0;</span></span>
+<span id="L36"><span class="lineNum">      36</span>                 :             : }</span>
+<span id="L37"><span class="lineNum">      37</span>                 :             : </span>
+<span id="L38"><span class="lineNum">      38</span>                 :             : /// Same bound as HAL_DMA_Abort()</span>
+<span id="L39"><span class="lineNum">      39</span>                 :             : constexpr uint32_t DMA_STOP_TIMEOUT_MS = 5;</span>
+<span id="L40"><span class="lineNum">      40</span>                 :             : </span>
+<span id="L41"><span class="lineNum">      41</span>                 :             : /** Returns true once the stream can no longer access memory. The hardware</span>
+<span id="L42"><span class="lineNum">      42</span>                 :             :     enable bit is authoritative: HAL's SPI error ISR aborts the streams with</span>
+<span id="L43"><span class="lineNum">      43</span>                 :             :     HAL_DMA_Abort_IT(), which leaves them in the ABORT state (possibly still</span>
+<span id="L44"><span class="lineNum">      44</span>                 :             :     enabled) until each stream's IRQ runs.</span>
+<span id="L45"><span class="lineNum">      45</span>                 :             :  */</span>
+<span id="L46"><span class="lineNum">      46</span>                 :<span class="tlaGNC">          44 : bool quiesceStream( DMA_HandleTypeDef* dma ) noexcept</span></span>
+<span id="L47"><span class="lineNum">      47</span>                 :             : {</span>
+<span id="L48"><span class="lineNum">      48</span>                 :             :     // NO_XFER: the stream completed between the state check and the abort.</span>
+<span id="L49"><span class="lineNum">      49</span>                 :<span class="tlaGNC">          44 :     if ( HAL_DMA_GetState( dma ) == HAL_DMA_STATE_BUSY &amp;&amp;</span></span>
+<span id="L50"><span class="lineNum">      50</span>   [<span class="tlaGBC" title="Branch 0 was taken 19 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 25 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 17 times"> + </span> :<span class="tlaGNC">          46 :          HAL_DMA_Abort( dma ) != HAL_OK &amp;&amp;</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 5 was taken 43 times"> + </span>]
+<span id="L51"><span class="lineNum">      51</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :          HAL_DMA_GetError( dma ) != HAL_DMA_ERROR_NO_XFER )</span></span>
+<span id="L52"><span class="lineNum">      52</span>                 :             :     {</span>
+<span id="L53"><span class="lineNum">      53</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L54"><span class="lineNum">      54</span>                 :             :     }</span>
+<span id="L55"><span class="lineNum">      55</span>                 :             : </span>
+<span id="L56"><span class="lineNum">      56</span>         [<span class="tlaGBC" title="Branch 0 was taken 42 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">          43 :     __HAL_DMA_DISABLE( dma );</span></span>
+<span id="L57"><span class="lineNum">      57</span>                 :<span class="tlaGNC">          43 :     uint32_t start = HAL_GetTick();</span></span>
+<span id="L58"><span class="lineNum">      58</span>         [<span class="tlaGBC" title="Branch 0 was taken 6 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 42 times"> + </span>]:<span class="tlaGNC">          48 :     while ( isStreamEnabled( dma ) )</span></span>
+<span id="L59"><span class="lineNum">      59</span>                 :             :     {</span>
+<span id="L60"><span class="lineNum">      60</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 5 times"> + </span>]:<span class="tlaGNC">           6 :         if ( HAL_GetTick() - start &gt; DMA_STOP_TIMEOUT_MS )</span></span>
+<span id="L61"><span class="lineNum">      61</span>                 :             :         {</span>
+<span id="L62"><span class="lineNum">      62</span>                 :<span class="tlaGNC">           1 :             return false;</span></span>
+<span id="L63"><span class="lineNum">      63</span>                 :             :         }</span>
+<span id="L64"><span class="lineNum">      64</span>                 :             :     }</span>
+<span id="L65"><span class="lineNum">      65</span>                 :             : </span>
+<span id="L66"><span class="lineNum">      66</span>                 :             :     // Finish an interrupt-driven abort here, as HAL_DMA_IRQHandler()'s ABORT</span>
+<span id="L67"><span class="lineNum">      67</span>                 :             :     // branch would, so its deferred abort callback (HAL's SPI_DMAAbortOnError)</span>
+<span id="L68"><span class="lineNum">      68</span>                 :             :     // cannot reach a later transfer. HAL_DMA_Start_IT() took the stream lock;</span>
+<span id="L69"><span class="lineNum">      69</span>                 :             :     // only that branch releases it, so it must be released here too.</span>
+<span id="L70"><span class="lineNum">      70</span>                 :             :     Bsp_disable_irqs();</span>
+<span id="L71"><span class="lineNum">      71</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 41 times"> + </span>]:<span class="tlaGNC">          42 :     if ( dma-&gt;State == HAL_DMA_STATE_ABORT )</span></span>
+<span id="L72"><span class="lineNum">      72</span>                 :             :     {</span>
+<span id="L73"><span class="lineNum">      73</span>                 :<span class="tlaGNC">           1 :         dma-&gt;XferAbortCallback = nullptr;</span></span>
+<span id="L74"><span class="lineNum">      74</span>                 :<span class="tlaGNC">           1 :         __HAL_DMA_CLEAR_FLAG( dma, __HAL_DMA_GET_TC_FLAG_INDEX( dma ) | __HAL_DMA_GET_HT_FLAG_INDEX( dma ) | __HAL_DMA_GET_TE_FLAG_INDEX( dma ) | __HAL_DMA_GET_FE_FLAG_INDEX( dma ) | __HAL_DMA_GET_DME_FLAG_INDEX( dma ) );</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :<span class="tlaGNC">           1 :         dma-&gt;State = HAL_DMA_STATE_READY;</span></span>
+<span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaGNC">           1 :         __HAL_UNLOCK( dma );</span></span>
+<span id="L77"><span class="lineNum">      77</span>                 :             :     }</span>
+<span id="L78"><span class="lineNum">      78</span>                 :             :     Bsp_enable_irqs();</span>
+<span id="L79"><span class="lineNum">      79</span>                 :<span class="tlaGNC">          42 :     return true;</span></span>
+<span id="L80"><span class="lineNum">      80</span>                 :             : }</span>
+<span id="L81"><span class="lineNum">      81</span>                 :             : </span>
+<span id="L82"><span class="lineNum">      82</span>                 :             : // Mirrors HAL's (static) SPI_DMAError(): report through the SPI error</span>
+<span id="L83"><span class="lineNum">      83</span>                 :             : // callback, which routes to the owning driver instance.</span>
+<span id="L84"><span class="lineNum">      84</span>                 :<span class="tlaGNC">           1 : void su_txDmaError( DMA_HandleTypeDef* dma ) noexcept</span></span>
+<span id="L85"><span class="lineNum">      85</span>                 :             : {</span>
+<span id="L86"><span class="lineNum">      86</span>                 :<span class="tlaGNC">           1 :     SPI_HandleTypeDef* spi = static_cast&lt;SPI_HandleTypeDef*&gt;( dma-&gt;Parent );</span></span>
+<span id="L87"><span class="lineNum">      87</span>                 :<span class="tlaGNC">           1 :     CLEAR_BIT( spi-&gt;Instance-&gt;CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );</span></span>
+<span id="L88"><span class="lineNum">      88</span>                 :<span class="tlaGNC">           1 :     SET_BIT( spi-&gt;ErrorCode, HAL_SPI_ERROR_DMA );</span></span>
+<span id="L89"><span class="lineNum">      89</span>                 :<span class="tlaGNC">           1 :     spi-&gt;State = HAL_SPI_STATE_READY;</span></span>
+<span id="L90"><span class="lineNum">      90</span>                 :<span class="tlaGNC">           1 :     spi-&gt;ErrorCallback( spi );</span></span>
+<span id="L91"><span class="lineNum">      91</span>                 :<span class="tlaGNC">           1 : }</span></span>
+<span id="L92"><span class="lineNum">      92</span>                 :             : </span>
+<span id="L93"><span class="lineNum">      93</span>                 :             : }  // end anonymous namespace</span>
+<span id="L94"><span class="lineNum">      94</span>                 :             : </span>
+<span id="L95"><span class="lineNum">      95</span>                 :<span class="tlaGNC">          32 : SyncDmaBase::SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept</span></span>
+<span id="L96"><span class="lineNum">      96</span>                 :<span class="tlaGNC">          32 :     : m_spiHandle( handle )</span></span>
+<span id="L97"><span class="lineNum">      97</span>                 :<span class="tlaGNC">          32 :     , m_txCallback( txCallback )</span></span>
+<span id="L98"><span class="lineNum">      98</span>                 :<span class="tlaGNC">          32 :     , m_rxCallback( rxCallback )</span></span>
+<span id="L99"><span class="lineNum">      99</span>                 :<span class="tlaGNC">          32 :     , m_errorCallback( errorCallback )</span></span>
+<span id="L100"><span class="lineNum">     100</span>                 :<span class="tlaGNC">          32 :     , m_timeoutMs( timeoutMs )</span></span>
+<span id="L101"><span class="lineNum">     101</span>                 :<span class="tlaGNC">          32 :     , m_started( false )</span></span>
+<span id="L102"><span class="lineNum">     102</span>                 :<span class="tlaGNC">          32 :     , m_readPhase( false )</span></span>
+<span id="L103"><span class="lineNum">     103</span>                 :<span class="tlaGNC">          32 :     , m_pending( false )</span></span>
+<span id="L104"><span class="lineNum">     104</span>                 :<span class="tlaGNC">          64 :     , m_success( false )</span></span>
+<span id="L105"><span class="lineNum">     105</span>                 :             : {</span>
+<span id="L106"><span class="lineNum">     106</span>                 :             :     KIT_SYSTEM_ASSERT( handle != nullptr );</span>
+<span id="L107"><span class="lineNum">     107</span>                 :<span class="tlaGNC">          32 : }</span></span>
+<span id="L108"><span class="lineNum">     108</span>                 :             : </span>
+<span id="L109"><span class="lineNum">     109</span>                 :<span class="tlaGNC">          54 : bool SyncDmaBase::start( void* ) noexcept</span></span>
+<span id="L110"><span class="lineNum">     110</span>                 :             : {</span>
+<span id="L111"><span class="lineNum">     111</span>                 :             :     // A stream left enabled by a failed recovery may still access a previous</span>
+<span id="L112"><span class="lineNum">     112</span>                 :             :     // caller's buffer.</span>
+<span id="L113"><span class="lineNum">     113</span>   [<span class="tlaGBC" title="Branch 0 was taken 52 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 43 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 9 times"> + </span> :<span class="tlaGNC">          96 :     if ( !m_spiHandle-&gt;hdmatx || !m_spiHandle-&gt;hdmarx || !isSupportedConfig( m_spiHandle ) ||</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 42 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 1 time"> + </span>]
+<span id="L114"><span class="lineNum">     114</span>   [<span class="tlaGBC" title="Branch 0 was taken 53 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaUNC" title="Branch 2 was not taken"> - </span><span class="tlaGBC" title="Branch 3 was taken 42 times"> + </span> :<span class="tlaGNC">         150 :          isStreamEnabled( m_spiHandle-&gt;hdmatx ) || isStreamEnabled( m_spiHandle-&gt;hdmarx ) )</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 12 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 42 times"> + </span>]
+<span id="L115"><span class="lineNum">     115</span>                 :             :     {</span>
+<span id="L116"><span class="lineNum">     116</span>                 :<span class="tlaGNC">          12 :         return false;</span></span>
+<span id="L117"><span class="lineNum">     117</span>                 :             :     }</span>
+<span id="L118"><span class="lineNum">     118</span>                 :<span class="tlaGNC">          42 :     m_started = registerCallbacks();</span></span>
+<span id="L119"><span class="lineNum">     119</span>                 :<span class="tlaGNC">          42 :     return m_started;</span></span>
+<span id="L120"><span class="lineNum">     120</span>                 :             : }</span>
+<span id="L121"><span class="lineNum">     121</span>                 :             : </span>
+<span id="L122"><span class="lineNum">     122</span>                 :<span class="tlaGNC">          39 : void SyncDmaBase::stop() noexcept</span></span>
+<span id="L123"><span class="lineNum">     123</span>                 :             : {</span>
+<span id="L124"><span class="lineNum">     124</span>                 :<span class="tlaGNC">          39 :     unregisterCallbacks();</span></span>
+<span id="L125"><span class="lineNum">     125</span>                 :<span class="tlaGNC">          39 :     m_started = false;</span></span>
+<span id="L126"><span class="lineNum">     126</span>                 :<span class="tlaGNC">          39 : }</span></span>
+<span id="L127"><span class="lineNum">     127</span>                 :             : </span>
+<span id="L128"><span class="lineNum">     128</span>                 :<span class="tlaGNC">          42 : bool SyncDmaBase::registerCallbacks() noexcept</span></span>
+<span id="L129"><span class="lineNum">     129</span>                 :             : {</span>
+<span id="L130"><span class="lineNum">     130</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 41 times"> + </span>]:<span class="tlaGNC">          42 :     if ( HAL_SPI_RegisterCallback( m_spiHandle, HAL_SPI_TX_COMPLETE_CB_ID, m_txCallback ) != HAL_OK )</span></span>
+<span id="L131"><span class="lineNum">     131</span>                 :             :     {</span>
+<span id="L132"><span class="lineNum">     132</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L133"><span class="lineNum">     133</span>                 :             :     }</span>
+<span id="L134"><span class="lineNum">     134</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 40 times"> + </span>]:<span class="tlaGNC">          41 :     if ( HAL_SPI_RegisterCallback( m_spiHandle, HAL_SPI_RX_COMPLETE_CB_ID, m_rxCallback ) != HAL_OK )</span></span>
+<span id="L135"><span class="lineNum">     135</span>                 :             :     {</span>
+<span id="L136"><span class="lineNum">     136</span>                 :<span class="tlaGNC">           1 :         HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_TX_COMPLETE_CB_ID );</span></span>
+<span id="L137"><span class="lineNum">     137</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L138"><span class="lineNum">     138</span>                 :             :     }</span>
+<span id="L139"><span class="lineNum">     139</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 39 times"> + </span>]:<span class="tlaGNC">          40 :     if ( HAL_SPI_RegisterCallback( m_spiHandle, HAL_SPI_ERROR_CB_ID, m_errorCallback ) != HAL_OK )</span></span>
+<span id="L140"><span class="lineNum">     140</span>                 :             :     {</span>
+<span id="L141"><span class="lineNum">     141</span>                 :<span class="tlaGNC">           1 :         HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_RX_COMPLETE_CB_ID );</span></span>
+<span id="L142"><span class="lineNum">     142</span>                 :<span class="tlaGNC">           1 :         HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_TX_COMPLETE_CB_ID );</span></span>
+<span id="L143"><span class="lineNum">     143</span>                 :<span class="tlaGNC">           1 :         return false;</span></span>
+<span id="L144"><span class="lineNum">     144</span>                 :             :     }</span>
+<span id="L145"><span class="lineNum">     145</span>                 :<span class="tlaGNC">          39 :     return true;</span></span>
+<span id="L146"><span class="lineNum">     146</span>                 :             : }</span>
+<span id="L147"><span class="lineNum">     147</span>                 :             : </span>
+<span id="L148"><span class="lineNum">     148</span>                 :<span class="tlaGNC">          39 : void SyncDmaBase::unregisterCallbacks() noexcept</span></span>
+<span id="L149"><span class="lineNum">     149</span>                 :             : {</span>
+<span id="L150"><span class="lineNum">     150</span>                 :<span class="tlaGNC">          39 :     HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_TX_COMPLETE_CB_ID );</span></span>
+<span id="L151"><span class="lineNum">     151</span>                 :<span class="tlaGNC">          39 :     HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_RX_COMPLETE_CB_ID );</span></span>
+<span id="L152"><span class="lineNum">     152</span>                 :<span class="tlaGNC">          39 :     HAL_SPI_UnRegisterCallback( m_spiHandle, HAL_SPI_ERROR_CB_ID );</span></span>
+<span id="L153"><span class="lineNum">     153</span>                 :<span class="tlaGNC">          39 : }</span></span>
+<span id="L154"><span class="lineNum">     154</span>                 :             : </span>
+<span id="L155"><span class="lineNum">     155</span>                 :<span class="tlaGNC">          44 : bool SyncDmaBase::write( const void* data, size_t size ) noexcept</span></span>
+<span id="L156"><span class="lineNum">     156</span>                 :             : {</span>
+<span id="L157"><span class="lineNum">     157</span>                 :<span class="tlaGNC">          44 :     return transfer( data, nullptr, size );</span></span>
+<span id="L158"><span class="lineNum">     158</span>                 :             : }</span>
+<span id="L159"><span class="lineNum">     159</span>                 :             : </span>
+<span id="L160"><span class="lineNum">     160</span>                 :<span class="tlaGNC">          28 : bool SyncDmaBase::read( void* data, size_t size ) noexcept</span></span>
+<span id="L161"><span class="lineNum">     161</span>                 :             : {</span>
+<span id="L162"><span class="lineNum">     162</span>                 :<span class="tlaGNC">          28 :     return transfer( nullptr, data, size );</span></span>
+<span id="L163"><span class="lineNum">     163</span>                 :             : }</span>
+<span id="L164"><span class="lineNum">     164</span>                 :             : </span>
+<span id="L165"><span class="lineNum">     165</span>                 :<span class="tlaGNC">          72 : bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noexcept</span></span>
+<span id="L166"><span class="lineNum">     166</span>                 :             : {</span>
+<span id="L167"><span class="lineNum">     167</span>   [<span class="tlaGBC" title="Branch 0 was taken 63 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 9 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 28 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 35 times"> + </span> :<span class="tlaGNC">          72 :     if ( !m_started || ( !txData &amp;&amp; !rxData ) || size == 0 || size &gt; UINT16_MAX )</span></span>
+<span class="lineNum">        </span> <span class="tlaGBC" title="Branch 4 was taken 26 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 6 was taken 59 times"> + </span><span class="tlaGBC" title="Branch 7 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 8 was taken 2 times"> + </span> 
+<span class="lineNum">        </span>             <span class="tlaGBC" title="Branch 9 was taken 57 times"> + </span>]
+<span id="L168"><span class="lineNum">     168</span>                 :             :     {</span>
+<span id="L169"><span class="lineNum">     169</span>                 :<span class="tlaGNC">          15 :         return false;</span></span>
+<span id="L170"><span class="lineNum">     170</span>                 :             :     }</span>
+<span id="L171"><span class="lineNum">     171</span>                 :             : </span>
+<span id="L172"><span class="lineNum">     172</span>                 :             :     // Read phase if rxData is provided.</span>
+<span id="L173"><span class="lineNum">     173</span>                 :<span class="tlaGNC">          57 :     m_readPhase = false;</span></span>
+<span id="L174"><span class="lineNum">     174</span>                 :<span class="tlaGNC">          57 :     m_success   = false;</span></span>
+<span id="L175"><span class="lineNum">     175</span>         [<span class="tlaGBC" title="Branch 0 was taken 24 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 33 times"> + </span>]:<span class="tlaGNC">          57 :     if ( rxData )</span></span>
+<span id="L176"><span class="lineNum">     176</span>                 :             :     {</span>
+<span id="L177"><span class="lineNum">     177</span>                 :             :         // HAL supports aliased buffers; each dummy byte is sent before it is overwritten.</span>
+<span id="L178"><span class="lineNum">     178</span>                 :<span class="tlaGNC">          24 :         m_readPhase = true;</span></span>
+<span id="L179"><span class="lineNum">     179</span>                 :<span class="tlaGNC">          24 :         std::memset( rxData, 0, size );</span></span>
+<span id="L180"><span class="lineNum">     180</span>                 :             :     }</span>
+<span id="L181"><span class="lineNum">     181</span>                 :             : </span>
+<span id="L182"><span class="lineNum">     182</span>                 :             :     // Perform the transfer. IRQs stay masked until the started transfer is</span>
+<span id="L183"><span class="lineNum">     183</span>                 :             :     // fully configured, so no ISR can observe it half set up. HAL's DMA start</span>
+<span id="L184"><span class="lineNum">     184</span>                 :             :     // functions do not wait, so the critical section is short.</span>
+<span id="L185"><span class="lineNum">     185</span>                 :<span class="tlaGNC">          57 :     m_pending = true;</span></span>
+<span id="L186"><span class="lineNum">     186</span>                 :             :     Bsp_disable_irqs();</span>
+<span id="L187"><span class="lineNum">     187</span>                 :<span class="tlaGNC">          57 :     HAL_StatusTypeDef status = m_readPhase</span></span>
+<span id="L188"><span class="lineNum">     188</span>         [<span class="tlaGBC" title="Branch 0 was taken 24 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 33 times"> + </span>]:<span class="tlaGNC">          57 :                                    ? HAL_SPI_Receive_DMA( m_spiHandle, static_cast&lt;uint8_t*&gt;( rxData ), static_cast&lt;uint16_t&gt;( size ) )</span></span>
+<span id="L189"><span class="lineNum">     189</span>                 :<span class="tlaGNC">          33 :                                    : HAL_SPI_Transmit_DMA( m_spiHandle, static_cast&lt;const uint8_t*&gt;( txData ), static_cast&lt;uint16_t&gt;( size ) );</span></span>
+<span id="L190"><span class="lineNum">     190</span>         [<span class="tlaGBC" title="Branch 0 was taken 55 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:<span class="tlaGNC">          57 :     if ( status == HAL_OK )</span></span>
+<span id="L191"><span class="lineNum">     191</span>                 :             :     {</span>
+<span id="L192"><span class="lineNum">     192</span>         [<span class="tlaGBC" title="Branch 0 was taken 23 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 32 times"> + </span>]:<span class="tlaGNC">          55 :         if ( m_readPhase )</span></span>
+<span id="L193"><span class="lineNum">     193</span>                 :             :         {</span>
+<span id="L194"><span class="lineNum">     194</span>                 :             :             // HAL_SPI_Receive_DMA() (2-line master) clears the TX stream's error</span>
+<span id="L195"><span class="lineNum">     195</span>                 :             :             // callback; a TX DMA error would stop the dummy clocks and stall RX</span>
+<span id="L196"><span class="lineNum">     196</span>                 :             :             // with nothing reported.</span>
+<span id="L197"><span class="lineNum">     197</span>                 :<span class="tlaGNC">          23 :             m_spiHandle-&gt;hdmatx-&gt;XferErrorCallback = su_txDmaError;</span></span>
+<span id="L198"><span class="lineNum">     198</span>                 :             :         }</span>
+<span id="L199"><span class="lineNum">     199</span>         [<span class="tlaGBC" title="Branch 0 was taken 29 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span>]:<span class="tlaGNC">          32 :         else if ( m_spiHandle-&gt;Init.NSS != SPI_NSS_HARD_INPUT )</span></span>
+<span id="L200"><span class="lineNum">     200</span>                 :             :         {</span>
+<span id="L201"><span class="lineNum">     201</span>                 :             :             // A write never drains RX, so OVR is raised for every second byte</span>
+<span id="L202"><span class="lineNum">     202</span>                 :             :             // (HAL's OVR clear also reads DR, clearing RXNE) and HAL services</span>
+<span id="L203"><span class="lineNum">     203</span>                 :             :             // and discards each one in its IRQ handler. In master mode the only</span>
+<span id="L204"><span class="lineNum">     204</span>                 :             :             // other SPI error source is MODF, which requires a hardware NSS</span>
+<span id="L205"><span class="lineNum">     205</span>                 :             :             // input (soft NSS forces SSI high; hardware NSS output sets SSOE).</span>
+<span id="L206"><span class="lineNum">     206</span>                 :             :             // MODF stalls the DMA, so ERRIE must stay enabled whenever MODF is</span>
+<span id="L207"><span class="lineNum">     207</span>                 :             :             // possible.</span>
+<span id="L208"><span class="lineNum">     208</span>                 :<span class="tlaGNC">          29 :             __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_ERR );</span></span>
+<span id="L209"><span class="lineNum">     209</span>                 :             :         }</span>
+<span id="L210"><span class="lineNum">     210</span>                 :             :     }</span>
+<span id="L211"><span class="lineNum">     211</span>                 :             :     Bsp_enable_irqs();</span>
+<span id="L212"><span class="lineNum">     212</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 55 times"> + </span>]:<span class="tlaGNC">          57 :     if ( status != HAL_OK )</span></span>
+<span id="L213"><span class="lineNum">     213</span>                 :             :     {</span>
+<span id="L214"><span class="lineNum">     214</span>                 :<span class="tlaGNC">           2 :         m_pending = false;</span></span>
+<span id="L215"><span class="lineNum">     215</span>                 :             :         // A failed DMA start can leave the RX stream running or HAL busy.</span>
+<span id="L216"><span class="lineNum">     216</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">           2 :         if ( status != HAL_BUSY )</span></span>
+<span id="L217"><span class="lineNum">     217</span>                 :             :         {</span>
+<span id="L218"><span class="lineNum">     218</span>                 :<span class="tlaGNC">           1 :             recover();</span></span>
+<span id="L219"><span class="lineNum">     219</span>                 :             :         }</span>
+<span id="L220"><span class="lineNum">     220</span>                 :<span class="tlaGNC">           2 :         return false;</span></span>
+<span id="L221"><span class="lineNum">     221</span>                 :             :     }</span>
+<span id="L222"><span class="lineNum">     222</span>                 :             : </span>
+<span id="L223"><span class="lineNum">     223</span>                 :             :     // Wait for transfer completion or timeout.</span>
+<span id="L224"><span class="lineNum">     224</span>                 :<span class="tlaGNC">          55 :     bool completed = true;</span></span>
+<span id="L225"><span class="lineNum">     225</span>         [<span class="tlaGBC" title="Branch 0 was taken 3 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 52 times"> + </span>]:<span class="tlaGNC">          55 :     if ( m_timeoutMs == UINT32_MAX )</span></span>
+<span id="L226"><span class="lineNum">     226</span>                 :             :     {</span>
+<span id="L227"><span class="lineNum">     227</span>                 :<span class="tlaGNC">           3 :         m_completion.wait();</span></span>
+<span id="L228"><span class="lineNum">     228</span>                 :             :     }</span>
+<span id="L229"><span class="lineNum">     229</span>                 :             :     else</span>
+<span id="L230"><span class="lineNum">     230</span>                 :             :     {</span>
+<span id="L231"><span class="lineNum">     231</span>                 :<span class="tlaGNC">          52 :         completed = m_completion.timedWait( m_timeoutMs );</span></span>
+<span id="L232"><span class="lineNum">     232</span>                 :             :     }</span>
+<span id="L233"><span class="lineNum">     233</span>                 :             : </span>
+<span id="L234"><span class="lineNum">     234</span>                 :             :     // Handle timeout scenario</span>
+<span id="L235"><span class="lineNum">     235</span>         [<span class="tlaGBC" title="Branch 0 was taken 10 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 45 times"> + </span>]:<span class="tlaGNC">          55 :     if ( !completed )</span></span>
+<span id="L236"><span class="lineNum">     236</span>                 :             :     {</span>
+<span id="L237"><span class="lineNum">     237</span>         [<span class="tlaGBC" title="Branch 0 was taken 10 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">          10 :         if ( m_pending.exchange( false ) )</span></span>
+<span id="L238"><span class="lineNum">     238</span>                 :             :         {</span>
+<span id="L239"><span class="lineNum">     239</span>                 :<span class="tlaGNC">          10 :             recover();</span></span>
+<span id="L240"><span class="lineNum">     240</span>                 :<span class="tlaGNC">          10 :             return false;</span></span>
+<span id="L241"><span class="lineNum">     241</span>                 :             :         }</span>
+<span id="L242"><span class="lineNum">     242</span>                 :             : </span>
+<span id="L243"><span class="lineNum">     243</span>                 :             :         // The callback claimed the transfer first; consume its imminent signal.</span>
+<span id="L244"><span class="lineNum">     244</span>                 :<span class="tlaUNC">           0 :         m_completion.wait();</span></span>
+<span id="L245"><span class="lineNum">     245</span>                 :             :     }</span>
+<span id="L246"><span class="lineNum">     246</span>                 :             : </span>
+<span id="L247"><span class="lineNum">     247</span>                 :             :     // Reset the HAL if the transfer was not successful. HAL's DMA IRQ handler</span>
+<span id="L248"><span class="lineNum">     248</span>                 :             :     // runs the completion callback before the error callback when TC and TE</span>
+<span id="L249"><span class="lineNum">     249</span>                 :             :     // are pending together, so the ignored error is only visible in the HAL</span>
+<span id="L250"><span class="lineNum">     250</span>                 :             :     // error code (HAL resets it when each transfer starts).</span>
+<span id="L251"><span class="lineNum">     251</span>   [<span class="tlaGBC" title="Branch 0 was taken 37 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span><span class="tlaGBC" title="Branch 2 was taken 35 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 2 times"> + </span> :<span class="tlaGNC">          80 :     if ( !m_success || HAL_SPI_GetError( m_spiHandle ) != HAL_SPI_ERROR_NONE ||</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 11 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 34 times"> + </span>]
+<span id="L252"><span class="lineNum">     252</span>         [<span class="tlaGBC" title="Branch 0 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 1 was taken 34 times"> + </span>]:<span class="tlaGNC">          35 :          __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) )</span></span>
+<span id="L253"><span class="lineNum">     253</span>                 :             :     {</span>
+<span id="L254"><span class="lineNum">     254</span>                 :<span class="tlaGNC">          11 :         recover();</span></span>
+<span id="L255"><span class="lineNum">     255</span>                 :<span class="tlaGNC">          11 :         return false;</span></span>
+<span id="L256"><span class="lineNum">     256</span>                 :             :     }</span>
+<span id="L257"><span class="lineNum">     257</span>                 :             : </span>
+<span id="L258"><span class="lineNum">     258</span>                 :<span class="tlaGNC">          34 :     return true;</span></span>
+<span id="L259"><span class="lineNum">     259</span>                 :             : }</span>
+<span id="L260"><span class="lineNum">     260</span>                 :             : </span>
+<span id="L261"><span class="lineNum">     261</span>                 :<span class="tlaGNC">          48 : void SyncDmaBase::su_onTransmitComplete( SPI_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L262"><span class="lineNum">     262</span>                 :             : {</span>
+<span id="L263"><span class="lineNum">     263</span>   [<span class="tlaGBC" title="Branch 0 was taken 47 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 46 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 1 time"> + </span>]:<span class="tlaGNC">          48 :     if ( handle == m_spiHandle &amp;&amp; !m_readPhase )</span></span>
+<span id="L264"><span class="lineNum">     264</span>                 :             :     {</span>
+<span id="L265"><span class="lineNum">     265</span>                 :<span class="tlaGNC">          46 :         su_complete( true );</span></span>
+<span id="L266"><span class="lineNum">     266</span>                 :             :     }</span>
+<span id="L267"><span class="lineNum">     267</span>                 :<span class="tlaGNC">          48 : }</span></span>
+<span id="L268"><span class="lineNum">     268</span>                 :             : </span>
+<span id="L269"><span class="lineNum">     269</span>                 :<span class="tlaGNC">          24 : void SyncDmaBase::su_onReceiveComplete( SPI_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L270"><span class="lineNum">     270</span>                 :             : {</span>
+<span id="L271"><span class="lineNum">     271</span>   [<span class="tlaGBC" title="Branch 0 was taken 23 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 23 times"> + </span><span class="tlaUNC" title="Branch 3 was not taken"> - </span>]:<span class="tlaGNC">          24 :     if ( handle == m_spiHandle &amp;&amp; m_readPhase )</span></span>
+<span id="L272"><span class="lineNum">     272</span>                 :             :     {</span>
+<span id="L273"><span class="lineNum">     273</span>                 :<span class="tlaGNC">          23 :         su_complete( true );</span></span>
+<span id="L274"><span class="lineNum">     274</span>                 :             :     }</span>
+<span id="L275"><span class="lineNum">     275</span>                 :<span class="tlaGNC">          24 : }</span></span>
+<span id="L276"><span class="lineNum">     276</span>                 :             : </span>
+<span id="L277"><span class="lineNum">     277</span>                 :<span class="tlaGNC">          11 : void SyncDmaBase::su_onError( SPI_HandleTypeDef* handle ) noexcept</span></span>
+<span id="L278"><span class="lineNum">     278</span>                 :             : {</span>
+<span id="L279"><span class="lineNum">     279</span>         [<span class="tlaGBC" title="Branch 0 was taken 10 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span>]:<span class="tlaGNC">          11 :     if ( handle == m_spiHandle )</span></span>
+<span id="L280"><span class="lineNum">     280</span>                 :             :     {</span>
+<span id="L281"><span class="lineNum">     281</span>                 :<span class="tlaGNC">          10 :         su_complete( false );</span></span>
+<span id="L282"><span class="lineNum">     282</span>                 :             :     }</span>
+<span id="L283"><span class="lineNum">     283</span>                 :<span class="tlaGNC">          11 : }</span></span>
+<span id="L284"><span class="lineNum">     284</span>                 :             : </span>
+<span id="L285"><span class="lineNum">     285</span>                 :<span class="tlaGNC">          79 : void SyncDmaBase::su_complete( bool success ) noexcept</span></span>
+<span id="L286"><span class="lineNum">     286</span>                 :             : {</span>
+<span id="L287"><span class="lineNum">     287</span>         [<span class="tlaGBC" title="Branch 0 was taken 45 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 34 times"> + </span>]:<span class="tlaGNC">          79 :     if ( m_pending.exchange( false ) )</span></span>
+<span id="L288"><span class="lineNum">     288</span>                 :             :     {</span>
+<span id="L289"><span class="lineNum">     289</span>                 :<span class="tlaGNC">          45 :         m_success = success;</span></span>
+<span id="L290"><span class="lineNum">     290</span>                 :<span class="tlaGNC">          45 :         Bsp_yield_on_exit( m_completion.su_signal() );</span></span>
+<span id="L291"><span class="lineNum">     291</span>                 :             :     }</span>
+<span id="L292"><span class="lineNum">     292</span>                 :<span class="tlaGNC">          79 : }</span></span>
+<span id="L293"><span class="lineNum">     293</span>                 :             : </span>
+<span id="L294"><span class="lineNum">     294</span>                 :<span class="tlaGNC">          22 : void SyncDmaBase::recover() noexcept</span></span>
+<span id="L295"><span class="lineNum">     295</span>                 :             : {</span>
+<span id="L296"><span class="lineNum">     296</span>                 :             :     Bsp_disable_irqs();</span>
+<span id="L297"><span class="lineNum">     297</span>                 :<span class="tlaGNC">          22 :     __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_TXE | SPI_IT_RXNE | SPI_IT_ERR );</span></span>
+<span id="L298"><span class="lineNum">     298</span>                 :             :     Bsp_enable_irqs();</span>
+<span id="L299"><span class="lineNum">     299</span>                 :             : </span>
+<span id="L300"><span class="lineNum">     300</span>                 :             :     // A mode fault drops the peripheral out of master mode; only re-initializing</span>
+<span id="L301"><span class="lineNum">     301</span>                 :             :     // the HAL handle restores it. HAL's IRQ handler reports it via the error</span>
+<span id="L302"><span class="lineNum">     302</span>                 :             :     // code when ERRIE is enabled; otherwise the flag is still set.</span>
+<span id="L303"><span class="lineNum">     303</span>         [<span class="tlaGBC" title="Branch 0 was taken 20 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 2 times"> + </span>]:<span class="tlaGNC">          42 :     bool modeFault = __HAL_SPI_GET_FLAG( m_spiHandle, SPI_FLAG_MODF ) ||</span></span>
+<span id="L304"><span class="lineNum">     304</span>         [<span class="tlaGBC" title="Branch 0 was taken 2 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 18 times"> + </span>]:<span class="tlaGNC">          20 :                      ( HAL_SPI_GetError( m_spiHandle ) &amp; HAL_SPI_ERROR_MODF ) != 0;</span></span>
+<span id="L305"><span class="lineNum">     305</span>         [<span class="tlaGBC" title="Branch 0 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 18 times"> + </span>]:<span class="tlaGNC">          22 :     if ( modeFault )</span></span>
+<span id="L306"><span class="lineNum">     306</span>                 :             :     {</span>
+<span id="L307"><span class="lineNum">     307</span>                 :<span class="tlaGNC">           4 :         __HAL_SPI_CLEAR_MODFFLAG( m_spiHandle );</span></span>
+<span id="L308"><span class="lineNum">     308</span>                 :             :     }</span>
+<span id="L309"><span class="lineNum">     309</span>                 :<span class="tlaGNC">          22 :     __HAL_SPI_DISABLE( m_spiHandle );</span></span>
+<span id="L310"><span class="lineNum">     310</span>                 :             : </span>
+<span id="L311"><span class="lineNum">     311</span>                 :             :     // Stop the streams directly. HAL_SPI_Abort() selects streams by their SPI</span>
+<span id="L312"><span class="lineNum">     312</span>                 :             :     // DMA request bits, which can be stale in both directions: a stream that</span>
+<span id="L313"><span class="lineNum">     313</span>                 :             :     // already completed (e.g. TX during a read timeout) fails HAL_DMA_Abort()</span>
+<span id="L314"><span class="lineNum">     314</span>                 :             :     // with NO_XFER, and HAL's DMA-error path clears the requests without</span>
+<span id="L315"><span class="lineNum">     315</span>                 :             :     // stopping the companion stream. If a stream cannot be stopped, the driver</span>
+<span id="L316"><span class="lineNum">     316</span>                 :             :     // stops itself; the stream may still access the caller's buffer.</span>
+<span id="L317"><span class="lineNum">     317</span>                 :<span class="tlaGNC">          22 :     bool recovered = quiesceStream( m_spiHandle-&gt;hdmatx );</span></span>
+<span id="L318"><span class="lineNum">     318</span>   [<span class="tlaGBC" title="Branch 0 was taken 22 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span><span class="tlaGBC" title="Branch 2 was taken 20 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 2 times"> + </span>]:<span class="tlaGNC">          22 :     recovered      = quiesceStream( m_spiHandle-&gt;hdmarx ) &amp;&amp; recovered;</span></span>
+<span id="L319"><span class="lineNum">     319</span>                 :<span class="tlaGNC">          22 :     CLEAR_BIT( m_spiHandle-&gt;Instance-&gt;CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );</span></span>
+<span id="L320"><span class="lineNum">     320</span>   [<span class="tlaGBC" title="Branch 0 was taken 21 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 1 time"> + </span><span class="tlaGBC" title="Branch 2 was taken 19 times"> + </span><span class="tlaGBC" title="Branch 3 was taken 2 times"> + </span> :<span class="tlaGNC">          22 :     recovered = ( HAL_SPI_Abort( m_spiHandle ) == HAL_OK ) &amp;&amp; recovered &amp;&amp; !modeFault;</span></span>
+<span class="lineNum">        </span>          <span class="tlaGBC" title="Branch 4 was taken 15 times"> + </span><span class="tlaGBC" title="Branch 5 was taken 4 times"> + </span>]
+<span id="L321"><span class="lineNum">     321</span>         [<span class="tlaGBC" title="Branch 0 was taken 7 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 15 times"> + </span>]:<span class="tlaGNC">          22 :     if ( !recovered )</span></span>
+<span id="L322"><span class="lineNum">     322</span>                 :             :     {</span>
+<span id="L323"><span class="lineNum">     323</span>                 :<span class="tlaGNC">           7 :         stop();</span></span>
+<span id="L324"><span class="lineNum">     324</span>                 :             :     }</span>
+<span id="L325"><span class="lineNum">     325</span>                 :<span class="tlaGNC">          22 : }</span></span>
+<span id="L326"><span class="lineNum">     326</span>                 :             : </span>
+<span id="L327"><span class="lineNum">     327</span>                 :             : }</span>
+<span id="L328"><span class="lineNum">     328</span>                 :             : }</span>
+<span id="L329"><span class="lineNum">     329</span>                 :             : }</span>
+<span id="L330"><span class="lineNum">     330</span>                 :             : }</span>
+<span id="L331"><span class="lineNum">     331</span>                 :             : }</span>
+        </pre>
+              </td>
+            </tr>
+          </table>
+          <br>
+
+          <table width="100%" border=0 cellspacing=0 cellpadding=0>
+            <tr><td class="ruler"><img src="../../../../glass.png" width=3 height=3 alt=""></td></tr>
+            <tr><td class="versionInfo">Generated by: <a href="https://github.com//linux-test-project/lcov" target="_parent">LCOV version 2.0-1</a></td></tr>
+          </table>
+          <br>
+
+</body>
+</html>

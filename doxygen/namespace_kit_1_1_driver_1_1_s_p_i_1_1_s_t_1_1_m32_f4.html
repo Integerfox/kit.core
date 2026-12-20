@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 460-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -59,13 +59,45 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_polled.html">Polled</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Concrete half-duplex <a class="el" href="namespace_kit_1_1_driver_1_1_s_p_i.html" title="The SPI namespace defines a platform independent interface for SPI (Serial Peripheral Interface) comm...">SPI</a> driver for the STM32F4 HAL using polling mode.  <a href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_polled.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma.html">SyncDma</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Use a distinct INSTANCE for each concurrently started driver, e.g.  <a href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma_base.html">SyncDmaBase</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Synchronous, DMA-based implementation of <a class="el" href="class_kit_1_1_driver_1_1_s_p_i_1_1_i_half_duplex.html" title="This class defines the interface for a platform independent half-duplex SPI driver.">IHalfDuplex</a>.  <a href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma_base.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>The <a class="el" href="namespace_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4.html" title="The M32F4 namespace contains the STM32F4 HAL-based SPI driver implementations. These drivers wrap the...">M32F4</a> namespace contains the STM32F4 HAL-based <a class="el" href="namespace_kit_1_1_driver_1_1_s_p_i.html" title="The SPI namespace defines a platform independent interface for SPI (Serial Peripheral Interface) comm...">SPI</a> driver implementations. These drivers wrap the STM32 HAL <a class="el" href="namespace_kit_1_1_driver_1_1_s_p_i.html" title="The SPI namespace defines a platform independent interface for SPI (Serial Peripheral Interface) comm...">SPI</a> functions into the <a class="el" href="namespace_kit_1_1_driver_1_1_s_p_i.html" title="The SPI namespace defines a platform independent interface for SPI (Serial Peripheral Interface) comm...">Kit::Driver::SPI</a> interface(s). </p>
+<h1><a class="anchor" id="autotoc_md121"></a>
+SyncDma</h1>
+<p><code><a class="el" href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma.html" title="Use a distinct INSTANCE for each concurrently started driver, e.g.">SyncDma</a>&lt;INSTANCE&gt;</code> implements synchronous reads and writes using HAL DMA transfers. The calling thread blocks on a <a class="el" href="namespace_kit.html" title="The Kit namespace is the root name space for the KIT C++ class library that is specifically target fo...">Kit</a> binary semaphore until a DMA/SPI completion callback signals it, or the timeout expires. Use a distinct <code>INSTANCE</code> (for example <code>SPI3_BASE</code>) and exclusively owned HAL handle per driver. Calls must be serialized; chip select remains the caller's responsibility.</p>
+<p>The former <code>SyncIsr</code> class/header is now <code><a class="el" href="class_kit_1_1_driver_1_1_s_p_i_1_1_s_t_1_1_m32_f4_1_1_sync_dma.html" title="Use a distinct INSTANCE for each concurrently started driver, e.g.">SyncDma</a></code>/<code><a class="el" href="_sync_dma_8h.html">SyncDma.h</a></code>. The default timeout override is <code>OPTION_KIT_DRIVER_SPI_ST_M32F4_SYNC_DMA_DEFAULT_TIMEOUT_MS</code>.</p>
+<h2><a class="anchor" id="autotoc_md122"></a>
+CubeMX setup: SPI3 on NUCLEO-F413ZH</h2>
+<ol type="1">
+<li>Keep SPI3 in <b>Full-Duplex Master</b>, <b>8 Bits</b>, <b>Software NSS</b>, with CRC disabled. The driver exposes half-duplex operations over this two-line setup. DMA does not require the temporary slow-clock override; the existing /8 prescaler can be tested again, subject to the slave's timing limits.</li>
+<li>Under <b>SPI3 &gt; DMA Settings</b>, add both requests:</li>
+</ol>
+<table class="markdownTable">
+<tr class="markdownTableHead">
+<th class="markdownTableHeadNone">Request   </th><th class="markdownTableHeadNone">DMA stream   </th><th class="markdownTableHeadNone">Channel   </th><th class="markdownTableHeadNone">Direction    </th></tr>
+<tr class="markdownTableRowOdd">
+<td class="markdownTableBodyNone">SPI3_RX   </td><td class="markdownTableBodyNone">DMA1 Stream 0   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone">Peripheral to <a class="el" href="namespace_kit_1_1_memory.html" title="The Memory namespace provides a collection interfaces that deal with memory specific/related behavior...">Memory</a>    </td></tr>
+<tr class="markdownTableRowEven">
+<td class="markdownTableBodyNone">SPI3_TX   </td><td class="markdownTableBodyNone">DMA1 Stream 5   </td><td class="markdownTableBodyNone">0   </td><td class="markdownTableBodyNone"><a class="el" href="namespace_kit_1_1_memory.html" title="The Memory namespace provides a collection interfaces that deal with memory specific/related behavior...">Memory</a> to Peripheral   </td></tr>
+</table>
+<p>These mappings are supported by STM32F413. If those streams are occupied, Stream 2 is an alternative for RX and Stream 7 for TX, also Channel 0. For both requests select <b>Normal</b> mode, <b>Byte</b> peripheral/memory data alignment, <b><a class="el" href="namespace_kit_1_1_memory.html" title="The Memory namespace provides a collection interfaces that deal with memory specific/related behavior...">Memory</a> increment enabled</b>, <b>Peripheral increment disabled</b>, <b>FIFO disabled</b>, and <b>High</b> DMA priority.</p><ol type="1">
+<li>Enable the SPI3 global interrupt and both selected DMA stream interrupts in NVIC. On this FreeRTOS BSP, set all three to <b>preemption priority 5, subpriority 0</b>. Equal preemption priorities prevent nested HAL handlers. Keep the HAL timebase interrupt at priority <b>0</b>, so HAL's bounded waits inside completion handlers can time out.</li>
+<li>Generate code. Verify that <code>hspi3.hdmarx</code> and <code>hspi3.hdmatx</code> are linked with <code>__HAL_LINKDMA</code>, the DMA IRQ handlers call <code>HAL_DMA_IRQHandler</code> with their respective handles, and the SPI3 handler calls <code>HAL_SPI_IRQHandler</code>. Keep <code>USE_HAL_SPI_REGISTER_CALLBACKS</code> set to <b>1</b>.</li>
+<li>Ensure **<code>MX_DMA_Init()</code> runs before <code>MX_SPI3_Init()</code>**. This BSP initializes peripherals in its hand-written <code><a class="el" href="_bsp_2_api_8h.html#ac3074c8238d50b5ade8bb3785c824780" title="This method will initialize the board/low level hardware such that BASIC board operation is possible.">Bsp_initialize()</a></code> in <code>Api.cpp</code>, not the generated <code>main.c</code>: include generated <code>dma.h</code> there and call <code>MX_DMA_Init()</code> after <code>MX_GPIO_Init()</code>. CubeMX regeneration alone does not update that wrapper.</li>
+</ol>
+<p>No application-local IRQ handlers or prescaler overrides are needed. Both DMA handles must be linked before <code>start()</code>; otherwise it returns false. The checked-in BSP still requires the CubeMX DMA setup above before this driver can run on hardware.</p>
+<p>Read/write buffers must remain valid until the method returns and must be DMA-accessible (not CCM RAM). Reads zero-fill the receive buffer, then use <code>HAL_SPI_Receive_DMA</code>; HAL sends those dummy bytes while receiving into the same buffer. Transfers accept 1 through 65535 bytes without allocation.</p>
+<p>Errors, timeouts, and partial DMA starts trigger blocking abort/recovery before returning false. Recovery also aborts companion DMA streams left running by HAL's error path. If recovery fails, the driver stops; reinitialize the SPI/DMA hardware before restarting it. The timeout covers the semaphore wait, not HAL start/cleanup time. <code>UINT32_MAX</code> selects an untimed wait. </p>
 </div></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Dec 7 2026 15:06:31 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>
