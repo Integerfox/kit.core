@@ -37,6 +37,7 @@
 #include "Kit/Bsp/ST/freertos_NUCLEO-F413ZH/MX/Core/Inc/i2c.h"    // Access the I2C handles/instances
 #include "Kit/Bsp/ST/freertos_NUCLEO-F413ZH/MX/Core/Inc/adc.h"    // Access the AIN handles/instances
 #include "Kit/Bsp/ST/freertos_NUCLEO-F413ZH/MX/Core/Inc/spi.h"    // Access the SPI handles/instances
+#include "Kit/Bsp/ST/freertos_NUCLEO-F413ZH/MX/Core/Inc/dma.h"
 #include "Kit/Bsp/ST/freertos_NUCLEO-F413ZH/console.h"
 
 #ifdef ENABLE_BSP_SEGGER_SYSVIEW

@@ -1,9 +1,6 @@
 # Unit test
 src/Kit/Driver/Dio/_0test/_hw_basic
 
-# Platform-specific main
-src/Kit/Driver/Dio/_0test/_hw_basic/_0build/freertos_NUCLEO-F413ZH
-
 # Driver under test
 src/Kit/Driver/Dio/ST/M32F4
 

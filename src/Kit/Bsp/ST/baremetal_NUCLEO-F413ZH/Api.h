@@ -36,6 +36,9 @@
 #include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/i2c.h"    // Access the I2C handles/instances
 #include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/adc.h"    // Access the AIN handles/instances
 #include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/spi.h"    // Access the SPI handles/instances
+#include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/gpio.h"   // Access the GPIO handles/instances
+#include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/dma.h"    // Access the DMA handles/instances
+#include "Kit/Bsp/ST/baremetal_NUCLEO-F413ZH/MX/Core/Inc/tim.h"    // Access the TIM handles/instances
 
 #ifdef ENABLE_BSP_SEGGER_SYSVIEW
 #include "SEGGER_SYSVIEW.h"  // Expose (to the application) the SYSVIEW APIs when enabled
@@ -69,12 +72,12 @@
 /// Generic API
 #define Bsp_nop_MAP() __asm( "nop" )
 
-/** Generic API. This method only applies when there is actual RTOS -->in theory
-    this should be mapped to a NOP.  However as a 'CHEAT' to get
-    around "unused variable" warnings - we increment the passed in
-    variable.
+/** Generic API. This method only applies when there is actual RTOS --> mapped
+    to a NOP. The argument is evaluated exactly once and discarded, so callers
+    may pass any int expression (e.g. su_signal() directly) without "unused
+    variable" warnings.
  */
-#define Bsp_yield_on_exit_MAP( r ) r++
+#define Bsp_yield_on_exit_MAP( r ) ( (void)( r ) )
 
 /// Generic API
 #define Bsp_disable_irqs_MAP() \

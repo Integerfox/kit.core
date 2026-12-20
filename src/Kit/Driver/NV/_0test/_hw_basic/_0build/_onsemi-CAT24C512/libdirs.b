@@ -1,9 +1,6 @@
 # Unit test
 src/Kit/Driver/NV/_0test/_hw_basic
 
-# Platform-specific main
-src/Kit/Driver/NV/_0test/_hw_basic/_0build/_onsemi-CAT24C512
-
 # Drivers under test
 src/Kit/Driver/NV/Onsemi/CAT24C512
 src/Kit/Driver/I2C/ST/M32F4

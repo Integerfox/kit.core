@@ -55,8 +55,13 @@ void Bsp_initialize( void );
     is required on exit from the ISR.  The 'result' argument is the return value
     from a call to su_signal()  
 
+    The 'result' argument may be any int expression (including a direct call
+    to su_signal()); implementations MUST evaluate it exactly once and MUST NOT
+    require it to be an lvalue.
+
     NOTE: If you are not using an RTOS, or your RTOS does not require this
-          functionality, you can define this macro as a NOP.
+          functionality, you can define this macro as a NOP, e.g.
+          '( (void)( r ) )'.
 
     \b Prototype:
         void Bsp_yield_on_exit( int result );
