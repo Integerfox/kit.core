@@ -361,3 +361,41 @@ TEST_CASE( "SPI DMA error interrupt state while a transfer waits" )
     REQUIRE( blocked );
     REQUIRE( errEnabled == expectErrEnabled );
 }
+
+TEST_CASE( "TX DMA error during an untimed read is reported" )
+{
+    reset();
+    SPI_HandleTypeDef handle;
+    SyncDma<0>        driver( &handle, UINT32_MAX );
+    uint8_t           data[3] = {};
+    REQUIRE( driver.start() );
+    outcome       = Outcome::hang;
+    auto caller   = std::async( std::launch::async, [&]() { return driver.read( data, sizeof( data ) ); } );
+    auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds( 1 );
+    while ( handle.hdmatx->XferErrorCallback.load() == nullptr && std::chrono::steady_clock::now() < deadline )
+    {
+        std::this_thread::yield();
+    }
+
+    // Play HAL_DMA_IRQHandler for a TX transfer error: the stream is disabled,
+    // then its error callback (if any) runs. RX stays busy without clocks.
+    handle.hdmatx->State = HAL_DMA_STATE_READY;
+    auto txError         = handle.hdmatx->XferErrorCallback.load();
+    if ( txError )
+    {
+        txError( handle.hdmatx );
+    }
+    bool reported = caller.wait_for( std::chrono::seconds( 1 ) ) == std::future_status::ready;
+    if ( !reported )
+    {
+        // Release the blocked caller so the failure is reported instead of hanging.
+        handle.callbacks[HAL_SPI_RX_COMPLETE_CB_ID]( &handle );
+    }
+    bool result = caller.get();
+    REQUIRE( reported );
+    REQUIRE_FALSE( result );
+    REQUIRE( abortCount == 1 );
+    REQUIRE( handle.hdmarx->State == HAL_DMA_STATE_READY );
+    outcome = Outcome::complete;
+    REQUIRE( driver.read( data, sizeof( data ) ) );
+}

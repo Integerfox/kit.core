@@ -41,6 +41,17 @@ bool abortStream( DMA_HandleTypeDef* dma ) noexcept
     return HAL_DMA_Abort( dma ) == HAL_OK || HAL_DMA_GetError( dma ) == HAL_DMA_ERROR_NO_XFER;
 }
 
+// Mirrors HAL's (static) SPI_DMAError(): report through the SPI error
+// callback, which routes to the owning driver instance.
+void su_txDmaError( DMA_HandleTypeDef* dma ) noexcept
+{
+    SPI_HandleTypeDef* spi = static_cast<SPI_HandleTypeDef*>( dma->Parent );
+    CLEAR_BIT( spi->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
+    SET_BIT( spi->ErrorCode, HAL_SPI_ERROR_DMA );
+    spi->State = HAL_SPI_STATE_READY;
+    spi->ErrorCallback( spi );
+}
+
 }  // end anonymous namespace
 
 SyncDmaBase::SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_CallbackTypeDef txCallback, pSPI_CallbackTypeDef rxCallback, pSPI_CallbackTypeDef errorCallback ) noexcept
@@ -127,11 +138,36 @@ bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noex
         std::memset( rxData, 0, size );
     }
 
-    // Perform the transfer
-    m_pending                = true;
+    // Perform the transfer. IRQs stay masked until the started transfer is
+    // fully configured, so no ISR can observe it half set up. HAL's DMA start
+    // functions do not wait, so the critical section is short.
+    m_pending = true;
+    Bsp_disable_irqs();
     HAL_StatusTypeDef status = m_readPhase
                                    ? HAL_SPI_Receive_DMA( m_spiHandle, static_cast<uint8_t*>( rxData ), static_cast<uint16_t>( size ) )
                                    : HAL_SPI_Transmit_DMA( m_spiHandle, static_cast<const uint8_t*>( txData ), static_cast<uint16_t>( size ) );
+    if ( status == HAL_OK )
+    {
+        if ( m_readPhase )
+        {
+            // HAL_SPI_Receive_DMA() (2-line master) clears the TX stream's error
+            // callback; a TX DMA error would stop the dummy clocks and stall RX
+            // with nothing reported.
+            m_spiHandle->hdmatx->XferErrorCallback = su_txDmaError;
+        }
+        else if ( m_spiHandle->Init.NSS != SPI_NSS_HARD_INPUT )
+        {
+            // A write never drains RX, so OVR is raised for every second byte
+            // (HAL's OVR clear also reads DR, clearing RXNE) and HAL services
+            // and discards each one in its IRQ handler. In master mode the only
+            // other SPI error source is MODF, which requires a hardware NSS
+            // input (soft NSS forces SSI high; hardware NSS output sets SSOE).
+            // MODF stalls the DMA, so ERRIE must stay enabled whenever MODF is
+            // possible.
+            __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_ERR );
+        }
+    }
+    Bsp_enable_irqs();
     if ( status != HAL_OK )
     {
         m_pending = false;
@@ -141,20 +177,6 @@ bool SyncDmaBase::transfer( const void* txData, void* rxData, size_t size ) noex
             recover();
         }
         return false;
-    }
-
-    // A write never drains RX, so OVR is raised for every second byte (HAL's
-    // OVR clear also reads DR, clearing RXNE) and HAL services and discards
-    // each one in its IRQ handler. In master mode the only other SPI error
-    // source is MODF, which requires a hardware NSS input (soft NSS forces SSI
-    // high; hardware NSS output sets SSOE). MODF stalls the DMA, so ERRIE must
-    // stay enabled whenever MODF is possible. The IRQ lock prevents a lost
-    // update with HAL ISRs that also modify CR2.
-    if ( !m_readPhase && m_spiHandle->Init.NSS != SPI_NSS_HARD_INPUT )
-    {
-        Bsp_disable_irqs();
-        __HAL_SPI_DISABLE_IT( m_spiHandle, SPI_IT_ERR );
-        Bsp_enable_irqs();
     }
 
     // Wait for transfer completion or timeout.

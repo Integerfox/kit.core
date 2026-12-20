@@ -42,6 +42,7 @@
 #define HAL_DMA_ERROR_TIMEOUT                1u
 #define HAL_DMA_ERROR_NO_XFER                2u
 #define CLEAR_BIT( reg, bits )               ( ( reg ) &= ~( bits ) )
+#define SET_BIT( reg, bits )                 ( ( reg ) |= ( bits ) )
 #define __HAL_SPI_DISABLE_IT( handle, mask ) ( ( handle )->interrupts &= ~( mask ) )
 #define __HAL_SPI_DISABLE( handle )          ( ( handle )->enabled = false )
 #define __HAL_SPI_GET_FLAG( handle, flag )   ( ( ( handle )->Instance->SR & ( flag ) ) == ( flag ) )
@@ -77,6 +78,9 @@ struct DMA_HandleTypeDef
 {
     HAL_DMA_StateTypeDef State     = HAL_DMA_STATE_READY;
     uint32_t             ErrorCode = HAL_DMA_ERROR_NONE;
+    void*                Parent    = nullptr;
+    // Atomic: installed by the driver thread while a test thread plays the DMA ISR
+    std::atomic<void ( * )( DMA_HandleTypeDef* )> XferErrorCallback{ nullptr };
 };
 struct SPI_TypeDef
 {
@@ -86,6 +90,12 @@ struct SPI_TypeDef
 };
 struct SPI_HandleTypeDef
 {
+    SPI_HandleTypeDef()
+    {
+        // __HAL_LINKDMA() equivalent
+        txDma.Parent = this;
+        rxDma.Parent = this;
+    }
     SPI_TypeDef        regs;
     SPI_TypeDef*       Instance = &regs;
     DMA_HandleTypeDef  txDma;
@@ -100,10 +110,11 @@ struct SPI_HandleTypeDef
         uint32_t CRCCalculation = SPI_CRCCALCULATION_DISABLE;
         uint32_t NSS            = SPI_NSS_SOFT;
     } Init;
-    HAL_SPI_StateTypeDef  State        = HAL_SPI_STATE_READY;
-    uint32_t              ErrorCode    = HAL_SPI_ERROR_NONE;
-    pSPI_CallbackTypeDef  callbacks[3] = {};
-    std::atomic<uint32_t> interrupts{ 0 };  // Atomic: observed by a test thread while the driver waits
+    HAL_SPI_StateTypeDef  State         = HAL_SPI_STATE_READY;
+    uint32_t              ErrorCode     = HAL_SPI_ERROR_NONE;
+    pSPI_CallbackTypeDef  callbacks[3]  = {};
+    pSPI_CallbackTypeDef  ErrorCallback = nullptr;  // HAL's registered error callback field
+    std::atomic<uint32_t> interrupts{ 0 };          // Atomic: observed by a test thread while the driver waits
     bool                  enabled = false;
 };
 

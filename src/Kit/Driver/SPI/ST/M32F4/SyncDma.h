@@ -62,7 +62,9 @@ namespace M32F4 {
     the same preemption priority, permitting BSemaphore::su_signal(), so HAL
     handlers cannot nest. The HAL tick must be able to preempt these IRQs.
     HAL SPI completion callbacks are registered automatically; do not replace
-    HAL's DMA callbacks.
+    HAL's DMA callbacks. For reads, the driver installs its own TX stream error
+    callback after starting the transfer, because HAL_SPI_Receive_DMA() leaves
+    TX DMA errors unreported (the dummy clocks would stop and RX would stall).
  */
 class SyncDmaBase : public IHalfDuplex
 {

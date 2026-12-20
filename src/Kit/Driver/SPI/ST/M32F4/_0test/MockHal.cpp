@@ -69,12 +69,20 @@ HAL_StatusTypeDef HAL_SPI_RegisterCallback( SPI_HandleTypeDef* handle, HAL_SPI_C
         return HAL_ERROR;
     }
     handle->callbacks[id] = callback;
+    if ( id == HAL_SPI_ERROR_CB_ID )
+    {
+        handle->ErrorCallback = callback;
+    }
     return HAL_OK;
 }
 
 HAL_StatusTypeDef HAL_SPI_UnRegisterCallback( SPI_HandleTypeDef* handle, HAL_SPI_CallbackIDTypeDef id )
 {
     handle->callbacks[id] = nullptr;
+    if ( id == HAL_SPI_ERROR_CB_ID )
+    {
+        handle->ErrorCallback = nullptr;
+    }
     return HAL_OK;
 }
 
@@ -89,6 +97,9 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     }
     if ( rx )
     {
+        // HAL_SPI_Receive_DMA() delegates to HAL_SPI_TransmitReceive_DMA(),
+        // which clears the TX stream's error callback.
+        handle->hdmatx->XferErrorCallback = nullptr;
         for ( uint16_t i = 0; i < size; ++i )
         {
             dummyWasZero = dummyWasZero && tx[i] == 0;
