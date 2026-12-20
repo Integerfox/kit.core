@@ -253,6 +253,7 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         REQUIRE( abortCallbackCount == 1 );
         REQUIRE( ( handle.hdmatx->Instance->CR & DMA_SxCR_EN ) == 0 );
         REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+        REQUIRE( handle.hdmatx->Lock == HAL_UNLOCKED );
         REQUIRE( handle.hdmatx->XferAbortCallback == nullptr );
         REQUIRE( handle.hdmatx->flags == 0 );
 
@@ -411,10 +412,13 @@ TEST_CASE( "TX DMA error during an untimed read is reported" )
         std::this_thread::yield();
     }
 
-    // Play HAL_DMA_IRQHandler for a TX transfer error: the stream is disabled,
-    // then its error callback (if any) runs. RX stays busy without clocks.
-    handle.hdmatx->State = HAL_DMA_STATE_READY;
-    auto txError         = handle.hdmatx->XferErrorCallback.load();
+    // Play HAL_DMA_IRQHandler for a TX transfer error: the stream is disabled
+    // and unlocked, then its error callback (if any) runs. RX stays busy
+    // without clocks.
+    handle.hdmatx->Instance->CR &= ~DMA_SxCR_EN;
+    handle.hdmatx->State         = HAL_DMA_STATE_READY;
+    handle.hdmatx->Lock          = HAL_UNLOCKED;
+    auto txError                 = handle.hdmatx->XferErrorCallback.load();
     if ( txError )
     {
         txError( handle.hdmatx );

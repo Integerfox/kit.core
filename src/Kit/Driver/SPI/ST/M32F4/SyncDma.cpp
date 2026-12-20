@@ -63,14 +63,17 @@ bool quiesceStream( DMA_HandleTypeDef* dma ) noexcept
         }
     }
 
-    // Finish an interrupt-driven abort here so its deferred abort callback
-    // (HAL's SPI_DMAAbortOnError) cannot reach a later transfer.
+    // Finish an interrupt-driven abort here, as HAL_DMA_IRQHandler()'s ABORT
+    // branch would, so its deferred abort callback (HAL's SPI_DMAAbortOnError)
+    // cannot reach a later transfer. HAL_DMA_Start_IT() took the stream lock;
+    // only that branch releases it, so it must be released here too.
     Bsp_disable_irqs();
     if ( dma->State == HAL_DMA_STATE_ABORT )
     {
         dma->XferAbortCallback = nullptr;
         __HAL_DMA_CLEAR_FLAG( dma, __HAL_DMA_GET_TC_FLAG_INDEX( dma ) | __HAL_DMA_GET_HT_FLAG_INDEX( dma ) | __HAL_DMA_GET_TE_FLAG_INDEX( dma ) | __HAL_DMA_GET_FE_FLAG_INDEX( dma ) | __HAL_DMA_GET_DME_FLAG_INDEX( dma ) );
         dma->State = HAL_DMA_STATE_READY;
+        __HAL_UNLOCK( dma );
     }
     Bsp_enable_irqs();
     return true;

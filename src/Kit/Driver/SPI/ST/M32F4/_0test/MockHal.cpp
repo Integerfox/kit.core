@@ -60,6 +60,7 @@ void dmaIrq( DMA_HandleTypeDef* dma )
         dma->Instance->CR &= ~DMA_SxCR_EN;
         dma->flags         = 0;
         dma->State         = HAL_DMA_STATE_READY;
+        __HAL_UNLOCK( dma );
         if ( dma->XferAbortCallback )
         {
             dma->XferAbortCallback( dma );
@@ -70,7 +71,8 @@ void dmaIrq( DMA_HandleTypeDef* dma )
 
 using namespace MockHal;
 
-// The stream's enable bit follows the HAL state for normal transitions.
+// The stream's enable bit follows the HAL state for normal transitions, and
+// leaving BUSY releases the lock taken by HAL_DMA_Start_IT().
 static void setStreamState( DMA_HandleTypeDef* dma, HAL_DMA_StateTypeDef state )
 {
     dma->State = state;
@@ -81,7 +83,28 @@ static void setStreamState( DMA_HandleTypeDef* dma, HAL_DMA_StateTypeDef state )
     else
     {
         dma->Instance->CR &= ~DMA_SxCR_EN;
+        __HAL_UNLOCK( dma );
     }
+}
+
+// HAL_DMA_Start_IT(): fails with HAL_BUSY if locked or not READY; holds the lock on success.
+static bool startStream( DMA_HandleTypeDef* dma )
+{
+    if ( dma->Lock == HAL_LOCKED || dma->State != HAL_DMA_STATE_READY )
+    {
+        return false;
+    }
+    dma->Lock = HAL_LOCKED;
+    setStreamState( dma, HAL_DMA_STATE_BUSY );
+    return true;
+}
+
+// HAL_SPI_*_DMA() when HAL_DMA_Start_IT() fails
+static HAL_StatusTypeDef dmaStartFailed( SPI_HandleTypeDef* handle )
+{
+    handle->ErrorCode |= HAL_SPI_ERROR_DMA;
+    handle->State      = HAL_SPI_STATE_READY;
+    return HAL_ERROR;
 }
 
 // HAL's SPI_DMAAbortOnError()
@@ -161,14 +184,20 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     handle->enabled    = true;
     if ( rx )
     {
-        setStreamState( handle->hdmarx, HAL_DMA_STATE_BUSY );
+        if ( !startStream( handle->hdmarx ) )
+        {
+            return dmaStartFailed( handle );
+        }
         handle->Instance->CR2 |= SPI_CR2_RXDMAEN;
         if ( outcome == Outcome::partialStartFailure )
         {
             return HAL_ERROR;
         }
     }
-    setStreamState( handle->hdmatx, HAL_DMA_STATE_BUSY );
+    if ( !startStream( handle->hdmatx ) )
+    {
+        return dmaStartFailed( handle );
+    }
     handle->Instance->CR2 |= SPI_CR2_TXDMAEN;
     entered                = true;
     if ( outcome == Outcome::hang )
@@ -326,6 +355,7 @@ HAL_StatusTypeDef HAL_DMA_Abort( DMA_HandleTypeDef* handle )
     if ( handle->State != HAL_DMA_STATE_BUSY )
     {
         handle->ErrorCode = HAL_DMA_ERROR_NO_XFER;
+        __HAL_UNLOCK( handle );
         return HAL_ERROR;
     }
     if ( failDmaAbort )
@@ -334,6 +364,7 @@ HAL_StatusTypeDef HAL_DMA_Abort( DMA_HandleTypeDef* handle )
         handle->stuck     = true;
         handle->State     = HAL_DMA_STATE_TIMEOUT;
         handle->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
+        __HAL_UNLOCK( handle );
         return HAL_TIMEOUT;
     }
     setStreamState( handle, HAL_DMA_STATE_READY );

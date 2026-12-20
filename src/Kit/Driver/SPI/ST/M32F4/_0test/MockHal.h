@@ -57,6 +57,7 @@
 #define __HAL_DMA_GET_DME_FLAG_INDEX( h )    DMA_FLAG_DME
 #define __HAL_DMA_CLEAR_FLAG( h, f )         ( ( h )->flags &= ~( f ) )
 #define __HAL_DMA_DISABLE( h )               ( ( h )->stuck ? (void)0 : (void)( ( h )->Instance->CR &= ~DMA_SxCR_EN ) )
+#define __HAL_UNLOCK( h )                    ( ( h )->Lock = HAL_UNLOCKED )
 #define __HAL_SPI_DISABLE_IT( handle, mask ) ( ( handle )->interrupts &= ~( mask ) )
 #define __HAL_SPI_DISABLE( handle )          ( ( handle )->enabled = false )
 #define __HAL_SPI_GET_FLAG( handle, flag )   ( ( ( handle )->Instance->SR & ( flag ) ) == ( flag ) )
@@ -90,6 +91,11 @@ enum HAL_DMA_StateTypeDef
     HAL_DMA_STATE_TIMEOUT,
     HAL_DMA_STATE_ABORT
 };
+enum HAL_LockTypeDef
+{
+    HAL_UNLOCKED,
+    HAL_LOCKED
+};
 struct DMA_Stream_TypeDef
 {
     uint32_t CR = 0;
@@ -99,6 +105,7 @@ struct DMA_HandleTypeDef
     DMA_Stream_TypeDef   regs;
     DMA_Stream_TypeDef*  Instance  = &regs;
     HAL_DMA_StateTypeDef State     = HAL_DMA_STATE_READY;
+    HAL_LockTypeDef      Lock      = HAL_UNLOCKED;  // Held from HAL_DMA_Start_IT() until completion/abort
     uint32_t             ErrorCode = HAL_DMA_ERROR_NONE;
     void*                Parent    = nullptr;
     // Atomic: installed by the driver thread while a test thread plays the DMA ISR
