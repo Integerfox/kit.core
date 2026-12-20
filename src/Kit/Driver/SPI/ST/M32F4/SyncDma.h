@@ -57,6 +57,13 @@ namespace M32F4 {
     mode, so the driver stops itself; re-initialize the HAL handle
     (HAL_SPI_Init()) before restarting.
 
+    A failed transfer stops both DMA streams before returning. If a stream
+    cannot be stopped (its enable bit does not clear within 5 ms, which
+    indicates a hardware fault), the driver stops itself and the transfer
+    returns false, but that stream may still access the caller's buffer: treat
+    the buffer as unusable and the system as faulted. start() fails while
+    either stream is still enabled.
+
     The application must enable and forward the SPI IRQ to HAL_SPI_IRQHandler()
     and both DMA stream IRQs to HAL_DMA_IRQHandler(). All three IRQs must have
     the same preemption priority, permitting BSemaphore::su_signal(), so HAL
@@ -104,7 +111,9 @@ protected:
     /// Start a transfer and wait for completion.
     bool transfer( const void* txData, void* rxData, size_t numBytes ) noexcept;
 
-    /// Stop all buffer accesses; stop the driver if HAL abort fails or on a mode fault.
+    /** Stop all buffer accesses; stop the driver if a DMA stream cannot be
+        stopped, HAL abort fails, or on a mode fault.
+     */
     void recover() noexcept;
 
     /// Install callbacks, rolling back partial registrations on failure.

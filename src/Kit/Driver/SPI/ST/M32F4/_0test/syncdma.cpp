@@ -245,6 +245,40 @@ TEST_CASE( "STM32F4 SPI SyncDma" )
         REQUIRE( driver.start() );
         REQUIRE( driver.write( data, sizeof( data ) ) );
     }
+    SECTION( "stream left mid-abort by the SPI error ISR is stopped and its abort completed" )
+    {
+        REQUIRE( driver.start() );
+        outcome = Outcome::spiErrorAbortIt;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        REQUIRE( abortCallbackCount == 1 );
+        REQUIRE( ( handle.hdmatx->Instance->CR & DMA_SxCR_EN ) == 0 );
+        REQUIRE( handle.hdmatx->State == HAL_DMA_STATE_READY );
+        REQUIRE( handle.hdmatx->XferAbortCallback == nullptr );
+        REQUIRE( handle.hdmatx->flags == 0 );
+
+        // The stream's deferred IRQ cannot report a stale abort.
+        dmaIrq( handle.hdmatx );
+        REQUIRE( abortCallbackCount == 1 );
+        outcome = Outcome::complete;
+        REQUIRE( driver.read( data, sizeof( data ) ) );
+    }
+    SECTION( "stream that cannot be stopped stops the driver and blocks restart" )
+    {
+        REQUIRE( driver.start() );
+        outcome            = Outcome::spiErrorAbortIt;
+        handle.txDma.stuck = true;
+        REQUIRE_FALSE( driver.read( data, sizeof( data ) ) );
+        outcome = Outcome::complete;
+        REQUIRE_FALSE( driver.write( data, sizeof( data ) ) );
+        REQUIRE( callCount == 1 );
+        REQUIRE_FALSE( driver.start() );
+
+        // Once the hardware stops the stream, the driver can be restarted.
+        handle.txDma.stuck = false;
+        dmaIrq( handle.hdmatx );
+        REQUIRE( driver.start() );
+        REQUIRE( driver.write( data, sizeof( data ) ) );
+    }
     SECTION( "companion DMA abort failure stops the driver" )
     {
         REQUIRE( driver.start() );

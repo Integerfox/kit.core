@@ -9,6 +9,7 @@
 
 #include "MockHal.h"
 #include <cstring>
+#include <initializer_list>
 
 namespace MockHal {
 Outcome            outcome;
@@ -28,6 +29,7 @@ HAL_StatusTypeDef  pollingStatus;
 SPI_HandleTypeDef* transferHandle;
 uint8_t*           rxBuffer;
 uint32_t           transferTimeout;
+unsigned           abortCallbackCount;
 
 void reset()
 {
@@ -47,10 +49,58 @@ void reset()
     transferHandle         = nullptr;
     rxBuffer               = nullptr;
     transferTimeout        = 0;
+    abortCallbackCount     = 0;
+}
+
+void dmaIrq( DMA_HandleTypeDef* dma )
+{
+    // HAL_DMA_IRQHandler(): the TC flag of an aborted stream completes the abort.
+    if ( dma->State == HAL_DMA_STATE_ABORT && ( dma->flags & DMA_FLAG_TC ) && !dma->stuck )
+    {
+        dma->Instance->CR &= ~DMA_SxCR_EN;
+        dma->flags         = 0;
+        dma->State         = HAL_DMA_STATE_READY;
+        if ( dma->XferAbortCallback )
+        {
+            dma->XferAbortCallback( dma );
+        }
+    }
 }
 }
 
 using namespace MockHal;
+
+// The stream's enable bit follows the HAL state for normal transitions.
+static void setStreamState( DMA_HandleTypeDef* dma, HAL_DMA_StateTypeDef state )
+{
+    dma->State = state;
+    if ( state == HAL_DMA_STATE_BUSY )
+    {
+        dma->Instance->CR |= DMA_SxCR_EN;
+    }
+    else
+    {
+        dma->Instance->CR &= ~DMA_SxCR_EN;
+    }
+}
+
+// HAL's SPI_DMAAbortOnError()
+static void abortOnError( DMA_HandleTypeDef* dma )
+{
+    ++abortCallbackCount;
+    SPI_HandleTypeDef* spi = static_cast<SPI_HandleTypeDef*>( dma->Parent );
+    if ( spi->ErrorCallback )
+    {
+        spi->ErrorCallback( spi );
+    }
+}
+
+uint32_t HAL_GetTick()
+{
+    // Advances on every call so bounded polling loops terminate without real time.
+    static uint32_t tick;
+    return ++tick;
+}
 
 HAL_SPI_StateTypeDef HAL_SPI_GetState( SPI_HandleTypeDef* handle )
 {
@@ -111,14 +161,14 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     handle->enabled    = true;
     if ( rx )
     {
-        handle->hdmarx->State  = HAL_DMA_STATE_BUSY;
+        setStreamState( handle->hdmarx, HAL_DMA_STATE_BUSY );
         handle->Instance->CR2 |= SPI_CR2_RXDMAEN;
         if ( outcome == Outcome::partialStartFailure )
         {
             return HAL_ERROR;
         }
     }
-    handle->hdmatx->State  = HAL_DMA_STATE_BUSY;
+    setStreamState( handle->hdmatx, HAL_DMA_STATE_BUSY );
     handle->Instance->CR2 |= SPI_CR2_TXDMAEN;
     entered                = true;
     if ( outcome == Outcome::hang )
@@ -129,7 +179,7 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     {
         // A read stalls after its TX stream completes; HAL leaves TXDMAEN set
         // until the RX stream completes.
-        handle->hdmatx->State = HAL_DMA_STATE_READY;
+        setStreamState( handle->hdmatx, HAL_DMA_STATE_READY );
         return HAL_OK;
     }
     if ( outcome == Outcome::modeFaultStall )
@@ -159,7 +209,7 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     {
         // HAL can report an RX DMA error after clearing both peripheral requests,
         // leaving the TX stream busy and invisible to HAL_SPI_Abort.
-        handle->hdmarx->State = HAL_DMA_STATE_READY;
+        setStreamState( handle->hdmarx, HAL_DMA_STATE_READY );
         CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
@@ -167,14 +217,31 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
     {
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
+    else if ( outcome == Outcome::spiErrorAbortIt )
+    {
+        // HAL_SPI_IRQHandler() error path: requests are cleared and both
+        // streams are aborted with HAL_DMA_Abort_IT() (ABORT state, enable bit
+        // not yet cleared by hardware, abort callback armed). The RX stream's
+        // abort completes first and its IRQ reports the error; the TX stream's
+        // IRQ is still pending when the caller wakes.
+        handle->ErrorCode = HAL_SPI_ERROR_OVR;
+        CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
+        for ( DMA_HandleTypeDef* dma : { handle->hdmarx, handle->hdmatx } )
+        {
+            dma->XferAbortCallback  = abortOnError;
+            dma->State              = HAL_DMA_STATE_ABORT;
+            dma->flags             |= DMA_FLAG_TC;
+        }
+        dmaIrq( handle->hdmarx );
+    }
     else if ( outcome == Outcome::modeFault && ( rx || handle->Init.NSS == SPI_NSS_HARD_INPUT ) )
     {
         // ERRIE is enabled (reads, and writes with a hardware NSS input): HAL
         // clears MODF, records it, and aborts. Hardware has cleared MSTR.
         handle->Instance->CR1 &= ~SPI_CR1_MSTR;
         handle->ErrorCode      = HAL_SPI_ERROR_MODF;
-        handle->hdmatx->State  = HAL_DMA_STATE_READY;
-        handle->hdmarx->State  = HAL_DMA_STATE_READY;
+        setStreamState( handle->hdmatx, HAL_DMA_STATE_READY );
+        setStreamState( handle->hdmarx, HAL_DMA_STATE_READY );
         CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
         handle->callbacks[HAL_SPI_ERROR_CB_ID]( handle );
     }
@@ -186,8 +253,8 @@ static HAL_StatusTypeDef begin( SPI_HandleTypeDef* handle, const uint8_t* tx, ui
             handle->Instance->SR  |= SPI_FLAG_MODF;
             handle->Instance->CR1 &= ~SPI_CR1_MSTR;
         }
-        handle->hdmatx->State = HAL_DMA_STATE_READY;
-        handle->hdmarx->State = HAL_DMA_STATE_READY;
+        setStreamState( handle->hdmatx, HAL_DMA_STATE_READY );
+        setStreamState( handle->hdmarx, HAL_DMA_STATE_READY );
         CLEAR_BIT( handle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
         if ( rx )
         {
@@ -254,19 +321,22 @@ HAL_StatusTypeDef HAL_DMA_Abort( DMA_HandleTypeDef* handle )
     if ( completeDuringDmaAbort && handle->State == HAL_DMA_STATE_BUSY )
     {
         completeDuringDmaAbort = false;
-        handle->State          = HAL_DMA_STATE_READY;
+        setStreamState( handle, HAL_DMA_STATE_READY );
     }
     if ( handle->State != HAL_DMA_STATE_BUSY )
     {
         handle->ErrorCode = HAL_DMA_ERROR_NO_XFER;
         return HAL_ERROR;
     }
-    handle->State = HAL_DMA_STATE_READY;
     if ( failDmaAbort )
     {
+        // The enable bit never clears: HAL gives up after HAL_TIMEOUT_DMA_ABORT.
+        handle->stuck     = true;
+        handle->State     = HAL_DMA_STATE_TIMEOUT;
         handle->ErrorCode = HAL_DMA_ERROR_TIMEOUT;
-        return HAL_ERROR;
+        return HAL_TIMEOUT;
     }
+    setStreamState( handle, HAL_DMA_STATE_READY );
     return HAL_OK;
 }
 

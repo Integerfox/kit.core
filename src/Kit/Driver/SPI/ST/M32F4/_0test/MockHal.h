@@ -43,6 +43,20 @@
 #define HAL_DMA_ERROR_NO_XFER                2u
 #define CLEAR_BIT( reg, bits )               ( ( reg ) &= ~( bits ) )
 #define SET_BIT( reg, bits )                 ( ( reg ) |= ( bits ) )
+#define HAL_SPI_ERROR_OVR                    4u
+#define DMA_SxCR_EN                          1u
+#define DMA_FLAG_TC                          1u
+#define DMA_FLAG_HT                          2u
+#define DMA_FLAG_TE                          4u
+#define DMA_FLAG_FE                          8u
+#define DMA_FLAG_DME                         16u
+#define __HAL_DMA_GET_TC_FLAG_INDEX( h )     DMA_FLAG_TC
+#define __HAL_DMA_GET_HT_FLAG_INDEX( h )     DMA_FLAG_HT
+#define __HAL_DMA_GET_TE_FLAG_INDEX( h )     DMA_FLAG_TE
+#define __HAL_DMA_GET_FE_FLAG_INDEX( h )     DMA_FLAG_FE
+#define __HAL_DMA_GET_DME_FLAG_INDEX( h )    DMA_FLAG_DME
+#define __HAL_DMA_CLEAR_FLAG( h, f )         ( ( h )->flags &= ~( f ) )
+#define __HAL_DMA_DISABLE( h )               ( ( h )->stuck ? (void)0 : (void)( ( h )->Instance->CR &= ~DMA_SxCR_EN ) )
 #define __HAL_SPI_DISABLE_IT( handle, mask ) ( ( handle )->interrupts &= ~( mask ) )
 #define __HAL_SPI_DISABLE( handle )          ( ( handle )->enabled = false )
 #define __HAL_SPI_GET_FLAG( handle, flag )   ( ( ( handle )->Instance->SR & ( flag ) ) == ( flag ) )
@@ -72,15 +86,26 @@ enum HAL_SPI_CallbackIDTypeDef
 enum HAL_DMA_StateTypeDef
 {
     HAL_DMA_STATE_READY,
-    HAL_DMA_STATE_BUSY
+    HAL_DMA_STATE_BUSY,
+    HAL_DMA_STATE_TIMEOUT,
+    HAL_DMA_STATE_ABORT
+};
+struct DMA_Stream_TypeDef
+{
+    uint32_t CR = 0;
 };
 struct DMA_HandleTypeDef
 {
+    DMA_Stream_TypeDef   regs;
+    DMA_Stream_TypeDef*  Instance  = &regs;
     HAL_DMA_StateTypeDef State     = HAL_DMA_STATE_READY;
     uint32_t             ErrorCode = HAL_DMA_ERROR_NONE;
     void*                Parent    = nullptr;
     // Atomic: installed by the driver thread while a test thread plays the DMA ISR
     std::atomic<void ( * )( DMA_HandleTypeDef* )> XferErrorCallback{ nullptr };
+    void ( *XferAbortCallback )( DMA_HandleTypeDef* ) = nullptr;
+    uint32_t flags                                    = 0;      // Pending stream interrupt flags (LISR/HISR)
+    bool     stuck                                    = false;  // The enable bit never clears (hardware fault)
 };
 struct SPI_TypeDef
 {
@@ -128,6 +153,7 @@ HAL_StatusTypeDef    HAL_SPI_Abort( SPI_HandleTypeDef* );
 HAL_DMA_StateTypeDef HAL_DMA_GetState( DMA_HandleTypeDef* );
 uint32_t             HAL_DMA_GetError( DMA_HandleTypeDef* );
 HAL_StatusTypeDef    HAL_DMA_Abort( DMA_HandleTypeDef* );
+uint32_t             HAL_GetTick();
 HAL_StatusTypeDef    HAL_SPI_Transmit( SPI_HandleTypeDef*, const uint8_t*, uint16_t, uint32_t );
 HAL_StatusTypeDef    HAL_SPI_Receive( SPI_HandleTypeDef*, uint8_t*, uint16_t, uint32_t );
 
@@ -145,7 +171,8 @@ enum class Outcome
     txCompleteHang,
     modeFault,
     modeFaultStall,
-    completeThenError
+    completeThenError,
+    spiErrorAbortIt
 };
 extern Outcome            outcome;
 extern int                failRegistration;
@@ -164,6 +191,10 @@ extern HAL_StatusTypeDef  pollingStatus;
 extern SPI_HandleTypeDef* transferHandle;
 extern uint8_t*           rxBuffer;
 extern uint32_t           transferTimeout;
+extern unsigned           abortCallbackCount;  // HAL SPI_DMAAbortOnError() invocations
 void                      reset();
+
+/// Plays HAL_DMA_IRQHandler() for a stream with a pending interrupt-driven abort.
+void dmaIrq( DMA_HandleTypeDef* dma );
 }
 #endif

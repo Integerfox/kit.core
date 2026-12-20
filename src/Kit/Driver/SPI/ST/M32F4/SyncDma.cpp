@@ -30,15 +30,50 @@ bool isSupportedConfig( const SPI_HandleTypeDef* handle ) noexcept
            ( handle->Instance->CR1 & SPI_CR1_MSTR ) != 0;
 }
 
-bool abortStream( DMA_HandleTypeDef* dma ) noexcept
+bool isStreamEnabled( const DMA_HandleTypeDef* dma ) noexcept
 {
-    if ( HAL_DMA_GetState( dma ) != HAL_DMA_STATE_BUSY )
+    return ( dma->Instance->CR & DMA_SxCR_EN ) != 0;
+}
+
+/// Same bound as HAL_DMA_Abort()
+constexpr uint32_t DMA_STOP_TIMEOUT_MS = 5;
+
+/** Returns true once the stream can no longer access memory. The hardware
+    enable bit is authoritative: HAL's SPI error ISR aborts the streams with
+    HAL_DMA_Abort_IT(), which leaves them in the ABORT state (possibly still
+    enabled) until each stream's IRQ runs.
+ */
+bool quiesceStream( DMA_HandleTypeDef* dma ) noexcept
+{
+    // NO_XFER: the stream completed between the state check and the abort.
+    if ( HAL_DMA_GetState( dma ) == HAL_DMA_STATE_BUSY &&
+         HAL_DMA_Abort( dma ) != HAL_OK &&
+         HAL_DMA_GetError( dma ) != HAL_DMA_ERROR_NO_XFER )
     {
-        return true;
+        return false;
     }
 
-    // NO_XFER: the stream completed between the state check and the abort.
-    return HAL_DMA_Abort( dma ) == HAL_OK || HAL_DMA_GetError( dma ) == HAL_DMA_ERROR_NO_XFER;
+    __HAL_DMA_DISABLE( dma );
+    uint32_t start = HAL_GetTick();
+    while ( isStreamEnabled( dma ) )
+    {
+        if ( HAL_GetTick() - start > DMA_STOP_TIMEOUT_MS )
+        {
+            return false;
+        }
+    }
+
+    // Finish an interrupt-driven abort here so its deferred abort callback
+    // (HAL's SPI_DMAAbortOnError) cannot reach a later transfer.
+    Bsp_disable_irqs();
+    if ( dma->State == HAL_DMA_STATE_ABORT )
+    {
+        dma->XferAbortCallback = nullptr;
+        __HAL_DMA_CLEAR_FLAG( dma, __HAL_DMA_GET_TC_FLAG_INDEX( dma ) | __HAL_DMA_GET_HT_FLAG_INDEX( dma ) | __HAL_DMA_GET_TE_FLAG_INDEX( dma ) | __HAL_DMA_GET_FE_FLAG_INDEX( dma ) | __HAL_DMA_GET_DME_FLAG_INDEX( dma ) );
+        dma->State = HAL_DMA_STATE_READY;
+    }
+    Bsp_enable_irqs();
+    return true;
 }
 
 // Mirrors HAL's (static) SPI_DMAError(): report through the SPI error
@@ -70,7 +105,10 @@ SyncDmaBase::SyncDmaBase( SPI_HandleTypeDef* handle, uint32_t timeoutMs, pSPI_Ca
 
 bool SyncDmaBase::start( void* ) noexcept
 {
-    if ( !m_spiHandle->hdmatx || !m_spiHandle->hdmarx || !isSupportedConfig( m_spiHandle ) )
+    // A stream left enabled by a failed recovery may still access a previous
+    // caller's buffer.
+    if ( !m_spiHandle->hdmatx || !m_spiHandle->hdmarx || !isSupportedConfig( m_spiHandle ) ||
+         isStreamEnabled( m_spiHandle->hdmatx ) || isStreamEnabled( m_spiHandle->hdmarx ) )
     {
         return false;
     }
@@ -271,9 +309,10 @@ void SyncDmaBase::recover() noexcept
     // DMA request bits, which can be stale in both directions: a stream that
     // already completed (e.g. TX during a read timeout) fails HAL_DMA_Abort()
     // with NO_XFER, and HAL's DMA-error path clears the requests without
-    // stopping the companion stream.
-    bool recovered = abortStream( m_spiHandle->hdmatx );
-    recovered      = abortStream( m_spiHandle->hdmarx ) && recovered;
+    // stopping the companion stream. If a stream cannot be stopped, the driver
+    // stops itself; the stream may still access the caller's buffer.
+    bool recovered = quiesceStream( m_spiHandle->hdmatx );
+    recovered      = quiesceStream( m_spiHandle->hdmarx ) && recovered;
     CLEAR_BIT( m_spiHandle->Instance->CR2, SPI_CR2_TXDMAEN | SPI_CR2_RXDMAEN );
     recovered = ( HAL_SPI_Abort( m_spiHandle ) == HAL_OK ) && recovered && !modeFault;
     if ( !recovered )
