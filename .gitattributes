@@ -1,0 +1,5 @@
+# Python scripts must use LF: a CRLF shebang ('python3\r') fails on Linux CI.
+*.py text eol=lf
+
+# Outcast-managed third-party packages keep their upstream line endings.
+xpkgs/** !text !eol
