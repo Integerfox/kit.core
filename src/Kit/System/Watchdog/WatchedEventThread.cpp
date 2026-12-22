@@ -67,7 +67,7 @@ void WatchedEventThread::monitorWdog() noexcept
     {
         return;
     }
-    Supervisor::monitorThreads();
+    Supervisor::monitorThreads( this );
 }
 
 bool WatchedEventThread::isSupervisorThread() const noexcept
@@ -91,7 +91,7 @@ void WatchedEventThread::healthTimerExpired() noexcept
     {
         // Health check failed - trip the watchdog immediately
         KIT_SYSTEM_TRACE_MSG( SECT_, "***** Health check failed - tripping watchdog" );
-        Supervisor::tripWdog();
+        Supervisor::tripWdog( m_threadName );
         return;
     }
 

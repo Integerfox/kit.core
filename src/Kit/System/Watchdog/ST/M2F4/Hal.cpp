@@ -111,7 +111,7 @@ void Kit_System_Watchdog_hal_kick_wdog( void )
     }
 }
 
-void Kit_System_Watchdog_hal_trip_wdog( void )
+void Kit_System_Watchdog_hal_trip_wdog( const char* threadName )
 {
     // To trip the watchdog, we simply stop refreshing it.
     // The IWDG will timeout and reset the MCU.

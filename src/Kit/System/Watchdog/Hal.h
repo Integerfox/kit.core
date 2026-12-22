@@ -33,8 +33,9 @@ extern "C"
 
     /** Trips the watchdog to force a system reset. This is called
         when a monitored thread has failed.
+        @param threadName Name of the thread that caused the trip. The Supervisor never passes a null pointer
      */
-    void Kit_System_Watchdog_hal_trip_wdog( void );
+    void Kit_System_Watchdog_hal_trip_wdog( const char* threadName );
 
 #ifdef __cplusplus
 }

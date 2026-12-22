@@ -17,10 +17,32 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Kit/System/Trace.h"
 #include "Kit/System/Api.h"
+#include "Kit/System/ElapsedTime.h"
 #include "Kit/System/EventLoop.h"
+#include "Kit/System/Semaphore.h"
 #include "Kit/System/Thread.h"
+#include <atomic>
+#include <functional>
+#include <string>
+#include <thread>
 
 #define SECT_ "_0test"
+
+//------------------------------------------------------------------------------
+// Test clock: time only advances when the test says so
+//------------------------------------------------------------------------------
+
+static std::atomic<uint32_t> nowMs_( 0 );
+
+uint32_t Kit::System::ElapsedTime::milliseconds() noexcept
+{
+    return nowMs_;
+}
+
+uint64_t Kit::System::ElapsedTime::millisecondsEx() noexcept
+{
+    return nowMs_;
+}
 
 //------------------------------------------------------------------------------
 // HAL Stub Implementation for Testing
@@ -29,6 +51,10 @@
 static bool          watchdogEnabled_ = false;
 static unsigned long kickCount_       = 0;
 static unsigned long tripCount_       = 0;
+static std::string   tripThreadName_;
+
+/// Optional action that is executed while the watchdog is being tripped
+static std::function<void()> onTrip_;
 
 bool Kit_System_Watchdog_hal_enable_wdog( void )
 {
@@ -48,23 +74,30 @@ void Kit_System_Watchdog_hal_kick_wdog( void )
     }
 }
 
-void Kit_System_Watchdog_hal_trip_wdog( void )
+void Kit_System_Watchdog_hal_trip_wdog( const char* threadName )
 {
     tripCount_++;
-    KIT_SYSTEM_TRACE_MSG( SECT_, "WATCHDOG_HAL: TRIP WATCHDOG #%lu - System would reset here!", tripCount_ );
+    tripThreadName_ = threadName;
+    KIT_SYSTEM_TRACE_MSG( SECT_, "WATCHDOG_HAL: TRIP WATCHDOG #%lu, thread=%s - System would reset here!", tripCount_, threadName );
     KIT_SYSTEM_TRACE_MSG( SECT_, "*** WATCHDOG TRIP: System would reset now! ***" );
+    if ( onTrip_ )
+    {
+        onTrip_();
+    }
 }
 
 //------------------------------------------------------------------------------
 // Test Constants
 //------------------------------------------------------------------------------
 
-#define TEST_TIMEOUT_SHORT_MS  100
+#define TICK_MS 10
+#define PASS_MS ( TICK_MS * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER )
+
+// Expires in the 4th pass of the Supervisor's thread checks
+#define TEST_TIMEOUT_SHORT_MS  ( 3 * PASS_MS + TICK_MS )
 #define TEST_TIMEOUT_MEDIUM_MS 1000
 #define TEST_TIMEOUT_LONG_MS   2000
-#define TEST_SLEEP_SHORT_MS    50
-#define TEST_SLEEP_MEDIUM_MS   100
-#define TEST_SLEEP_LONG_MS     200
+#define TEST_HEALTH_CHECK_MS   50
 
 using namespace Kit::System;
 using namespace Kit::System::Watchdog;
@@ -98,6 +131,89 @@ protected:
     }
 };
 
+/// Watches the thread that it runs in, until it is told to stop
+class WatchedRunnable : public Kit::System::IRunnable
+{
+public:
+    ///
+    RawThread m_wdog{ 60000 };
+    ///
+    Semaphore m_started;
+    ///
+    Semaphore m_stop;
+    ///
+    Semaphore m_stopped;
+
+protected:
+    void entry() noexcept override
+    {
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( m_wdog );
+        m_started.signal();
+        m_stop.wait();
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( m_wdog );
+        m_stopped.signal();
+    }
+};
+
+/// Runs exactly one pass of the Supervisor's thread checks, without advancing the time
+void runMonitorPass( WatchedEventThread& supervisor )
+{
+    for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER; i++ )
+    {
+        supervisor.monitorWdog();
+    }
+}
+
+/// Runs passes of the Supervisor's thread checks. Each pass takes PASS_MS
+void runTimedMonitorPasses( int numPasses )
+{
+    for ( int i = 0; i < numPasses * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER; i++ )
+    {
+        nowMs_ += TICK_MS;
+        Supervisor::monitorThreads();
+    }
+}
+
+/// Runs a fixed number of event loop iterations, that take TICK_MS each, and then terminates
+class SteppedEventLoop : public EventLoop
+{
+public:
+    ///
+    Semaphore m_done;
+
+public:
+    ///
+    SteppedEventLoop( int numIterations, IWatchedEventLoop& watchdog )
+        : EventLoop( TICK_MS, nullptr, &watchdog )
+        , m_iterationsLeft( numIterations )
+    {
+    }
+
+protected:
+    ///
+    bool waitAndProcessEvents( bool skipWait = false ) noexcept override
+    {
+        if ( m_iterationsLeft == 0 )
+        {
+            return false;
+        }
+        m_iterationsLeft--;
+        nowMs_ += TICK_MS;
+        return EventLoop::waitAndProcessEvents( true );
+    }
+
+    ///
+    void stopEventLoop() noexcept override
+    {
+        EventLoop::stopEventLoop();
+        m_done.signal();
+    }
+
+protected:
+    ///
+    int m_iterationsLeft;
+};
+
 }  // end anonymous namespace
 
 
@@ -122,6 +238,189 @@ TEST_CASE( "watchdog" )
         Supervisor::tripWdog();
         KIT_SYSTEM_TRACE_MSG( SECT_, "Supervisor tripped hardware watchdog via API" );
         REQUIRE( tripCount_ == tripCountBefore + 1 );
+        REQUIRE( tripThreadName_ == OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME );
+    }
+
+    SECTION( "thread name capture" )
+    {
+        // Captured from the calling KIT thread
+        RawThread captured( 60000 );
+        REQUIRE( captured.m_threadName == nullptr );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( captured );
+        REQUIRE( std::string( captured.m_threadName ) == Thread::myName() );
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( captured );
+        REQUIRE( captured.m_threadName == nullptr );
+
+        // A name provided by the application is never replaced
+        RawThread named( 60000, "NAMED" );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( named );
+        REQUIRE( std::string( named.m_threadName ) == "NAMED" );
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( named );
+        REQUIRE( std::string( named.m_threadName ) == "NAMED" );
+
+        // A non-KIT thread does not have a name
+        RawThread   nonKit( 60000 );
+        std::thread nativeThread( [&nonKit]() { KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( nonKit ); } );
+        nativeThread.join();
+        REQUIRE( nonKit.m_threadName == nullptr );
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( nonKit );
+    }
+
+    SECTION( "restart in a different thread captures the new name" )
+    {
+        WatchedRunnable runnable;
+        for ( const char* name : { "FIRST", "SECOND" } )
+        {
+            Thread* thread = Thread::create( runnable, name );
+            REQUIRE( thread );
+            runnable.m_started.wait();
+            REQUIRE( runnable.m_wdog.m_threadName == thread->getName() );
+            REQUIRE( std::string( runnable.m_wdog.m_threadName ) == name );
+
+            runnable.m_stop.signal();
+            runnable.m_stopped.wait();
+            Thread::destroy( *thread, 100 );
+            REQUIRE( runnable.m_wdog.m_threadName == nullptr );
+        }
+    }
+
+    SECTION( "late supervisor is reported instead of a healthy thread" )
+    {
+        static constexpr uint32_t shortTimeoutMs = 50;
+
+        TimerManager       timerManager;
+        RawThread          hung( 60000, "HUNG" );
+        RawThread          healthy( shortTimeoutMs, "HEALTHY" );
+        WatchedEventThread supervisor( 60000, 30000, true );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( healthy );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( hung );
+        supervisor.startWatcher( timerManager );
+        Supervisor::enableWdog();
+
+        // Just in time
+        nowMs_ += shortTimeoutMs - 1;
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 0 );
+        REQUIRE( kickCount_ == 1 );
+
+        // Late
+        nowMs_ += shortTimeoutMs;
+        Supervisor::reloadThread( healthy );
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == Thread::myName() );
+
+        // The supervisor's WatchedThread is not known
+        nowMs_ += shortTimeoutMs;
+        Supervisor::reloadThread( healthy );
+        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER; i++ )
+        {
+            Supervisor::monitorThreads();
+        }
+        REQUIRE( tripCount_ == 2 );
+        REQUIRE( tripThreadName_ == OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME );
+
+        // A trip does not make the supervisor appear late in the next pass
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( healthy );
+        hung.m_currentCountMs = 0;
+        runMonitorPass( supervisor );
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 4 );
+        REQUIRE( tripThreadName_ == "HUNG" );
+        REQUIRE( kickCount_ == 1 );
+
+        supervisor.stopWatcher();
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( hung );
+    }
+
+    SECTION( "other threads are not blocked while the watchdog is tripped" )
+    {
+        RawThread   expired( TEST_TIMEOUT_SHORT_MS, "EXPIRED" );
+        RawThread   other( TEST_TIMEOUT_LONG_MS, "OTHER" );
+        Semaphore   reloaded;
+        std::thread otherThread;
+        bool        wasReloaded = false;
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( expired );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( other );
+        Supervisor::enableWdog();
+
+        // The timeout is only reached when the test fails
+        onTrip_ = [&]() {
+            otherThread = std::thread( [&]() { Supervisor::reloadThread( other ); reloaded.signal(); } );
+            wasReloaded = reloaded.timedWait( 5000 );
+        };
+        expired.m_currentCountMs = 0;
+        runTimedMonitorPasses( 1 );
+        onTrip_ = nullptr;
+        REQUIRE( otherThread.joinable() );
+        otherThread.join();
+
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == "EXPIRED" );
+        REQUIRE( wasReloaded );
+        REQUIRE( other.m_currentCountMs == TEST_TIMEOUT_LONG_MS );
+
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( expired );
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( other );
+    }
+
+    SECTION( "long thread names are truncated" )
+    {
+        const std::string maxName( OPTION_KIT_SYSTEM_WATCHDOG_MAX_THREAD_NAME, 'x' );
+        const std::string longName = maxName + "y";
+        RawThread         expired( TEST_TIMEOUT_SHORT_MS, longName.c_str() );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( expired );
+        Supervisor::enableWdog();
+
+        expired.m_currentCountMs = 0;
+        runTimedMonitorPasses( 1 );
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == maxName );
+
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( expired );
+    }
+
+    SECTION( "expired thread is reported, supervisor first" )
+    {
+        TimerManager       timerManager;
+        RawThread          other( 60000, "OTHER" );
+        RawThread          unknown( 60000 );
+        WatchedEventThread supervisor( 60000, 30000, true );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( other );
+        std::thread nativeThread( [&unknown]() { KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( unknown ); } );
+        nativeThread.join();
+        supervisor.startWatcher( timerManager );
+        Supervisor::enableWdog();
+
+        // All healthy
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 0 );
+        REQUIRE( kickCount_ == 1 );
+
+        // Late supervisor: it is the last thread in the list, but it is reported
+        supervisor.m_currentCountMs = 0;
+        other.m_currentCountMs      = 0;
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == Thread::myName() );
+
+        // Supervisor on time
+        Supervisor::reloadThread( supervisor );
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 2 );
+        REQUIRE( tripThreadName_ == "OTHER" );
+
+        // Thread without a name
+        Supervisor::reloadThread( other );
+        unknown.m_currentCountMs = 0;
+        runMonitorPass( supervisor );
+        REQUIRE( tripCount_ == 3 );
+        REQUIRE( tripThreadName_ == OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME );
+        REQUIRE( kickCount_ == 1 );
+
+        supervisor.stopWatcher();
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( unknown );
+        KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( other );
     }
 
     SECTION( "watched thread construction" )
@@ -165,13 +464,10 @@ TEST_CASE( "watchdog" )
         Supervisor::reloadThread( thread1 );
         REQUIRE( thread1.m_currentCountMs == thread1.m_wdogTimeoutMs );
 
-        unsigned long kickCountBefore = kickCount_;
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-        }
-        REQUIRE( kickCount_ > kickCountBefore );
+        runTimedMonitorPasses( 1 );
+        REQUIRE( kickCount_ == 1 );
+        REQUIRE( thread1.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS - PASS_MS );
+        REQUIRE( thread2.m_currentCountMs == TEST_TIMEOUT_LONG_MS - PASS_MS );
 
         // End watching and verify they are removed from supervisor's list
         Supervisor::endWatching( thread1 );
@@ -179,13 +475,10 @@ TEST_CASE( "watchdog" )
         REQUIRE( thread1.m_inListPtr_ == nullptr );
         REQUIRE( thread2.m_inListPtr_ == nullptr );
 
-        unsigned long kickCountAfterRemoval = kickCount_;
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-        }
-        REQUIRE( kickCount_ > kickCountAfterRemoval );
+        runTimedMonitorPasses( 1 );
+        REQUIRE( kickCount_ == 2 );
+        REQUIRE( thread1.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS - PASS_MS );
+        REQUIRE( thread2.m_currentCountMs == TEST_TIMEOUT_LONG_MS - PASS_MS );
     }
 
     SECTION( "monitor threads with timeout" )
@@ -205,29 +498,15 @@ TEST_CASE( "watchdog" )
         REQUIRE( thread.m_inListPtr_ != nullptr );
         REQUIRE( thread.m_currentCountMs == thread.m_wdogTimeoutMs );
 
-        thread.m_currentCountMs = 1;
+        runTimedMonitorPasses( 3 );
+        REQUIRE( tripCount_ == 0 );
+        REQUIRE( kickCount_ == 3 );
+        REQUIRE( thread.m_currentCountMs == TICK_MS );
 
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-        }
-
-        sleep( TEST_SLEEP_MEDIUM_MS );
-
-        unsigned long tripCountBefore = tripCount_;
-
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-            if ( tripCount_ > tripCountBefore )
-            {
-                break;
-            }
-        }
-
-        REQUIRE( tripCount_ > tripCountBefore );
+        runTimedMonitorPasses( 1 );
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == Thread::myName() );
+        REQUIRE( kickCount_ == 3 );
 
         // End watching and verify it's removed from supervisor's list
         Supervisor::endWatching( thread );
@@ -288,57 +567,40 @@ TEST_CASE( "watchdog" )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_, "Testing successful health checks" );
 
-        FailingHealthCheckThread uut( TEST_TIMEOUT_MEDIUM_MS, TEST_SLEEP_SHORT_MS, true );
-        uut.m_shouldFailHealthCheck = false;
-        EventLoop     testEventLoop( 10, nullptr, &uut );
-        unsigned long kickCountBefore = kickCount_;
-        unsigned long tripCountBefore = tripCount_;
-        REQUIRE( uut.m_healthCheckCallCount == 0 );
+        static constexpr int numPasses = 20;
+
+        FailingHealthCheckThread uut( TEST_TIMEOUT_MEDIUM_MS, TEST_HEALTH_CHECK_MS, true );
+        SteppedEventLoop         testEventLoop( numPasses * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER, uut );
+        Supervisor::enableWdog();
 
         auto* t1 = Kit::System::Thread::create( testEventLoop, "TEST" );
         REQUIRE( t1 );
-
-        Supervisor::enableWdog();
-        sleep( TEST_TIMEOUT_MEDIUM_MS * 2 );
-
-        REQUIRE( uut.m_healthCheckCallCount > 0 );
-        KIT_SYSTEM_TRACE_MSG( SECT_, "Health check called %d times, all successful", uut.m_healthCheckCallCount );
-
-        REQUIRE( kickCount_ > kickCountBefore );
-        REQUIRE( tripCount_ == tripCountBefore );
-
-        unsigned long kickCountAfterHealthChecks = kickCount_;
-        sleep( TEST_TIMEOUT_MEDIUM_MS * 2 );
-
-        REQUIRE( kickCount_ > kickCountAfterHealthChecks );
-        REQUIRE( tripCount_ == tripCountBefore );
-
-        testEventLoop.pleaseStop();
+        testEventLoop.m_done.wait();
         Kit::System::Thread::destroy( *t1, 100 );
+
+        REQUIRE( uut.m_healthCheckCallCount == numPasses * PASS_MS / TEST_HEALTH_CHECK_MS );
+        REQUIRE( kickCount_ == numPasses );
+        REQUIRE( tripCount_ == 0 );
     }
 
     SECTION( "health check failure" )
     {
         KIT_SYSTEM_TRACE_MSG( SECT_, "Testing health check failure triggers watchdog trip" );
 
-        FailingHealthCheckThread uut( TEST_TIMEOUT_MEDIUM_MS, TEST_SLEEP_SHORT_MS, true );
+        FailingHealthCheckThread uut( TEST_TIMEOUT_MEDIUM_MS, TEST_HEALTH_CHECK_MS, true );
+        SteppedEventLoop         testEventLoop( 4 * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER, uut );
         uut.m_shouldFailHealthCheck = true;
-        EventLoop     testEventLoop( 10, nullptr, &uut );
-        unsigned long tripCountBefore = tripCount_;
-        REQUIRE( uut.m_healthCheckCallCount == 0 );
+        Supervisor::enableWdog();
 
         auto* t1 = Kit::System::Thread::create( testEventLoop, "TEST" );
         REQUIRE( t1 );
-
-        Supervisor::enableWdog();
-        sleep( TEST_TIMEOUT_MEDIUM_MS * 2 );
-
-        REQUIRE( uut.m_healthCheckCallCount > 0 );
-        KIT_SYSTEM_TRACE_MSG( SECT_, "Health check called %d times, all successful", uut.m_healthCheckCallCount );
-        REQUIRE( tripCount_ > tripCountBefore );
-
-        testEventLoop.pleaseStop();
+        testEventLoop.m_done.wait();
         Kit::System::Thread::destroy( *t1, 100 );
+
+        // The health check timer is not restarted after a failure
+        REQUIRE( uut.m_healthCheckCallCount == 1 );
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == "TEST" );
     }
 
     SECTION( "supervisor timing and tick divider" )
@@ -358,29 +620,26 @@ TEST_CASE( "watchdog" )
         REQUIRE( thread.m_inListPtr_ != nullptr );
         REQUIRE( thread.m_currentCountMs == thread.m_wdogTimeoutMs );
 
-
-        unsigned long initialKickCount = kickCount_;
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 5; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-        }
-
-        REQUIRE( kickCount_ > initialKickCount );
-        unsigned long kicksAfterLoop1 = kickCount_;
-
-        uint32_t originalCount  = thread.m_currentCountMs;
-        thread.m_currentCountMs = TEST_TIMEOUT_MEDIUM_MS / 2;
-        REQUIRE( thread.m_currentCountMs < originalCount );
-
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
+        // Align to the start of a pass
+        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER && kickCount_ == 0; i++ )
         {
             Supervisor::monitorThreads();
-            sleep( 10 );
         }
+        REQUIRE( kickCount_ == 1 );
 
-        REQUIRE( kickCount_ > kicksAfterLoop1 );
-        REQUIRE( thread.m_currentCountMs > 0 );
+        // The threads are only checked on the last tick of a pass
+        for ( int i = 1; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER; i++ )
+        {
+            nowMs_ += TICK_MS;
+            Supervisor::monitorThreads();
+        }
+        REQUIRE( kickCount_ == 1 );
+        REQUIRE( thread.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS );
+
+        nowMs_ += TICK_MS;
+        Supervisor::monitorThreads();
+        REQUIRE( kickCount_ == 2 );
+        REQUIRE( thread.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS - PASS_MS );
 
         // End watching and verify it's removed from supervisor's list
         Supervisor::endWatching( thread );
@@ -430,24 +689,12 @@ TEST_CASE( "watchdog" )
         REQUIRE( shortThread.m_currentCountMs == shortThread.m_wdogTimeoutMs );
         REQUIRE( longThread.m_currentCountMs == longThread.m_wdogTimeoutMs );
 
-        unsigned long kickCountBefore = kickCount_;
-        KIT_SYSTEM_TRACE_MSG( SECT_, "Retrying with extended timing for multiple threads test" );
-
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 2; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-        }
-
-        REQUIRE( shortThread.m_currentCountMs <= ( TEST_TIMEOUT_SHORT_MS - OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER ) );
-        REQUIRE( mediumThread.m_currentCountMs <= ( TEST_TIMEOUT_MEDIUM_MS - OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER ) );
-        REQUIRE( longThread.m_currentCountMs <= ( TEST_TIMEOUT_LONG_MS - OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER ) );
-
-        REQUIRE( shortThread.m_currentCountMs > 0 );
-        REQUIRE( mediumThread.m_currentCountMs > 0 );
-        REQUIRE( longThread.m_currentCountMs > 0 );
-
-        REQUIRE( kickCount_ > kickCountBefore );
+        runTimedMonitorPasses( 2 );
+        REQUIRE( shortThread.m_currentCountMs == TEST_TIMEOUT_SHORT_MS - 2 * PASS_MS );
+        REQUIRE( mediumThread.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS - 2 * PASS_MS );
+        REQUIRE( longThread.m_currentCountMs == TEST_TIMEOUT_LONG_MS - 2 * PASS_MS );
+        REQUIRE( kickCount_ == 2 );
+        REQUIRE( tripCount_ == 0 );
 
         // End watching and verify they are removed from supervisor's list
         Supervisor::endWatching( shortThread );
@@ -465,7 +712,7 @@ TEST_CASE( "watchdog" )
         Supervisor::enableWdog();
         TimerManager timerManager;
 
-        FailingHealthCheckThread supervisorThread( TEST_TIMEOUT_MEDIUM_MS, TEST_SLEEP_SHORT_MS, true );
+        FailingHealthCheckThread supervisorThread( TEST_TIMEOUT_MEDIUM_MS, TEST_HEALTH_CHECK_MS, true );
 
         REQUIRE( supervisorThread.isSupervisorThread() == true );
         REQUIRE( supervisorThread.m_wdogTimeoutMs == TEST_TIMEOUT_MEDIUM_MS );
@@ -474,27 +721,14 @@ TEST_CASE( "watchdog" )
         KIT_SYSTEM_WATCHDOG_START_EVENTLOOP( &supervisorThread, timerManager );
         REQUIRE( supervisorThread.m_currentCountMs == supervisorThread.m_wdogTimeoutMs );
 
-        unsigned long kickCountBefore = kickCount_;
-
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
+        for ( int i = 0; i < 2 * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER; i++ )
         {
-            sleep( 10 );
+            nowMs_ += TICK_MS;
             KIT_SYSTEM_WATCHDOG_EVENTLOOP_MONITOR( &supervisorThread );
         }
 
-        REQUIRE( kickCount_ > kickCountBefore );
-
-
-        kickCountBefore = kickCount_;
-
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
-        {
-            sleep( 10 );
-            KIT_SYSTEM_WATCHDOG_EVENTLOOP_MONITOR( &supervisorThread );
-        }
-
-        REQUIRE( kickCount_ > kickCountBefore );
-        REQUIRE( supervisorThread.m_currentCountMs > 0 );
+        REQUIRE( kickCount_ == 2 );
+        REQUIRE( supervisorThread.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS - 2 * PASS_MS );
         KIT_SYSTEM_WATCHDOG_STOP_EVENTLOOP( &supervisorThread );
     }
 
@@ -505,7 +739,7 @@ TEST_CASE( "watchdog" )
         Supervisor::enableWdog();
         TimerManager timerManager;
 
-        FailingHealthCheckThread nonSupervisorThread( TEST_TIMEOUT_MEDIUM_MS, TEST_SLEEP_SHORT_MS, false );
+        FailingHealthCheckThread nonSupervisorThread( TEST_TIMEOUT_MEDIUM_MS, TEST_HEALTH_CHECK_MS, false );
 
         REQUIRE( nonSupervisorThread.isSupervisorThread() == false );
         REQUIRE( nonSupervisorThread.m_wdogTimeoutMs == TEST_TIMEOUT_MEDIUM_MS );
@@ -514,15 +748,14 @@ TEST_CASE( "watchdog" )
         KIT_SYSTEM_WATCHDOG_START_EVENTLOOP( &nonSupervisorThread, timerManager );
         REQUIRE( nonSupervisorThread.m_currentCountMs == nonSupervisorThread.m_wdogTimeoutMs );
 
-        unsigned long kickCountBefore = kickCount_;
-
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
+        for ( int i = 0; i < 2 * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER; i++ )
         {
-            sleep( 10 );
+            nowMs_ += TICK_MS;
             KIT_SYSTEM_WATCHDOG_EVENTLOOP_MONITOR( &nonSupervisorThread );
         }
 
-        REQUIRE( kickCount_ == kickCountBefore );
+        REQUIRE( kickCount_ == 0 );
+        REQUIRE( nonSupervisorThread.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS );
 
         KIT_SYSTEM_WATCHDOG_STOP_EVENTLOOP( &nonSupervisorThread );
     }
@@ -544,9 +777,9 @@ TEST_CASE( "watchdog" )
         REQUIRE( orphanThread.m_currentCountMs == originalCount );
         REQUIRE( orphanThread.m_inListPtr_ == nullptr );  // Still not in supervisor's list
 
-        unsigned long kickCountBefore = kickCount_;
-        Supervisor::monitorThreads();
-        REQUIRE( kickCount_ >= kickCountBefore );
+        // No watched threads
+        runTimedMonitorPasses( 1 );
+        REQUIRE( kickCount_ == 1 );
 
         WatchedThread thread( TEST_TIMEOUT_MEDIUM_MS );
         REQUIRE( thread.m_currentCountMs == TEST_TIMEOUT_MEDIUM_MS );
@@ -623,13 +856,8 @@ TEST_CASE( "watchdog" )
         KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( rawThread2 );
         REQUIRE( rawThread2.m_inListPtr_ == nullptr );
 
-        unsigned long kickCountBefore = kickCount_;
-        for ( int i = 0; i < OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER + 1; i++ )
-        {
-            sleep( 10 );
-            Supervisor::monitorThreads();
-        }
-        REQUIRE( kickCount_ >= kickCountBefore );
+        runTimedMonitorPasses( 1 );
+        REQUIRE( kickCount_ == 1 );
     }
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );

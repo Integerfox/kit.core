@@ -37,6 +37,21 @@ Features supported:
   threads' Watchdog timeout interval. The health check is customizable on a per
   thread basis.
 
+- When the Watchdog is tripped, the name of the thread that caused the trip is
+  passed to the HAL (`Kit_System_Watchdog_hal_trip_wdog()`), e.g. so that the
+  platform can log it. The name is captured when the thread starts being
+  watched. A thread that is not a KIT thread (e.g. the RTOS's idle task) must
+  provide its name when its `RawThread` is constructed, else it is reported as
+  `OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME`.
+
+- The Supervisor's polling period (its Event Loop's timeout period multiplied by
+  `OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER`) should be at least 2x
+  faster than the **shortest** watched thread timeout. The framework cannot
+  enforce this. When the Supervisor runs late, healthy threads can appear to
+  have expired. The Supervisor thread is therefore reported as the thread that
+  caused the trip when its own timer expired, or when the time since its
+  previous check is not less than the shortest watched thread timeout.
+
 NOTE: **Not** all threads should or can be 'watched-dogged'.  For example the
       TShell typically runs in a 'raw thread' that spends 99.9% of its time
       blocked on reading a serial stream.  For this use case - the thread should
