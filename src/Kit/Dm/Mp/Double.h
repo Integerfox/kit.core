@@ -73,7 +73,7 @@ protected:
     {
         if ( otherSize != sizeof( double ) )
         {
-            Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL, "Size mismatch in Double::isDataEqual_ (other=%u)", (unsigned)otherSize );
+            Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL, "Size mismatch in Double::isDataEqual_ (other=%u)", static_cast<unsigned>( otherSize ) );
             return false;  // Not needed since FatalError will terminate the program, but is useful for unit testing
         }
         const double* other = static_cast<const double*>( otherData );

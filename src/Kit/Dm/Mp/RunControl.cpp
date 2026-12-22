@@ -116,9 +116,9 @@ bool RunControl::updateState_( RunState newState, uint16_t* retSeqNum ) noexcept
 bool RunControl::setJSONVal( JsonDocument& doc ) noexcept
 {
     JsonObject valObj   = doc.createNestedObject( "val" );
-    valObj["requested"] = (char*)m_data.requested._to_string();
-    valObj["actual"]    = (char*)m_data.actual._to_string();
-    valObj["status"]    = (char*)m_data.status._to_string();
+    valObj["requested"] = const_cast<char*>( m_data.requested._to_string() );
+    valObj["actual"]    = const_cast<char*>( m_data.actual._to_string() );
+    valObj["status"]    = const_cast<char*>( m_data.status._to_string() );
     valObj["requestId"] = m_data.requestId;
     return true;
 }

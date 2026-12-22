@@ -36,10 +36,10 @@ static Mp::Uint32 mp_cherry_( modelDb_, "CHERRY" );
 static Mp::Uint32 mp_plum_( modelDb_, "PLUM" );
 
 
-#define VIEWER_APPLE1_END_VALUE  ( (uint32_t)10 )
-#define VIEWER_ORANGE1_END_VALUE ( (uint32_t)7 )
-#define VIEWER_CHERRY1_END_VALUE ( (uint32_t)11 )
-#define VIEWER_PLUM1_END_VALUE   ( (uint32_t)9 )
+#define VIEWER_APPLE1_END_VALUE  static_cast<uint32_t>( 10 )
+#define VIEWER_ORANGE1_END_VALUE static_cast<uint32_t>( 7 )
+#define VIEWER_CHERRY1_END_VALUE static_cast<uint32_t>( 11 )
+#define VIEWER_PLUM1_END_VALUE   static_cast<uint32_t>( 9 )
 #define GENERIC_VIEWER_END_COUNT ( VIEWER_APPLE1_END_VALUE + VIEWER_ORANGE1_END_VALUE + VIEWER_CHERRY1_END_VALUE )
 
 

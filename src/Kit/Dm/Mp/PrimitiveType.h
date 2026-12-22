@@ -176,7 +176,7 @@ public:
                                    ChangeNotice_T chgNotice   = ChangeNotice_T::eNORMAL,
                                    LockRequest_T  lockRequest = LockRequest_T::eNO_REQUEST ) noexcept
     {
-        return readThenClearBits( dstData, (ELEMTYPE)-1, chgNotice, lockRequest );
+        return readThenClearBits( dstData, static_cast<ELEMTYPE>( -1 ), chgNotice, lockRequest );
     }
 
     /// Atomic bitwise OR operation
@@ -304,7 +304,7 @@ protected:
         JsonObject                           valObj = doc.createNestedObject( "val" );
         hexString.format( "0x%" OPTION_KIT_DM_MP_MAX_INT_HEX_PRINTF_FORMAT, val );
         valObj["dec"] = this->m_data;
-        valObj["hex"] = (char*)hexString.getString();
+        valObj["hex"] = const_cast<char*>( hexString.getString() );
         return true;
     }
 
@@ -376,7 +376,7 @@ protected:
         OPTION_KIT_DM_MP_MAX_UNSIGNED_INT_TYPE val = Integer<ELEMTYPE, MPTYPE>::m_data;
         hexString.format( "0x%" OPTION_KIT_DM_MP_MAX_INT_HEX_PRINTF_FORMAT, val );
         valObj["dec"] = Integer<ELEMTYPE, MPTYPE>::m_data;
-        valObj["hex"] = (char*)hexString.getString();
+        valObj["hex"] = const_cast<char*>( hexString.getString() );
         return true;
     }
 

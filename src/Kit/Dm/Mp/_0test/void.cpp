@@ -19,7 +19,7 @@
 #define MAX_STR_LENG     1024
 #define SECT_            "_0test"
 
-#define INITIAL_VALUE    ( (void*)42 )
+#define INITIAL_VALUE    ( reinterpret_cast<void*>( 42 ) )
 
 ////////////////////////////////////////////////////////////////////////////////
 using namespace Kit::Dm;
@@ -66,14 +66,14 @@ TEST_CASE( "Void" )
 
     SECTION( "read/writes" )
     {
-        mp_apple_.write( (void*)2 );
+        mp_apple_.write( reinterpret_cast<void*>( 2 ) );
         valid = mp_apple_.read( value );
         REQUIRE( valid );
-        REQUIRE( value == (void*)2 );
-        mp_apple_.write( (void*)1 );
+        REQUIRE( value == reinterpret_cast<void*>( 2 ) );
+        mp_apple_.write( reinterpret_cast<void*>( 1 ) );
         valid = mp_apple_.read( value );
         REQUIRE( valid );
-        REQUIRE( value == (void*)1 );
+        REQUIRE( value == reinterpret_cast<void*>( 1 ) );
 
         valid = mp_orange_.read( value );
         REQUIRE( valid );
@@ -82,7 +82,7 @@ TEST_CASE( "Void" )
 
     SECTION( "toJSON-pretty" )
     {
-        mp_apple_.write( (void*)0x7F00 );
+        mp_apple_.write( reinterpret_cast<void*>( 0x7F00 ) );
         mp_apple_.toJSON( string, MAX_STR_LENG, truncated, true, true );
         KIT_SYSTEM_TRACE_MSG( SECT_, "toJSON: [%s]", string );
 
@@ -104,7 +104,7 @@ TEST_CASE( "Void" )
         REQUIRE( result == true );
         valid = mp_apple_.read( value );
         REQUIRE( valid );
-        REQUIRE( value == (void*)0xA234 );
+        REQUIRE( value == reinterpret_cast<void*>( 0xA234 ) );
     }
 
     SECTION( "fromJSON2" )

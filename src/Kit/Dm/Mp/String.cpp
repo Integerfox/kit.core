@@ -27,7 +27,7 @@ String::String( Kit::Dm::IModelDatabase& myModelBase,
     : Kit::Dm::ModelPointBase( myModelBase, symbolicName, myDataPtr, dataSizeInBytesIncludingNullTerminator, false )
 {
     // Clear the entire string INCLUDING the null terminator
-    memset( (void*)myDataPtr, 0, dataSizeInBytesIncludingNullTerminator );
+    memset( myDataPtr, 0, dataSizeInBytesIncludingNullTerminator );
 }
 
 /// Constructor. Valid MP.  Requires an initial value
@@ -128,7 +128,7 @@ bool String::setJSONVal( JsonDocument& doc ) noexcept
 
     // Construct the 'val' key/value pair
     valObj["maxLen"] = getMaxLength();
-    valObj["text"]   = (char*)m_dataPtr;
+    valObj["text"]   = static_cast<char*>( m_dataPtr );
     return true;
 }
 

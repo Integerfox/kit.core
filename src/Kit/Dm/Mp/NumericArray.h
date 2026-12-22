@@ -122,9 +122,9 @@ protected:
     /// See Kit::Dm::Point.
     bool setJSONVal( JsonDocument& doc ) noexcept override
     {
-        JsonObject obj     = doc.createNestedObject( "val" );
-        JsonArray  arr     = obj.createNestedArray( "elems" );
-        ELEMTYPE*  elemPtr = (ELEMTYPE*)m_dataPtr;
+        JsonObject      obj     = doc.createNestedObject( "val" );
+        JsonArray       arr     = obj.createNestedArray( "elems" );
+        const ELEMTYPE* elemPtr = static_cast<const ELEMTYPE*>( m_dataPtr );
         for ( size_t i = 0; i < m_numElements; i++ )
         {
             arr.add( elemPtr[i] );
