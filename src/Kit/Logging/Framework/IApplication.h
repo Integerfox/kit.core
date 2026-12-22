@@ -42,6 +42,16 @@ public:
      */
     virtual bool isClassificationIdValid( uint8_t classificationId ) noexcept = 0;
 
+    /** This method returns false if the entries of the specified (valid)
+        Classification ID are NEVER added to the log (i.e. never stored),
+        regardless of the classification filter.  Such an entry is only echoed
+        to the Trace engine.
+
+        The default implementation returns true, i.e. all Classification IDs
+        can be stored.
+     */
+    virtual bool isClassificationIdStorable( uint8_t /* classificationId */ ) noexcept { return true; }
+
 public:
     /** This method is used to convert a numeric Classification ID into a text
         string.  The returned string must be a null-terminated string and astring

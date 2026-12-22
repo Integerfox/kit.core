@@ -61,6 +61,21 @@ public:
     }
 };
 
+/// Application whose EVENT entries are never stored
+class EventNotStorableApp4Test : public StatefulApp4Test
+{
+public:
+    EventNotStorableApp4Test( Kit::Logging::Framework::IApplication& delegate ) noexcept
+        : StatefulApp4Test( delegate )
+    {
+    }
+
+    bool isClassificationIdStorable( uint8_t classificationId ) noexcept override
+    {
+        return classificationId != MY_EVENT;
+    }
+};
+
 }  // end anonymous namespace
 
 /// helper method to call vlogf
@@ -158,6 +173,27 @@ TEST_CASE( "Logger" )
         REQUIRE( logf( MY_EVENT, MY_PACKAGE_ID, SubSystemId::SYSTEM, SystemMsgId::SHUTDOWN, "not tainted" ) == LogResult_T::ADDED );
         REQUIRE( logApp_.m_logFifo.remove( entry ) );
         REQUIRE( entry.m_applicationState == 0 );
+    }
+
+    SECTION( "not-storable-classification" )
+    {
+        // KitOnly stores all classifications
+        REQUIRE( logf( MY_EVENT, MY_PACKAGE_ID, SubSystemId::SYSTEM, SystemMsgId::SHUTDOWN, "stored" ) == LogResult_T::ADDED );
+        REQUIRE( logApp_.m_logFifo.remove( entry ) );
+
+        // The application's not-storable classification is never added to the log - even when enabled
+        KitLoggingClassificationMask_T eventMask = classificationIdToMask( MY_EVENT );
+        EventNotStorableApp4Test       app( logApp_ );
+        AppScope                       scopedApp( app );
+        REQUIRE( ( getClassificationEnabledMask() & eventMask ) == eventMask );
+        REQUIRE( logf( MY_EVENT, MY_PACKAGE_ID, SubSystemId::SYSTEM, SystemMsgId::SHUTDOWN, "not stored" ) == LogResult_T::FILTERED );
+        enableClassification( eventMask );
+        REQUIRE( logf( MY_EVENT, MY_PACKAGE_ID, SubSystemId::SYSTEM, SystemMsgId::SHUTDOWN, "not stored" ) == LogResult_T::FILTERED );
+        REQUIRE( logApp_.m_logFifo.isEmpty() );
+
+        // ...the other classifications are stored
+        REQUIRE( logf( MY_WARNING, MY_PACKAGE_ID, SubSystemId::SYSTEM, SystemMsgId::SHUTDOWN, "stored" ) == LogResult_T::ADDED );
+        REQUIRE( logApp_.m_logFifo.remove( entry ) );
     }
 
     SECTION( "classification-filter" )

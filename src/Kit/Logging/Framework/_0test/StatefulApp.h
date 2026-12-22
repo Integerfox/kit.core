@@ -44,6 +44,12 @@ public:
     }
 
     /// See Kit::Logging::Framework::IApplication
+    bool isClassificationIdStorable( uint8_t classificationId ) noexcept override
+    {
+        return m_delegate.isClassificationIdStorable( classificationId );
+    }
+
+    /// See Kit::Logging::Framework::IApplication
     const char* classificationIdToString( uint8_t classificationId ) noexcept override
     {
         return m_delegate.classificationIdToString( classificationId );

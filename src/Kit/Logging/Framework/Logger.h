@@ -58,7 +58,10 @@ void initialize( IApplication&                              appInstance,
     Use the classificationIdToMask() method to get the mask for a specific
     Classification ID.
 
-    Note: Upon initialization ALL Classifications are enabled
+    Note: Upon initialization ALL Classifications are enabled.  An entry
+          whose Classification ID is not storable (see
+          IApplication::isClassificationIdStorable()) is never added to the
+          log, even when its Classification is enabled
  */
 KitLoggingClassificationMask_T enableClassification( KitLoggingClassificationMask_T classificationMask ) noexcept;
 

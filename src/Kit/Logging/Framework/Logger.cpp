@@ -247,11 +247,11 @@ LogResult_T vlogf( uint8_t     classificationId,
                                  messageId );
     }
 
-    // Must pass the filter checks to be added to the log queue
+    // Must pass the filter checks - and be storable - to be added to the log queue
     LogResult_T result    = FILTERED;
     auto        classMask = classificationIdToMask( logEntry.m_classificationId );
     auto        pkgMask   = packageIdToMask( logEntry.m_packageId );
-    if ( ( classMask & classificationFilterMask_ ) && ( pkgMask & packageFilterMask_ ) )
+    if ( ( classMask & classificationFilterMask_ ) && ( pkgMask & packageFilterMask_ ) && app_->isClassificationIdStorable( logEntry.m_classificationId ) )
     {
         // Manage the queue overflow state
         result = QUEUE_FULL;
