@@ -70,4 +70,5 @@ if VERBOSE == 'verbose':
     print( f"Building Catch2 library: {ncmd}" )
 rc = os.system( ncmd )
 os.chdir( original_cwd )
-sys.exit( rc )
+# os.system() returns a wait status on POSIX (e.g. exit 1 --> 256), which sys.exit() truncates to 0
+sys.exit( 0 if rc == 0 else 1 )
