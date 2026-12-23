@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 477-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -255,11 +255,11 @@ Trade-offs</h3>
 </li>
 </ol>
 <hr  />
-<h2><a class="anchor" id="autotoc_md47"></a>
+<h2><a class="anchor" id="autotoc_md46"></a>
 2b. Flash Erase Cycles During Writes</h2>
 <p><b>Does the application stall waiting for a flash erase every time it writes data?</b></p>
 <p><b>Proposed Answer: No.</b> We prevent this through a <b>two-phase approach</b>.</p>
-<h3><a class="anchor" id="autotoc_md48"></a>
+<h3><a class="anchor" id="autotoc_md47"></a>
 Approach: Deferred Erasure</h3>
 <div class="fragment"><div class="line">Phase 1: Find Currently Erased Pages (COMMON PATH)</div>
 <div class="line">  When looking for space to write:</div>
@@ -272,7 +272,7 @@ Approach: Deferred Erasure</h3>
 <div class="line">    Erase the sector</div>
 <div class="line">    Use the freed space</div>
 </div><!-- fragment --><p>We implement this two-phase strategy to defer sector erasure until it becomes necessary.</p>
-<h3><a class="anchor" id="autotoc_md49"></a>
+<h3><a class="anchor" id="autotoc_md48"></a>
 Typical Write Sequence</h3>
 <div class="fragment"><div class="line">Initial state: W25Q128 with 128KB dedicated to NV</div>
 <div class="line">  - Total erased capacity: ~463 physical pages</div>
@@ -297,7 +297,7 @@ Typical Write Sequence</h3>
 <div class="line"> </div>
 <div class="line">  Write #479-491:  Continue with new sector pages</div>
 <div class="line">                   Each write: ~110 ms</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md50"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md49"></a>
 Erase Frequency Analysis</h3>
 <div class="fragment"><div class="line">For 128KB W25Q128 configuration:</div>
 <div class="line"> </div>
@@ -312,7 +312,7 @@ Erase Frequency Analysis</h3>
 <div class="line">    - Many physical locations available</div>
 <div class="line">    - Sector reclamation is infrequent</div>
 <div class="line">    - Only triggered when all erased pages consumed</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md51"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md50"></a>
 Performance Impact When Erase Occurs</h3>
 <div class="fragment"><div class="line">Normal write (no erase):</div>
 <div class="line">  Read existing data:      ~9 ms</div>
@@ -331,7 +331,7 @@ Performance Impact When Erase Occurs</h3>
 <div class="line">  Mark old page invalid:   ~5 ms</div>
 <div class="line">  ---------------------------------</div>
 <div class="line">  Total:                   ~325 ms</div>
-</div><!-- fragment --><h3><a class="anchor" id="autotoc_md52"></a>
+</div><!-- fragment --><h3><a class="anchor" id="autotoc_md51"></a>
 Trade-offs</h3>
 <p><b>Problem:</b> Sector erase adds significant latency (~215 ms).</p>
 <p><b>Solutions Available</b> (unimplemented):</p>
@@ -358,7 +358,7 @@ Trade-offs</h3>
 </li>
 </ol>
 <hr  />
-<h1><a class="anchor" id="autotoc_md54"></a>
+<h1><a class="anchor" id="autotoc_md53"></a>
 Summary</h1>
 <table class="markdownTable">
 <tr class="markdownTableHead">
@@ -379,7 +379,7 @@ Summary</h1>
 </div><!-- PageDoc -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 19:29:28 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>
