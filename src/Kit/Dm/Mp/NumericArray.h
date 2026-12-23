@@ -122,9 +122,9 @@ protected:
     /// See Kit::Dm::Point.
     bool setJSONVal( JsonDocument& doc ) noexcept override
     {
-        JsonObject obj     = doc.createNestedObject( "val" );
-        JsonArray  arr     = obj.createNestedArray( "elems" );
-        ELEMTYPE*  elemPtr = (ELEMTYPE*)m_dataPtr;
+        JsonObject      obj     = doc.createNestedObject( "val" );
+        JsonArray       arr     = obj.createNestedArray( "elems" );
+        const ELEMTYPE* elemPtr = static_cast<const ELEMTYPE*>( m_dataPtr );
         for ( size_t i = 0; i < m_numElements; i++ )
         {
             arr.add( elemPtr[i] );
@@ -158,12 +158,21 @@ public:
             return false;
         }
 
-        // Get starting index (note: if not present a default of '0' will be returned)
-        size_t startIdx = src["start"] | 0;
+        // Get starting index (note: if not present a default of '0' is used)
+        JsonVariant startVal = src["start"];
+        if ( !startVal.isNull() && !startVal.is<size_t>() )
+        {
+            if ( errorMsg )
+            {
+                *errorMsg = "The 'start' index is not a non-negative integer";
+            }
+            return false;
+        }
+        size_t startIdx = startVal.isNull() ? 0 : startVal.as<size_t>();
 
         // Check for exceeding array limits
         size_t numElements = elems.size();
-        if ( numElements + startIdx > m_numElements )
+        if ( startIdx > m_numElements || numElements > m_numElements - startIdx )
         {
             if ( errorMsg )
             {

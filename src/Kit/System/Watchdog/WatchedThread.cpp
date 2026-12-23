@@ -13,8 +13,9 @@
 using namespace Kit::System::Watchdog;
 
 /////////////////////////
-WatchedThread::WatchedThread( uint32_t wdogTimeoutMs ) noexcept
-    : m_currentCountMs( wdogTimeoutMs )
+WatchedThread::WatchedThread( uint32_t wdogTimeoutMs, const char* threadName ) noexcept
+    : m_threadName( threadName )
+    , m_currentCountMs( wdogTimeoutMs )
     , m_wdogTimeoutMs( wdogTimeoutMs )
 {
 }

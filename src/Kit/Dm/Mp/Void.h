@@ -66,7 +66,7 @@ public:
 
     /// Constructor. Valid MP.  Requires an initial value
     Void( Kit::Dm::IModelDatabase& myModelBase, const char* symbolicName, void* initialValue )
-        : PrimitiveType<uintptr_t, Void>( myModelBase, symbolicName, (uintptr_t)initialValue )
+        : PrimitiveType<uintptr_t, Void>( myModelBase, symbolicName, reinterpret_cast<uintptr_t>( initialValue ) )
     {
     }
 
@@ -106,7 +106,7 @@ protected:
     {
         Kit::Text::FString<20> hexString;
         hexString.format( "0x%" PRIXPTR, this->m_data );
-        doc["val"] = (char*)hexString.getString();
+        doc["val"] = const_cast<char*>( hexString.getString() );
         return true;
     }
 

@@ -12,6 +12,8 @@
 #include "Hal.h"
 #include "Kit/System/ElapsedTime.h"
 #include "Kit/System/Mutex.h"
+#include "Kit/System/Thread.h"
+#include "Kit/Text/FString.h"
 
 using namespace Kit::System::Watchdog;
 using namespace Kit::System;
@@ -33,6 +35,13 @@ void Supervisor::beginWatching( WatchedThread& threadToMonitor ) noexcept
     // Reset the thread's countdown timer
     threadToMonitor.m_currentCountMs = threadToMonitor.m_wdogTimeoutMs;
 
+    // The caller may be a non-KIT thread, i.e. it does not have a KIT thread name
+    if ( threadToMonitor.m_threadName == nullptr )
+    {
+        Kit::System::Thread* currentThread = Kit::System::Thread::tryGetCurrent();
+        threadToMonitor.m_threadName       = currentThread ? currentThread->getName() : nullptr;
+    }
+
     // Add to the list
     m_watchedThreads.put( threadToMonitor );
 }
@@ -43,9 +52,16 @@ void Supervisor::endWatching( WatchedThread& threadBeingMonitored ) noexcept
 
     // Remove from the list
     m_watchedThreads.remove( threadBeingMonitored );
+
+    // The name is owned by the Thread object, which can be deleted once it is no longer watched
+    Kit::System::Thread* currentThread = Kit::System::Thread::tryGetCurrent();
+    if ( currentThread && threadBeingMonitored.m_threadName == currentThread->getName() )
+    {
+        threadBeingMonitored.m_threadName = nullptr;
+    }
 }
 
-void Supervisor::monitorThreads() noexcept
+void Supervisor::monitorThreads( const WatchedThread* supervisorThread ) noexcept
 {
     // Not enabled -->do nothing
     if ( !m_isEnabled )
@@ -61,28 +77,60 @@ void Supervisor::monitorThreads() noexcept
         m_currentTick  = 0;
         uint32_t now   = Kit::System::ElapsedTime::milliseconds();
         uint32_t delta = Kit::System::ElapsedTime::deltaMilliseconds( m_timeMarker, now );
+        m_timeMarker   = now;
 
-        // Walk the list of monitored threads
-        Kit::System::Mutex::ScopeLock criticalSection( m_mutex );
-        WatchedThread*                thread = m_watchedThreads.first();
-        while ( thread )
+        // Note: The mutex is NOT held when tripping the watchdog
+        Kit::Text::FString<OPTION_KIT_SYSTEM_WATCHDOG_MAX_THREAD_NAME> threadName;
+        if ( updateThreads( delta, supervisorThread, threadName ) )
         {
-            // Check for an expired thread timer
-            if ( thread->m_currentCountMs <= delta )
-            {
-                Supervisor::tripWdog();  // EXPIRED
-                return;                  // Never executes because the tripWdog() method never returns, but it simplifies testing
-            }
+            Kit_System_Watchdog_hal_kick_wdog();
+        }
+        else
+        {
+            Supervisor::tripWdog( threadName.isEmpty() ? nullptr : threadName.getString() );
+        }
+    }
+}
 
-            // Decrement the thread's timer and get the next thread in the list
-            thread->m_currentCountMs -= delta;
-            thread                    = m_watchedThreads.next( *thread );
+bool Supervisor::updateThreads( uint32_t elapsedMs, const WatchedThread* supervisorThread, Kit::Text::IString& dstThreadName ) noexcept
+{
+    Kit::System::Mutex::ScopeLock criticalSection( m_mutex );
+
+    bool                 isSupervisorLate = supervisorThread && supervisorThread->m_currentCountMs <= elapsedMs;
+    const WatchedThread* expiredThread    = nullptr;
+    WatchedThread*       thread           = m_watchedThreads.first();
+    while ( thread )
+    {
+        // Even a thread that was just reloaded would appear expired
+        if ( thread->m_wdogTimeoutMs <= elapsedMs )
+        {
+            isSupervisorLate = true;
         }
 
-        // If I get here - all monitored threads are 'healthy'
-        Kit_System_Watchdog_hal_kick_wdog();
-        m_timeMarker = now;
+        if ( thread->m_currentCountMs > elapsedMs )
+        {
+            thread->m_currentCountMs -= elapsedMs;
+        }
+        else
+        {
+            thread->m_currentCountMs = 0;
+            if ( expiredThread == nullptr )
+            {
+                expiredThread = thread;
+            }
+        }
+        thread = m_watchedThreads.next( *thread );
     }
+
+    if ( !isSupervisorLate && expiredThread == nullptr )
+    {
+        return true;
+    }
+
+    // Copy the name because the thread can terminate once the mutex is released
+    const WatchedThread* culprit = isSupervisorLate ? supervisorThread : expiredThread;
+    dstThreadName                = culprit ? culprit->m_threadName : nullptr;
+    return false;
 }
 
 void Supervisor::reloadThread( WatchedThread& thread ) noexcept
@@ -107,7 +155,7 @@ bool Supervisor::enableWdog() noexcept
     return result;
 }
 
-void Supervisor::tripWdog() noexcept
+void Supervisor::tripWdog( const char* threadName ) noexcept
 {
     // Ensure watchdog is enabled before tripping
     if ( !m_isEnabled )
@@ -116,5 +164,5 @@ void Supervisor::tripWdog() noexcept
     }
 
     // Trip the watchdog to force system reset
-    Kit_System_Watchdog_hal_trip_wdog();
+    Kit_System_Watchdog_hal_trip_wdog( threadName ? threadName : OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME );
 }

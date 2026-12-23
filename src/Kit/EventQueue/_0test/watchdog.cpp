@@ -13,7 +13,6 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Kit/System/Trace.h"
 #include "Kit/System/Api.h"
-#include "Kit/System/Thread.h"
 #include "Kit/EventQueue/Server.h"
 #include "Kit/System/Watchdog/WatchedEventThread.h"
 #include "Kit/System/Watchdog/Supervisor.h"
@@ -26,12 +25,48 @@
 // Test Constants
 //------------------------------------------------------------------------------
 
-#define WDOG_TIMEOUT_MS             500
-#define WDOG_THREAD_HEALTH_CHECK_MS 100
+// Long enough that a stalled host can not cause a trip
+#define WDOG_TIMEOUT_MS             60000
+#define WDOG_THREAD_HEALTH_CHECK_MS 30000
+
+#define NUM_KICKS                   10
+#define NUM_PASSES                  ( NUM_KICKS * OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER )
 
 using namespace Kit::System;
 using namespace Kit::System::Watchdog;
 using namespace Kit::EventQueue;
+
+////////////////////////////////////////////////////////////////////////////////
+namespace {
+
+/// Runs the server's event loop in the calling thread, for a fixed number of passes
+class PassLimitedServer : public Server
+{
+public:
+    ///
+    PassLimitedServer( unsigned numPasses, IWatchedEventLoop* watchdog = nullptr )
+        : Server( 1, nullptr, watchdog )
+        , m_passesLeft( numPasses )
+    {
+    }
+
+    ///
+    void run() noexcept { entry(); }
+
+protected:
+    ///
+    bool serverWaitAndProcessEvents() noexcept override
+    {
+        m_passesLeft--;
+        return Server::serverWaitAndProcessEvents() && m_passesLeft > 0;
+    }
+
+protected:
+    ///
+    unsigned m_passesLeft;
+};
+
+}  // end anonymous namespace
 
 ////////////////////////////////////////////////////////////////////////////////
 TEST_CASE( "watchdog" )
@@ -43,41 +78,28 @@ TEST_CASE( "watchdog" )
     {
         // Server with with the thread's watchdog "enabled"
         WatchedEventThread wdogSetup( WDOG_TIMEOUT_MS, WDOG_THREAD_HEALTH_CHECK_MS, true );
-        Server             uut( OPTION_KIT_SYSTEM_EVENT_LOOP_TIMEOUT_PERIOD, nullptr, &wdogSetup );
-
-        auto* t1 = Kit::System::Thread::create( uut, "WATCHED-THREAD" );
-        REQUIRE( t1 );
+        PassLimitedServer  uut( NUM_PASSES, &wdogSetup );
 
         Supervisor::enableWdog();
-        uint32_t delayMs = WDOG_TIMEOUT_MS * 2;
-        sleep( delayMs );
+        uut.run();
 
         REQUIRE( g_watchdogEnabled == true );
-        REQUIRE( g_kickCount >= ( (unsigned long)( ( delayMs / OPTION_KIT_SYSTEM_EVENT_LOOP_TIMEOUT_PERIOD / OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER ) * 0.9 ) ) );
+        REQUIRE( g_kickCount == NUM_KICKS );
         REQUIRE( g_tripCount == 0 );
-
-        uut.pleaseStop();
-        Kit::System::Thread::destroy( *t1, 100 );
+        REQUIRE( wdogSetup.m_inListPtr_ == nullptr );
     }
 
     SECTION( "server - no watchdog" )
     {
         // Server with no thread watchdog
-        Server uut( OPTION_KIT_SYSTEM_EVENT_LOOP_TIMEOUT_PERIOD );
-
-        auto* t1 = Kit::System::Thread::create( uut, "WATCHED-THREAD" );
-        REQUIRE( t1 );
+        PassLimitedServer uut( NUM_PASSES );
 
         Supervisor::enableWdog();
-        uint32_t delayMs = WDOG_TIMEOUT_MS * 2;
-        sleep( delayMs );
+        uut.run();
 
         REQUIRE( g_watchdogEnabled == true );
         REQUIRE( g_kickCount == 0 );
         REQUIRE( g_tripCount == 0 );
-
-        uut.pleaseStop();
-        Kit::System::Thread::destroy( *t1, 100 );
     }
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );

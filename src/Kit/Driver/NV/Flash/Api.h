@@ -104,6 +104,35 @@ struct Config_T
     (numLogicalPages <= numSectors).  start() enforces this invariant and fails
     for any configuration that violates it.
 
+    Write duration:
+        write() is a blocking call, i.e. the calling thread - e.g. an event
+        loop that services a Kit::Persistence::Record server through
+        Kit::Persistence::Record::Media::NVAdapter - is blocked for the
+        complete operation.  The duration is dominated by the flash device.
+        For EACH logical page that the write touches, write():
+        1. Reads the page's current data (nvPageSize bytes).
+        2. Searches for an erased NV Record slot: a linear scan that reads up
+           to ALL record headers of the region.
+        3. When no erased slot remains (i.e. the region has been filled, after
+           which it happens about once every 'records per sector' writes),
+           searches - reading up to all record headers again - for a sector
+           without a VALID record and ERASES it.
+        4. Programs the record header and data, and marks the previous record
+           of the page as INVALID.
+
+        The approximate worst case per logical page is:
+            2 x numRecordSlots x tReadHeader + tSectorErase
+              + (numFlashPages(HEADER_SIZE + nvPageSize) + 2) x tPageProgram
+        and a write that spans N logical pages takes N times that.  For example,
+        with a W25Q (Flash::W25Q::StdSpi24) device - 4 KB sector erase 45 ms
+        typical / 400 ms max, page program 0.4 ms typical / 3 ms max - the
+        sector erase dominates: a write that erases a sector takes up to ~400
+        ms (the StdSpi24 driver times out an erase after 1 s), a write that
+        does not erase takes a few ms plus the header scan (about 30 us per
+        header at 10 MHz SPI, e.g. ~7 ms for 224 record slots).  start() also
+        reads every record header (to rebuild the page map), and format()
+        erases every sector of the region.
+
     Template parameter MAX_LOGICAL_PAGES defines the maximum number of logical
     pages supported (determines size of the in-memory page map array).
  */

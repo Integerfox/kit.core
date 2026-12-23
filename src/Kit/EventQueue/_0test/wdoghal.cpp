@@ -38,8 +38,8 @@ void Kit_System_Watchdog_hal_kick_wdog( void )
     }
 }
 
-void Kit_System_Watchdog_hal_trip_wdog( void )
+void Kit_System_Watchdog_hal_trip_wdog( const char* threadName )
 {
     g_tripCount++;
-    KIT_SYSTEM_TRACE_MSG( SECT_, "TRIP WATCHDOG #%lu", g_tripCount );
+    KIT_SYSTEM_TRACE_MSG( SECT_, "TRIP WATCHDOG #%lu, thread=%s", g_tripCount, threadName );
 }

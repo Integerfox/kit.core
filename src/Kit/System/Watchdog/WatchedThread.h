@@ -30,10 +30,17 @@ class WatchedThread : public Kit::Container::ListItem
 public:
     /** Constructor
         @param wdogTimeoutMs The watchdog timeout period for this thread in milliseconds
+        @param threadName The name reported when this thread trips the watchdog. When it is a
+                          nullptr, Supervisor::beginWatching() captures the calling thread's name
+                          (until Supervisor::endWatching() is called).
+                          The string must stay in scope for the life of the instance
      */
-    WatchedThread( uint32_t wdogTimeoutMs ) noexcept;
+    WatchedThread( uint32_t wdogTimeoutMs, const char* threadName = nullptr ) noexcept;
 
 public:
+    /// Name of the watched thread (nullptr if unknown)
+    const char* m_threadName;
+
     /** Current countdown timer in milliseconds. This value is decremented by the
         Supervisor during each monitoring cycle. When it reaches zero, the thread
         is considered to have failed. Only accessed by the Supervisor.

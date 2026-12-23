@@ -166,9 +166,7 @@ TEST_CASE( "Server" )
         REQUIRE( service.close() );
         REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );
 
-        uut.pleaseStop();
-        REQUIRE( waitThreadInactive( t1, MAX_WAIT_MS ) );
-        Thread::destroy( *t1 );
+        REQUIRE( tearDownThread( *t1, uut ) );
     }
 
     SECTION( "event flags are delivered to the matching event flag handlers" )
@@ -211,9 +209,7 @@ TEST_CASE( "Server" )
         // Every signal was delivered exactly once
         REQUIRE( sentinel.m_count == 4u );
 
-        uut.pleaseStop();
-        REQUIRE( waitThreadInactive( t1, MAX_WAIT_MS ) );
-        Thread::destroy( *t1 );
+        REQUIRE( tearDownThread( *t1, uut ) );
     }
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );

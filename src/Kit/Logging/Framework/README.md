@@ -86,6 +86,10 @@ different in purpose.
 - Supports run time filtering - with respect to what gets written to persistently
   store - by Classification and Package IDs.
   - Log entries that are excluded by the filter - are silently discarded.
+  - Log entries whose Classification ID is not storable (see
+    `IApplication::isClassificationIdStorable()`) are NEVER written to
+    persistent storage, regardless of the filter, i.e. they are only echoed to
+    the trace engine.
 
 - All Log entries are echoed to the KIT trace engine (when trace is enabled). The
   Classification ID text is used as the trace 'section'

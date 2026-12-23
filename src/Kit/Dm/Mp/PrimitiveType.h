@@ -154,29 +154,45 @@ protected:
 public:
     /** Atomic Read and then clear bits operation.
 
-        NOTES:
-            1. The return data value is BEFORE the clear operation.
-            2. If the MP is invalid then the model point is set to the valid
-               state AND 'dstData' is set to zero.
-            3. The returned sequence number is the AFTER the clear operation.
-     */
-    inline uint16_t readThenClearBits( ELEMTYPE&      dstData,
-                                       ELEMTYPE       maskToClear,
-                                       ChangeNotice_T chgNotice   = ChangeNotice_T::eNORMAL,
-                                       LockRequest_T  lockRequest = LockRequest_T::eNO_REQUEST ) noexcept
-    {
-        Kit::System::Mutex::ScopeLock criticalSection( Kit::Dm::ModelPointBase::m_modelDatabase.getMutex_() );
-        dstData          = this->m_data;
-        ELEMTYPE newData = dstData & ~maskToClear;
-        return Kit::Dm::ModelPointBase::writeData( &newData, sizeof( ELEMTYPE ), chgNotice, lockRequest );
-    }
+        The method returns the MP's valid state BEFORE the clear operation.
 
-    /// Atomic Read and then clear (i.e. set to 0) operation.
-    inline uint16_t readThenClear( ELEMTYPE&      dstData,
+        NOTES:
+            1. If the MP is invalid then the model point is set to the valid
+               state AND 'dstData' is set to zero.
+            2. When 'seqNumPtr' is not null, it is set to the sequence number
+               AFTER the clear operation.
+            3. If the MP is locked (and 'lockRequest' does not unlock it), then
+               the MP is NOT cleared, i.e. its data, valid state, and sequence
+               number are unchanged.  'dstData' and the return value are still
+               set. Use isLocked() if the caller needs to detect this.
+     */
+    inline bool readThenClearBits( ELEMTYPE&      dstData,
+                                   ELEMTYPE       maskToClear,
+                                   uint16_t*      seqNumPtr   = nullptr,
                                    ChangeNotice_T chgNotice   = ChangeNotice_T::eNORMAL,
                                    LockRequest_T  lockRequest = LockRequest_T::eNO_REQUEST ) noexcept
     {
-        return readThenClearBits( dstData, (ELEMTYPE)-1, chgNotice, lockRequest );
+        Kit::System::Mutex::ScopeLock criticalSection( Kit::Dm::ModelPointBase::m_modelDatabase.getMutex_() );
+        bool                          wasValid = this->m_valid;
+        dstData                                = this->m_data;
+        ELEMTYPE newData                       = dstData & ~maskToClear;
+        uint16_t seqNum                        = Kit::Dm::ModelPointBase::writeData( &newData, sizeof( ELEMTYPE ), chgNotice, lockRequest );
+        if ( seqNumPtr )
+        {
+            *seqNumPtr = seqNum;
+        }
+        return wasValid;
+    }
+
+    /** Atomic Read and then clear (i.e. set to 0) operation. See
+        readThenClearBits() for the semantics.
+     */
+    inline bool readThenClear( ELEMTYPE&      dstData,
+                               uint16_t*      seqNumPtr   = nullptr,
+                               ChangeNotice_T chgNotice   = ChangeNotice_T::eNORMAL,
+                               LockRequest_T  lockRequest = LockRequest_T::eNO_REQUEST ) noexcept
+    {
+        return readThenClearBits( dstData, static_cast<ELEMTYPE>( -1 ), seqNumPtr, chgNotice, lockRequest );
     }
 
     /// Atomic bitwise OR operation
@@ -304,7 +320,7 @@ protected:
         JsonObject                           valObj = doc.createNestedObject( "val" );
         hexString.format( "0x%" OPTION_KIT_DM_MP_MAX_INT_HEX_PRINTF_FORMAT, val );
         valObj["dec"] = this->m_data;
-        valObj["hex"] = (char*)hexString.getString();
+        valObj["hex"] = const_cast<char*>( hexString.getString() );
         return true;
     }
 
@@ -376,7 +392,7 @@ protected:
         OPTION_KIT_DM_MP_MAX_UNSIGNED_INT_TYPE val = Integer<ELEMTYPE, MPTYPE>::m_data;
         hexString.format( "0x%" OPTION_KIT_DM_MP_MAX_INT_HEX_PRINTF_FORMAT, val );
         valObj["dec"] = Integer<ELEMTYPE, MPTYPE>::m_data;
-        valObj["hex"] = (char*)hexString.getString();
+        valObj["hex"] = const_cast<char*>( hexString.getString() );
         return true;
     }
 

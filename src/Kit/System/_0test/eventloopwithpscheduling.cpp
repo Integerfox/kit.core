@@ -14,6 +14,7 @@
 #include "Kit/System/Thread.h"
 #include "Kit/System/Api.h"
 #include "Kit/System/EventLoopWithPScheduling.h"
+#include "Kit/_support/testing/helpers.h"
 #include <inttypes.h>
 
 #define SECT_                 "_0test"
@@ -139,7 +140,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( testThread != nullptr );
         sleep( TEST_DURATION_IN_MSEC );
         REQUIRE( endLoopCount_ == 0 );
-        uut.pleaseStop();
+        REQUIRE( tearDownThread( *testThread, uut ) );
 
         REQUIRE( startLoopCount_ == 1 );
         REQUIRE( appleCount_ >= 10 );
@@ -148,11 +149,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( orangeCount_ <= ( TEST_DURATION_IN_MSEC / 100 ) + 1 );
         REQUIRE( idleCallCount_ >= 10 );
         REQUIRE( idleCallCount_ >= ( (unsigned)( ( TEST_DURATION_IN_MSEC / OPTION_KIT_SYSTEM_EVENT_LOOP_TIMEOUT_PERIOD ) * 0.66 ) ) );
-
-        sleep( 100 );
-        REQUIRE( testThread->isActive() == false );
         REQUIRE( endLoopCount_ == 1 );
-        Thread::destroy( *testThread );
     }
 
     SECTION( "no-idle-func" )
@@ -167,7 +164,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( testThread != nullptr );
         sleep( TEST_DURATION_IN_MSEC );
         REQUIRE( endLoopCount_ == 0 );
-        uut.pleaseStop();
+        REQUIRE( tearDownThread( *testThread, uut ) );
 
         REQUIRE( startLoopCount_ == 1 );
         REQUIRE( appleCount_ >= 10 );
@@ -175,11 +172,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( orangeCount_ >= 1 );
         REQUIRE( orangeCount_ <= ( TEST_DURATION_IN_MSEC / 100 ) + 1 );
         REQUIRE( idleCallCount_ == 0 );
-
-        sleep( 100 );
-        REQUIRE( testThread->isActive() == false );
         REQUIRE( endLoopCount_ == 1 );
-        Thread::destroy( *testThread );
     }
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );

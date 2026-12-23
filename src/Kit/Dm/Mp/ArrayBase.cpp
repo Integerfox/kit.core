@@ -65,7 +65,7 @@ bool ArrayBase::readArrayElements( void*     dstData,
                                    size_t    srcIndex,
                                    uint16_t* seqNumPtr ) const noexcept
 {
-    MetaData_T dst = { (uint8_t*)dstData, dstNumElements, srcIndex };
+    MetaData_T dst = { static_cast<uint8_t*>( dstData ), dstNumElements, srcIndex };
     return readData( &dst, sizeof( dst ), seqNumPtr );
 }
 
@@ -75,7 +75,13 @@ uint16_t ArrayBase::writeArrayElements( const void*    srcData,
                                         ChangeNotice_T chgNotice,
                                         LockRequest_T  lockRequest ) noexcept
 {
-    MetaData_T src = { (uint8_t*)srcData, srcNumElements, dstIndex };
+    if ( clampNumElements( dstIndex, srcNumElements ) == 0 )
+    {
+        return getSequenceNumber();
+    }
+
+    // The write path only reads through 'elemPtr' (MetaData_T is shared with the read path)
+    MetaData_T src = { const_cast<uint8_t*>( static_cast<const uint8_t*>( srcData ) ), srcNumElements, dstIndex };
     return writeData( &src, sizeof( src ), chgNotice, lockRequest );
 }
 
@@ -93,60 +99,69 @@ uint16_t ArrayBase::copyArrayFrom( const ArrayBase& src, LockRequest_T lockReque
 }
 
 /////////////////////////////////////////////////////
+size_t ArrayBase::clampNumElements( size_t elemIndex, size_t numElements ) const noexcept
+{
+    size_t available = elemIndex < m_numElements ? m_numElements - elemIndex : 0;
+    return numElements < available ? numElements : available;
+}
+
 void ArrayBase::copyDataTo_( void* dstData, size_t dstSize ) const noexcept
 {
     KIT_SYSTEM_ASSERT( dstSize == sizeof( MetaData_T ) );
-    MetaData_T* dstInfo = (MetaData_T*)dstData;
+    const MetaData_T* dstInfo = static_cast<const MetaData_T*>( dstData );
 
     // Make sure we don't read past the m_data storage
-    if ( dstInfo->elemIndex + dstInfo->numElements > m_numElements )
+    size_t numElements = clampNumElements( dstInfo->elemIndex, dstInfo->numElements );
+    if ( numElements == 0 )
     {
-        dstInfo->numElements = m_numElements - dstInfo->elemIndex;
+        return;
     }
 
     // Copy the data to 'dst'
     uint8_t* arrayStartPtr = static_cast<uint8_t*>( m_dataPtr );
-    memcpy( dstInfo->elemPtr, &( arrayStartPtr[dstInfo->elemIndex * m_elementSize] ), dstInfo->numElements * m_elementSize );
+    memcpy( dstInfo->elemPtr, &( arrayStartPtr[dstInfo->elemIndex * m_elementSize] ), numElements * m_elementSize );
 }
 
 void ArrayBase::copyDataFrom_( const void* srcData, size_t srcSize ) noexcept
 {
     KIT_SYSTEM_ASSERT( srcSize == sizeof( MetaData_T ) );
-    MetaData_T* srcInfo = (MetaData_T*)srcData;
+    const MetaData_T* srcInfo = static_cast<const MetaData_T*>( srcData );
 
     // Make sure we don't write past the m_data storage
-    if ( srcInfo->elemIndex + srcInfo->numElements > m_numElements )
+    size_t numElements = clampNumElements( srcInfo->elemIndex, srcInfo->numElements );
+    if ( numElements == 0 )
     {
-        srcInfo->numElements = m_numElements - srcInfo->elemIndex;
+        return;
     }
 
     // Copy the data to 'src'
-    uint8_t* arrayStartPtr = (uint8_t*)m_dataPtr;
-    memcpy( &( arrayStartPtr[srcInfo->elemIndex * m_elementSize] ), srcInfo->elemPtr, srcInfo->numElements * m_elementSize );
+    uint8_t* arrayStartPtr = static_cast<uint8_t*>( m_dataPtr );
+    memcpy( &( arrayStartPtr[srcInfo->elemIndex * m_elementSize] ), srcInfo->elemPtr, numElements * m_elementSize );
 }
 
 bool ArrayBase::isDataEqual_( const void* otherData, size_t otherSize ) const noexcept
 {
     KIT_SYSTEM_ASSERT( otherSize == sizeof( MetaData_T ) );
-    MetaData_T* otherInfo = (MetaData_T*)otherData;
+    const MetaData_T* otherInfo = static_cast<const MetaData_T*>( otherData );
 
     if ( otherSize != sizeof( MetaData_T ) )
     {
         Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL,
                                        "Size mismatch in ArrayBase::isDataEqual_ (this=%u, other=%u)",
-                                       (unsigned)sizeof( MetaData_T ),
-                                       (unsigned)otherSize );
+                                       static_cast<unsigned>( sizeof( MetaData_T ) ),
+                                       static_cast<unsigned>( otherSize ) );
         return false;  // Not needed since FatalError will terminate the program, but is useful for unit testing
     }
 
     // Make sure we don't compare past the m_data storage
-    if ( otherInfo->elemIndex + otherInfo->numElements > m_numElements )
+    size_t numElements = clampNumElements( otherInfo->elemIndex, otherInfo->numElements );
+    if ( numElements == 0 )
     {
-        otherInfo->numElements = m_numElements - otherInfo->elemIndex;
+        return true;
     }
 
-    uint8_t* arrayStartPtr = (uint8_t*)m_dataPtr;
-    return memcmp( &( arrayStartPtr[otherInfo->elemIndex * m_elementSize] ), otherInfo->elemPtr, otherInfo->numElements * m_elementSize ) == 0;
+    uint8_t* arrayStartPtr = static_cast<uint8_t*>( m_dataPtr );
+    return memcmp( &( arrayStartPtr[otherInfo->elemIndex * m_elementSize] ), otherInfo->elemPtr, numElements * m_elementSize ) == 0;
 }
 
 /////////////////////////////////////////////////////
@@ -158,9 +173,9 @@ size_t ArrayBase::getInternalDataSize_() const noexcept
 bool ArrayBase::importMetadata_( const void* srcDataStream, size_t& bytesConsumed ) noexcept
 {
     // NOTE: Use memcpy instead of the assignment operator since the alignment of 'srcDataStream' is unknown/not-guaranteed
-    uint8_t* incoming = (uint8_t*)srcDataStream;
-    size_t   incomingNumElements;
-    size_t   incomingElementSize;
+    const uint8_t* incoming = static_cast<const uint8_t*>( srcDataStream );
+    size_t         incomingNumElements;
+    size_t         incomingElementSize;
     memcpy( &incomingNumElements, incoming, sizeof( incomingNumElements ) );
     memcpy( &incomingElementSize, incoming + sizeof( incomingNumElements ), sizeof( incomingElementSize ) );
 
@@ -178,7 +193,7 @@ bool ArrayBase::importMetadata_( const void* srcDataStream, size_t& bytesConsume
 bool ArrayBase::exportMetadata_( void* dstDataStream, size_t& bytesAdded ) const noexcept
 {
     // NOTE: Use memcpy instead of the assignment operator since the alignment of 'dstDataStream' is unknown/not-guaranteed
-    uint8_t* outgoing = (uint8_t*)dstDataStream;
+    uint8_t* outgoing = static_cast<uint8_t*>( dstDataStream );
     memcpy( outgoing, &m_numElements, sizeof( m_numElements ) );
     memcpy( outgoing + sizeof( m_numElements ), &m_elementSize, sizeof( m_elementSize ) );
     bytesAdded = sizeof( m_numElements ) + sizeof( m_elementSize );

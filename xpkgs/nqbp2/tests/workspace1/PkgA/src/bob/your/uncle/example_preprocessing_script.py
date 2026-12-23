@@ -37,4 +37,6 @@ if __name__ == '__main__':
     script = os.path.join(sys.argv[4], "scripts", "example_preprocessing_base.py" )
 
     # Run the 'actual' pre-processing script
-    sys.exit(os.system( script + " " + " ".join(sys.argv[1:])))
+    rc = os.system( script + " " + " ".join(sys.argv[1:]) )
+    # os.system() returns a wait status on POSIX (e.g. exit 1 --> 256), which sys.exit() truncates to 0
+    sys.exit( 0 if rc == 0 else 1 )

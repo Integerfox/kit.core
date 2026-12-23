@@ -18,6 +18,7 @@
 #include "Kit/EventQueue/WithPeriodicScheduling.h"
 #include "Kit/System/Watchdog/WatchedEventThread.h"
 #include "Kit/System/Watchdog/Supervisor.h"
+#include "Kit/_support/testing/helpers.h"
 #include "wdoghal.h"
 #include <inttypes.h>
 
@@ -149,7 +150,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( testThread != nullptr );
         sleep( TEST_DURATION_IN_MSEC );
         REQUIRE( endLoopCount_ == 0 );
-        uut.pleaseStop();
+        REQUIRE( tearDownThread( *testThread, uut ) );
 
         REQUIRE( startLoopCount_ == 1 );
         REQUIRE( appleCount_ >= 10 );
@@ -157,11 +158,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( orangeCount_ >= 1 );
         REQUIRE( orangeCount_ <= ( TEST_DURATION_IN_MSEC / 100 ) + 1 );
         REQUIRE( idleCallCount_ >= ( (unsigned)( ( TEST_DURATION_IN_MSEC / OPTION_KIT_SYSTEM_EVENT_LOOP_TIMEOUT_PERIOD ) * 0.66 ) ) );
-
-        sleep( 100 );
-        REQUIRE( testThread->isActive() == false );
         REQUIRE( endLoopCount_ == 1 );
-        Thread::destroy( *testThread );
     }
 
     SECTION( "no-idle-func" )
@@ -176,7 +173,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( testThread != nullptr );
         sleep( TEST_DURATION_IN_MSEC );
         REQUIRE( endLoopCount_ == 0 );
-        uut.pleaseStop();
+        REQUIRE( tearDownThread( *testThread, uut ) );
 
         REQUIRE( startLoopCount_ == 1 );
         REQUIRE( appleCount_ >= 10 );
@@ -184,11 +181,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( orangeCount_ >= 1 );
         REQUIRE( orangeCount_ <= ( TEST_DURATION_IN_MSEC / 100 ) + 1 );
         REQUIRE( idleCallCount_ == 0 );
-
-        sleep( 100 );
-        REQUIRE( testThread->isActive() == false );
         REQUIRE( endLoopCount_ == 1 );
-        Thread::destroy( *testThread );
     }
 
     SECTION( "scheduler - with watchdog" )
@@ -217,8 +210,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( g_kickCount >= ( (unsigned long)( ( delayMs / OPTION_KIT_SYSTEM_EVENT_LOOP_TIMEOUT_PERIOD / OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER ) * 0.9 ) ) );
         REQUIRE( g_tripCount == 0 );
 
-        uut.pleaseStop();
-        Kit::System::Thread::destroy( *t1, 100 );
+        REQUIRE( tearDownThread( *t1, uut ) );
     }
 
     SECTION( "scheduler - no watchdog" )
@@ -246,8 +238,7 @@ TEST_CASE( "EventLoopWithPScheduling" )
         REQUIRE( g_kickCount == 0 );
         REQUIRE( g_tripCount == 0 );
 
-        uut.pleaseStop();
-        Kit::System::Thread::destroy( *t1, 100 );
+        REQUIRE( tearDownThread( *t1, uut ) );
     }
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );

@@ -711,19 +711,76 @@ TEST_CASE( "Uint32" )
         // Test Read Then Clear Bits
         mp_apple_.write( 0xFFFF0000 );
         uint32_t readValue;
-        seqNum = mp_apple_.readThenClearBits( readValue, 0x00FF0000 );
-        valid  = mp_apple_.read( value );
+        valid = mp_apple_.readThenClearBits( readValue, 0x00FF0000 );
+        REQUIRE( valid == true );
+        valid = mp_apple_.read( value );
         REQUIRE( valid == true );
         REQUIRE( readValue == 0xFFFF0000 );
         REQUIRE( value == 0xFF000000 );
 
         // Test Read Then Clear
         mp_apple_.write( 0x12345678 );
-        seqNum = mp_apple_.readThenClear( readValue );
-        valid  = mp_apple_.read( value );
+        valid = mp_apple_.readThenClear( readValue );
+        REQUIRE( valid == true );
+        valid = mp_apple_.read( value );
         REQUIRE( valid == true );
         REQUIRE( readValue == 0x12345678 );
         REQUIRE( value == 0x00000000 );
+    }
+
+    SECTION( "read-then-clear valid state and sequence number" )
+    {
+        uint32_t readValue = 0xDEADBEEF;
+        uint32_t value;
+
+        mp_apple_.write( 0xFFFF0000 );
+        REQUIRE( mp_apple_.readThenClearBits( readValue, 0x00FF0000, &seqNum ) == true );
+        REQUIRE( readValue == 0xFFFF0000 );
+        REQUIRE( mp_apple_.read( value, &seqNum2 ) == true );
+        REQUIRE( value == 0xFF000000 );
+        REQUIRE( seqNum == seqNum2 );
+
+        mp_apple_.setInvalid();
+        readValue = 0xDEADBEEF;
+        REQUIRE( mp_apple_.readThenClearBits( readValue, 0x00FF0000, &seqNum ) == false );
+        REQUIRE( readValue == 0 );
+        REQUIRE( mp_apple_.read( value, &seqNum2 ) == true );
+        REQUIRE( seqNum == seqNum2 );
+
+        mp_apple_.write( 0x12345678 );
+        REQUIRE( mp_apple_.readThenClear( readValue, &seqNum ) == true );
+        REQUIRE( readValue == 0x12345678 );
+        REQUIRE( mp_apple_.read( value, &seqNum2 ) == true );
+        REQUIRE( value == 0 );
+        REQUIRE( seqNum == seqNum2 );
+
+        mp_apple_.setInvalid();
+        readValue = 0xDEADBEEF;
+        REQUIRE( mp_apple_.readThenClear( readValue, nullptr, ChangeNotice_T::eNORMAL ) == false );
+        REQUIRE( readValue == 0 );
+        REQUIRE( mp_apple_.isNotValid() == false );
+    }
+
+    SECTION( "read-then-clear a locked MP" )
+    {
+        uint32_t readValue = 0;
+        uint32_t value     = 0;
+
+        // Locked -->NOT cleared
+        seqNum = mp_apple_.write( 0xFF, ChangeNotice_T::eNORMAL, LockRequest_T::eLOCK );
+        REQUIRE( mp_apple_.readThenClear( readValue, &seqNum2 ) == true );
+        REQUIRE( readValue == 0xFF );
+        REQUIRE( seqNum2 == seqNum );
+        REQUIRE( mp_apple_.read( value ) == true );
+        REQUIRE( value == 0xFF );
+
+        // Unlocked by the operation -->cleared
+        REQUIRE( mp_apple_.readThenClear( readValue, &seqNum2, ChangeNotice_T::eNORMAL, LockRequest_T::eUNLOCK ) == true );
+        REQUIRE( readValue == 0xFF );
+        REQUIRE( seqNum2 == seqNum + 1 );
+        REQUIRE( mp_apple_.read( value ) == true );
+        REQUIRE( value == 0 );
+        REQUIRE( mp_apple_.isLocked() == false );
     }
 
     REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );

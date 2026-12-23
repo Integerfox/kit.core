@@ -118,7 +118,7 @@ bool RefCounter::fromJSON_( JsonVariant& src, LockRequest_T lockRequest, uint16_
             }
             return false;
         }
-        retSequenceNumber = increment( (uint32_t)numValue, ChangeNotice_T::eNORMAL, lockRequest );
+        retSequenceNumber = increment( numValue, ChangeNotice_T::eNORMAL, lockRequest );
         return true;
     }
 
@@ -134,7 +134,7 @@ bool RefCounter::fromJSON_( JsonVariant& src, LockRequest_T lockRequest, uint16_
             }
             return false;
         }
-        retSequenceNumber = decrement( (uint32_t)numValue, ChangeNotice_T::eNORMAL, lockRequest );
+        retSequenceNumber = decrement( numValue, ChangeNotice_T::eNORMAL, lockRequest );
         return true;
     }
 

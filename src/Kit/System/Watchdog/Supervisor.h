@@ -25,8 +25,24 @@
 #define OPTION_KIT_SYSTEM_WATCHDOG_SUPERVISOR_TICK_DIVIDER 10
 #endif
 
+/// Thread name reported when the thread that tripped the watchdog is unknown
+#ifndef OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME
+#define OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME "<unknown>"
+#endif
+
+/// Maximum length of a reported thread name (longer names are truncated)
+#ifndef OPTION_KIT_SYSTEM_WATCHDOG_MAX_THREAD_NAME
+#define OPTION_KIT_SYSTEM_WATCHDOG_MAX_THREAD_NAME 32
+#endif
+
 ///
 namespace Kit {
+
+///
+namespace Text {
+class IString;
+}
+
 ///
 namespace System {
 ///
@@ -54,12 +70,18 @@ public:
         of monitored threads. Once a thread has been added to the Supervisor,
         this method can NOT be called again until after endWatching() has
         been called on the same thread.
+
+        Must be called from the thread being monitored so that its name can be
+        captured (unless the WatchedThread was constructed with a name).
         @param threadToMonitor Reference to the WatchedThread to begin monitoring
      */
     static void beginWatching( WatchedThread& threadToMonitor ) noexcept;
 
     /** Stops monitoring a thread. The thread will be removed from the list
         of monitored threads.
+
+        Must be called from the thread being monitored when its name was captured
+        by beginWatching(), else the captured name is not cleared.
         @param threadBeingMonitored Reference to the WatchedThread to stop monitoring
      */
     static void endWatching( WatchedThread& threadBeingMonitored ) noexcept;
@@ -70,8 +92,15 @@ public:
 
         This method checks each monitored thread's currentCountMs against its
         wdogTimeoutMs and triggers the watchdog if any thread has timed out.
+
+        A late supervisor makes healthy threads appear to have timed out. The
+        supervisor is late when its own timer expired, or when the time since
+        the previous check is not less than the shortest watched timeout. A
+        late supervisor is reported instead of the thread(s) that timed out.
+        @param supervisorThread The supervisor thread's own (currently watched) WatchedThread. When it is a
+                                nullptr, a late supervisor is reported as an unknown thread
      */
-    static void monitorThreads() noexcept;
+    static void monitorThreads( const WatchedThread* supervisorThread = nullptr ) noexcept;
 
     /** Reloads/resets the watchdog counter for a specific thread. This is
         called by the thread to indicate it is still alive and processing.
@@ -83,8 +112,18 @@ public:
     /** Trips the watchdog to force a system reset. This method ensures the
         watchdog is enabled (calling enableWdog() if necessary) before tripping
         to guarantee a system reset occurs.
+        @param threadName Name of the thread that caused the trip (nullptr if unknown)
      */
-    static void tripWdog() noexcept;
+    static void tripWdog( const char* threadName = nullptr ) noexcept;
+
+protected:
+    /** Updates the timers of all watched threads. Returns true when all threads
+        are healthy; else false is returned.
+        @param elapsedMs Time, in milliseconds, since the previous update
+        @param supervisorThread See monitorThreads()
+        @param dstThreadName Set to the name of the thread to report when false is returned (empty if unknown)
+     */
+    static bool updateThreads( uint32_t elapsedMs, const WatchedThread* supervisorThread, Kit::Text::IString& dstThreadName ) noexcept;
 
 protected:
     /// List of threads being monitored

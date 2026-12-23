@@ -137,7 +137,7 @@ Kit::Persistence::Size_T Record::copyTo( void* dst, Kit::Persistence::Size_T max
     KIT_SYSTEM_ASSERT( maxDstLen > DM_RECORD_METADATA_LEN );
 
     // Write Schema identifiers
-    uint8_t* buffer  = (uint8_t*)dst;
+    uint8_t* buffer  = static_cast<uint8_t*>( dst );
     *buffer++        = m_major;
     *buffer++        = m_minor;
     maxDstLen       -= DM_RECORD_METADATA_LEN;
@@ -173,7 +173,7 @@ bool Record::copyFrom( const void* src, Kit::Persistence::Size_T srcLen ) noexce
     KIT_SYSTEM_ASSERT( srcLen > DM_RECORD_METADATA_LEN );
 
     // Get schema identifiers
-    const uint8_t* buffer  = (const uint8_t*)src;
+    const uint8_t* buffer  = static_cast<const uint8_t*>( src );
     uint8_t        major   = *buffer++;
     uint8_t        minor   = *buffer++;
     srcLen                -= DM_RECORD_METADATA_LEN;

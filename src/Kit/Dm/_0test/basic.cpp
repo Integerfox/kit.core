@@ -152,26 +152,26 @@ TEST_CASE( "common" )
     SECTION( "find" )
     {
         // Look up non existent MPs
-        Mp::Uint32* mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "APPLE" );
+        Mp::Uint32* mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "APPLE" ) );
         REQUIRE( mp == 0 );
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "ORANGE" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "ORANGE" ) );
         REQUIRE( mp == 0 );
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "CHERRY" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "CHERRY" ) );
         REQUIRE( mp == 0 );
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "PLUM" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "PLUM" ) );
         REQUIRE( mp == 0 );
 
         // Look up MPs
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "APPLE1" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "APPLE1" ) );
         REQUIRE( mp == &mp_apple_ );
         REQUIRE( mp->isNotValid() == true );
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "ORANGE1" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "ORANGE1" ) );
         REQUIRE( mp == &mp_orange_ );
         REQUIRE( mp->isNotValid() == true );
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "CHERRY1" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "CHERRY1" ) );
         REQUIRE( mp == &mp_cherry_ );
         REQUIRE( mp->isNotValid() == true );
-        mp = (Mp::Uint32*)modelDb_.lookupModelPoint( "PLUM1" );
+        mp = static_cast<Mp::Uint32*>( modelDb_.lookupModelPoint( "PLUM1" ) );
         REQUIRE( mp == &mp_plum_ );
         REQUIRE( mp->isNotValid() == true );
 
@@ -194,15 +194,15 @@ TEST_CASE( "common" )
 
 
         // Look up MPs
-        Mp::Uint32* mp = (Mp::Uint32*)myDb.lookupModelPoint( "APPLE1" );
+        Mp::Uint32* mp = static_cast<Mp::Uint32*>( myDb.lookupModelPoint( "APPLE1" ) );
         REQUIRE( mp == &myApple );
         REQUIRE( mp->isNotValid() == true );
-        mp = (Mp::Uint32*)myDb.lookupModelPoint( "ORANGE1" );
+        mp = static_cast<Mp::Uint32*>( myDb.lookupModelPoint( "ORANGE1" ) );
         REQUIRE( mp == 0 );
-        mp = (Mp::Uint32*)myDb.lookupModelPoint( "CHERRY1" );
+        mp = static_cast<Mp::Uint32*>( myDb.lookupModelPoint( "CHERRY1" ) );
         REQUIRE( mp->isNotValid() == true );
         REQUIRE( mp == &myCherry );
-        mp = (Mp::Uint32*)myDb.lookupModelPoint( "PLUM1" );
+        mp = static_cast<Mp::Uint32*>( myDb.lookupModelPoint( "PLUM1" ) );
         REQUIRE( mp == 0 );
 
         // Traverse the Database

@@ -20,6 +20,7 @@
 #include "Kit/System/Tls.h"
 #include "Kit/System/Trace.h"
 #include "Kit/System/EventLoop.h"
+#include "Kit/_support/testing/helpers.h"
 #include <cstdint>
 #include <string.h>
 #include <inttypes.h>
@@ -293,6 +294,19 @@ public:
     }
 };
 
+/// Ignores pleaseStop() requests until it is released
+class StuckEventLoop : public EventLoop
+{
+public:
+    Semaphore m_release;
+
+protected:
+    void entry() noexcept override
+    {
+        m_release.wait();
+    }
+};
+
 }  // end anonymous namespace
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -515,19 +529,9 @@ TEST_CASE( "basic" )
         }
 
         // Shutdown threads
-        fruits.pleaseStop();
-        trees.pleaseStop();
-        flowers.pleaseStop();
-
-        Kit::System::sleep( 300 );  // allow time for threads to stop
-        REQUIRE( t1->isActive() == false );
-        REQUIRE( t2->isActive() == false );
-        REQUIRE( t3->isActive() == false );
-
-        Kit::System::Thread::destroy( *t1 );
-        Kit::System::Thread::destroy( *t2 );
-        Kit::System::Thread::destroy( *t3 );
-        Kit::System::sleep( 300 );  // allow time for threads to stop
+        REQUIRE( tearDownThread( *t1, fruits ) );
+        REQUIRE( tearDownThread( *t2, trees ) );
+        REQUIRE( tearDownThread( *t3, flowers ) );
     }
 
     SECTION( "events invalid index" )
@@ -557,6 +561,22 @@ TEST_CASE( "EventLoop consumes semaphore wakeup when skipping wait" )
     }
 
     uut.stopForTest();
+}
+
+TEST_CASE( "tearDownThread" )
+{
+    StuckEventLoop uut;
+    Thread*        t1 = Thread::create( uut, "STUCK" );
+    REQUIRE( t1 != nullptr );
+    REQUIRE( waitThreadActive( t1 ) );
+
+    // A thread that does not stop is not destroyed
+    REQUIRE( tearDownThread( *t1, uut, 50 ) == false );
+    REQUIRE( Thread::isActiveThread( t1 ) );
+
+    uut.m_release.signal();
+    REQUIRE( tearDownThread( *t1, uut ) );
+    REQUIRE( Thread::isActiveThread( t1 ) == false );
 }
 
 TEST_CASE( "getBlockableThread" )

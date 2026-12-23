@@ -124,13 +124,13 @@ struct RunControl_T
     /// Constructor (to ensure any pad bytes get zero'd -->needed for brute force compare operation)
     RunControl_T()
     {
-        memset( (void*)this, 0, sizeof( RunControl_T ) );
+        memset( static_cast<void*>( this ), 0, sizeof( RunControl_T ) );
     }
 
     /// Copy Constructor (to ensure any pad bytes get zero'd)
     RunControl_T( const RunControl_T& other )
     {
-        memcpy( (void*)this, (void*)&other, sizeof( RunControl_T ) );
+        memcpy( static_cast<void*>( this ), static_cast<const void*>( &other ), sizeof( RunControl_T ) );
     }
 
     /// Constructor - all arguments
@@ -139,7 +139,7 @@ struct RunControl_T
                   RunState         actual,
                   RunRequestStatus status )
     {
-        memset( (void*)this, 0, sizeof( RunControl_T ) );
+        memset( static_cast<void*>( this ), 0, sizeof( RunControl_T ) );
         this->requestId = requestId;
         this->requested = requested;
         this->actual    = actual;
@@ -155,7 +155,7 @@ struct RunControl_T
     /// Copy operator
     RunControl_T& operator=( const RunControl_T& other )
     {
-        memcpy( (void*)this, (void*)&other, sizeof( RunControl_T ) );
+        memcpy( static_cast<void*>( this ), static_cast<const void*>( &other ), sizeof( RunControl_T ) );
         return *this;
     }
 };

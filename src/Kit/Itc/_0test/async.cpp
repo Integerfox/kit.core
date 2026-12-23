@@ -17,6 +17,7 @@
 #include "Kit/EventQueue/Server.h"
 #include "Kit/System/Thread.h"
 #include "Kit/System/Api.h"
+#include "Kit/_support/testing/helpers.h"
 
 #define SECT_ "_0test"
 
@@ -145,10 +146,8 @@ TEST_CASE( "Async" )
         REQUIRE( uutClient.m_opened == false );
     }
     // Shutdown threads
-    clientEventLoop.pleaseStop();
-    serverEventLoop.pleaseStop();
-    Kit::System::Thread::destroy( *clientThread );
-    Kit::System::Thread::destroy( *serverThread );
+    REQUIRE( tearDownThread( *clientThread, clientEventLoop ) );
+    REQUIRE( tearDownThread( *serverThread, serverEventLoop ) );
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );
 }

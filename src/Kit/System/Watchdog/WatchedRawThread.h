@@ -76,9 +76,10 @@ class RawThread : public WatchedThread
 public:
     /** Constructor
         @param wdogTimeoutMs The watchdog timeout period for this thread in milliseconds
+        @param threadName See WatchedThread. Provide a name when the thread is NOT a KIT thread (e.g. the RTOS's idle task)
      */
-    RawThread( uint32_t wdogTimeoutMs ) noexcept
-        : WatchedThread( wdogTimeoutMs )
+    RawThread( uint32_t wdogTimeoutMs, const char* threadName = nullptr ) noexcept
+        : WatchedThread( wdogTimeoutMs, threadName )
     {
     }
 

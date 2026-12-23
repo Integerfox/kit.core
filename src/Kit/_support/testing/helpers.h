@@ -13,8 +13,11 @@
     This file defines helper functions/interface for writing unit tests
  */
 
+#include "kit_config.h"
 #include "Kit/System/Api.h"
 #include "Kit/System/Thread.h"
+#include "Kit/System/EventLoop.h"
+#include "Kit/System/Trace.h"
 #include "Kit/System/ElapsedTime.h"
 #include "Kit/System/Mutex.h"
 #include "Kit/System/Semaphore.h"
@@ -23,6 +26,11 @@
 #include "Kit/EventQueue/Server.h"
 #include "Kit/Itc/OpenCloseSync.h"
 #include "Kit/Io/IInput.h"
+
+/// Trace section used by the helper functions
+#ifndef OPTION_KIT_TESTING_HELPERS_TRACE_SECT
+#define OPTION_KIT_TESTING_HELPERS_TRACE_SECT "_0test"
+#endif
 
 /*----------------------------------------------------------------------------*/
 /** This function performs a blocking wait by polling a caller-supplied
@@ -245,6 +253,35 @@ inline bool waitThreadInactive( Kit::System::Thread* threadPtr, uint32_t maxWait
     }
     return !Kit::System::Thread::isActiveThread( threadPtr );
 };
+
+/*----------------------------------------------------------------------------*/
+/** This function tears down a thread whose runnable object is an Event Loop
+    (e.g. a Kit::EventQueue::Server). It requests the Event Loop to stop, waits
+    up to 'maxWaitMs' milliseconds for the thread to terminate (i.e. the Event
+    Loop's entry() method has returned), and then destroys the thread.
+
+    The method returns true if the thread stopped within 'maxWaitMs'; else
+    false is returned and the thread is NOT destroyed (there is no portable, safe
+    way to terminate a running thread).  The caller must fail the test, e.g.
+    REQUIRE( tearDownThread( ... ) ).
+
+    NOTE: The thread MUST have started executing before this method is called
+          (e.g. the test has completed at least one synchronous call to the
+          Event Loop, or see waitThreadActive()), otherwise a not-yet-started
+          thread is indistinguishable from a stopped one.
+ */
+inline bool tearDownThread( Kit::System::Thread& thread, Kit::System::EventLoop& eventLoop, unsigned long maxWaitMs = 5000 )
+{
+    eventLoop.pleaseStop();
+
+    if ( !waitThreadInactive( &thread, static_cast<uint32_t>( maxWaitMs ) ) )
+    {
+        KIT_SYSTEM_TRACE_MSG( OPTION_KIT_TESTING_HELPERS_TRACE_SECT, "tearDownThread(): thread '%s' did not stop within %lu ms", thread.getName(), maxWaitMs );
+        return false;
+    }
+    Kit::System::Thread::destroy( thread );
+    return true;
+}
 
 /** This class is a EventQueue Server that signals the provided semaphore when
     it begins execution.  This is helpful when you need synchronize your test

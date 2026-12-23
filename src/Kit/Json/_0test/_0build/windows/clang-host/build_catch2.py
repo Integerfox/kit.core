@@ -12,4 +12,5 @@ if __name__ == '__main__':
     script = os.path.join( xpackage_root, "nqbp2", "other", "compile_catch2_base.py" )
     cmd = script + " " + " ".join(sys.argv[1:])
     rc = os.system( cmd )
-    sys.exit( rc )
+    # os.system() returns a wait status on POSIX (e.g. exit 1 --> 256), which sys.exit() truncates to 0
+    sys.exit( 0 if rc == 0 else 1 )
