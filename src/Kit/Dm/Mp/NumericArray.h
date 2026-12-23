@@ -159,7 +159,16 @@ public:
         }
 
         // Get starting index (note: if not present a default of '0' will be returned)
-        size_t startIdx = src["start"] | 0;
+        int startValue = src["start"] | 0;
+        if ( startValue < 0 )
+        {
+            if ( errorMsg )
+            {
+                errorMsg->format( "The 'start' index (%d) is negative", startValue );
+            }
+            return false;
+        }
+        size_t startIdx = static_cast<size_t>( startValue );
 
         // Check for exceeding array limits
         size_t numElements = elems.size();

@@ -133,8 +133,11 @@ void createAndAddOverflowEntry() noexcept
     strncpy( logEntry.m_infoText, workBuffer_.getString(), OPTION_KIT_LOGGING_FRAMEWORK_MAX_MSG_TEXT_LEN );
     logEntry.m_infoText[OPTION_KIT_LOGGING_FRAMEWORK_MAX_MSG_TEXT_LEN] = '\0';  // Ensure the text string is null terminated
 
-    // Add to the FIFO and echo to trace
-    logFifo_->add( logEntry );
+    // Add to the FIFO (when it can be stored) and echo to trace
+    if ( app_->isClassificationIdStorable( logEntry.m_classificationId ) )
+    {
+        logFifo_->add( logEntry );
+    }
     Formatter::toString( *app_, logEntry, workBuffer_ );
     KIT_SYSTEM_TRACE_RESTRICTED_MSG( app_->classificationIdToString( logEntry.m_classificationId ), "%s", workBuffer_.getString() );
 }

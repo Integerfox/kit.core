@@ -294,6 +294,19 @@ public:
     }
 };
 
+/// Ignores pleaseStop() requests until it is released
+class StuckEventLoop : public EventLoop
+{
+public:
+    Semaphore m_release;
+
+protected:
+    void entry() noexcept override
+    {
+        m_release.wait();
+    }
+};
+
 }  // end anonymous namespace
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -548,6 +561,22 @@ TEST_CASE( "EventLoop consumes semaphore wakeup when skipping wait" )
     }
 
     uut.stopForTest();
+}
+
+TEST_CASE( "tearDownThread" )
+{
+    StuckEventLoop uut;
+    Thread*        t1 = Thread::create( uut, "STUCK" );
+    REQUIRE( t1 != nullptr );
+    REQUIRE( waitThreadActive( t1 ) );
+
+    // A thread that does not stop is not destroyed
+    REQUIRE( tearDownThread( *t1, uut, 50 ) == false );
+    REQUIRE( Thread::isActiveThread( t1 ) );
+
+    uut.m_release.signal();
+    REQUIRE( tearDownThread( *t1, uut ) );
+    REQUIRE( Thread::isActiveThread( t1 ) == false );
 }
 
 TEST_CASE( "getBlockableThread" )

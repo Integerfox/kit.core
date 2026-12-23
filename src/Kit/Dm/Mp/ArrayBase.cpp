@@ -94,20 +94,27 @@ uint16_t ArrayBase::copyArrayFrom( const ArrayBase& src, LockRequest_T lockReque
 }
 
 /////////////////////////////////////////////////////
+size_t ArrayBase::clampNumElements( size_t elemIndex, size_t numElements ) const noexcept
+{
+    size_t available = elemIndex < m_numElements ? m_numElements - elemIndex : 0;
+    return numElements < available ? numElements : available;
+}
+
 void ArrayBase::copyDataTo_( void* dstData, size_t dstSize ) const noexcept
 {
     KIT_SYSTEM_ASSERT( dstSize == sizeof( MetaData_T ) );
-    MetaData_T* dstInfo = static_cast<MetaData_T*>( dstData );
+    const MetaData_T* dstInfo = static_cast<const MetaData_T*>( dstData );
 
     // Make sure we don't read past the m_data storage
-    if ( dstInfo->elemIndex + dstInfo->numElements > m_numElements )
+    size_t numElements = clampNumElements( dstInfo->elemIndex, dstInfo->numElements );
+    if ( numElements == 0 )
     {
-        dstInfo->numElements = m_numElements - dstInfo->elemIndex;
+        return;
     }
 
     // Copy the data to 'dst'
     uint8_t* arrayStartPtr = static_cast<uint8_t*>( m_dataPtr );
-    memcpy( dstInfo->elemPtr, &( arrayStartPtr[dstInfo->elemIndex * m_elementSize] ), dstInfo->numElements * m_elementSize );
+    memcpy( dstInfo->elemPtr, &( arrayStartPtr[dstInfo->elemIndex * m_elementSize] ), numElements * m_elementSize );
 }
 
 void ArrayBase::copyDataFrom_( const void* srcData, size_t srcSize ) noexcept
@@ -116,10 +123,10 @@ void ArrayBase::copyDataFrom_( const void* srcData, size_t srcSize ) noexcept
     const MetaData_T* srcInfo = static_cast<const MetaData_T*>( srcData );
 
     // Make sure we don't write past the m_data storage
-    size_t numElements = srcInfo->numElements;
-    if ( srcInfo->elemIndex + numElements > m_numElements )
+    size_t numElements = clampNumElements( srcInfo->elemIndex, srcInfo->numElements );
+    if ( numElements == 0 )
     {
-        numElements = m_numElements - srcInfo->elemIndex;
+        return;
     }
 
     // Copy the data to 'src'
@@ -142,10 +149,10 @@ bool ArrayBase::isDataEqual_( const void* otherData, size_t otherSize ) const no
     }
 
     // Make sure we don't compare past the m_data storage
-    size_t numElements = otherInfo->numElements;
-    if ( otherInfo->elemIndex + numElements > m_numElements )
+    size_t numElements = clampNumElements( otherInfo->elemIndex, otherInfo->numElements );
+    if ( numElements == 0 )
     {
-        numElements = m_numElements - otherInfo->elemIndex;
+        return true;
     }
 
     uint8_t* arrayStartPtr = static_cast<uint8_t*>( m_dataPtr );

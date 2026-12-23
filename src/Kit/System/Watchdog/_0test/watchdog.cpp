@@ -99,6 +99,9 @@ void Kit_System_Watchdog_hal_trip_wdog( const char* threadName )
 #define TEST_TIMEOUT_LONG_MS   2000
 #define TEST_HEALTH_CHECK_MS   50
 
+// Only reached when a test fails
+#define TEST_MAX_WAIT_MS 5000
+
 using namespace Kit::System;
 using namespace Kit::System::Watchdog;
 
@@ -174,6 +177,13 @@ void runTimedMonitorPasses( int numPasses )
     }
 }
 
+/// The Supervisor can not be disabled by the application
+class DisableableSupervisor : public Supervisor
+{
+public:
+    static void disable() { m_isEnabled = false; }
+};
+
 /// Runs a fixed number of event loop iterations, that take TICK_MS each, and then terminates
 class SteppedEventLoop : public EventLoop
 {
@@ -241,6 +251,39 @@ TEST_CASE( "watchdog" )
         REQUIRE( tripThreadName_ == OPTION_KIT_SYSTEM_WATCHDOG_UNKNOWN_THREAD_NAME );
     }
 
+    SECTION( "supervisor not enabled" )
+    {
+        Supervisor::enableWdog();
+        DisableableSupervisor::disable();
+        watchdogEnabled_ = false;
+
+        // The threads are not checked
+        runTimedMonitorPasses( 1 );
+        REQUIRE( kickCount_ == 0 );
+        REQUIRE( tripCount_ == 0 );
+
+        // A trip enables the watchdog first
+        Supervisor::tripWdog( "CULPRIT" );
+        REQUIRE( watchdogEnabled_ == true );
+        REQUIRE( tripCount_ == 1 );
+        REQUIRE( tripThreadName_ == "CULPRIT" );
+        runTimedMonitorPasses( 1 );
+        REQUIRE( kickCount_ == 1 );
+    }
+
+    SECTION( "endWatching() from a different thread does not clear the captured name" )
+    {
+        RawThread captured( 60000 );
+        KIT_SYSTEM_WATCHDOG_START_RAWTHREAD( captured );
+        const char* capturedName = captured.m_threadName;
+        REQUIRE( capturedName != nullptr );
+
+        std::thread nativeThread( [&captured]() { KIT_SYSTEM_WATCHDOG_STOP_RAWTHREAD( captured ); } );
+        nativeThread.join();
+        REQUIRE( captured.m_inListPtr_ == nullptr );
+        REQUIRE( captured.m_threadName == capturedName );
+    }
+
     SECTION( "thread name capture" )
     {
         // Captured from the calling KIT thread
@@ -273,12 +316,12 @@ TEST_CASE( "watchdog" )
         {
             Thread* thread = Thread::create( runnable, name );
             REQUIRE( thread );
-            runnable.m_started.wait();
+            REQUIRE( runnable.m_started.timedWait( TEST_MAX_WAIT_MS ) );
             REQUIRE( runnable.m_wdog.m_threadName == thread->getName() );
             REQUIRE( std::string( runnable.m_wdog.m_threadName ) == name );
 
             runnable.m_stop.signal();
-            runnable.m_stopped.wait();
+            REQUIRE( runnable.m_stopped.timedWait( TEST_MAX_WAIT_MS ) );
             Thread::destroy( *thread, 100 );
             REQUIRE( runnable.m_wdog.m_threadName == nullptr );
         }
@@ -575,7 +618,7 @@ TEST_CASE( "watchdog" )
 
         auto* t1 = Kit::System::Thread::create( testEventLoop, "TEST" );
         REQUIRE( t1 );
-        testEventLoop.m_done.wait();
+        REQUIRE( testEventLoop.m_done.timedWait( TEST_MAX_WAIT_MS ) );
         Kit::System::Thread::destroy( *t1, 100 );
 
         REQUIRE( uut.m_healthCheckCallCount == numPasses * PASS_MS / TEST_HEALTH_CHECK_MS );
@@ -594,7 +637,7 @@ TEST_CASE( "watchdog" )
 
         auto* t1 = Kit::System::Thread::create( testEventLoop, "TEST" );
         REQUIRE( t1 );
-        testEventLoop.m_done.wait();
+        REQUIRE( testEventLoop.m_done.timedWait( TEST_MAX_WAIT_MS ) );
         Kit::System::Thread::destroy( *t1, 100 );
 
         // The health check timer is not restarted after a failure

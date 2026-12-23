@@ -218,6 +218,17 @@ TEST_CASE( "Array" )
         KIT_SYSTEM_TRACE_MSG( SECT_, "errorMsg: %s", errorMsg.getString() );
         REQUIRE( result == false );
 
+        json   = "{name:\"ORANGE\", val:{start:-1,elems:[111]}}";
+        result = modelDb_.fromJSON( json );
+        REQUIRE( result == false );
+        errorMsg = "noerror";
+        result   = modelDb_.fromJSON( json, &errorMsg );
+        REQUIRE( result == false );
+        REQUIRE( errorMsg != "noerror" );
+        valid = mp_orange_.read( readValue, MY_ARRAY_SIZE );
+        REQUIRE( valid );
+        REQUIRE( memcmp( INITIAL_VALUE, readValue, sizeof( INITIAL_VALUE ) ) == 0 );
+
         json   = "{name:\"ORANGE\", val:{elems:[\"abc\",222,255]}}";
         result = modelDb_.fromJSON( json );
         REQUIRE( result == false );
@@ -262,6 +273,36 @@ TEST_CASE( "Array" )
         REQUIRE( valid );
         uint8_t expectedVal2[] = { 100, 2, 3, 4, 5, 6, 7, 8, 9, 99 };
         REQUIRE( memcmp( expectedVal2, readValue, sizeof( expectedVal2 ) ) == 0 );
+    }
+
+    SECTION( "index past the end of the array" )
+    {
+        mp_apple_.write( otherValue_, MY_ARRAY_SIZE );
+        seqNum = mp_apple_.getSequenceNumber();
+
+        const size_t badIndexes[] = { MY_ARRAY_SIZE, MY_ARRAY_SIZE + 5, SIZE_MAX };
+        for ( size_t index : badIndexes )
+        {
+            CAPTURE( index );
+
+            // Nothing to write -->no change
+            uint8_t newVal = 0xA5;
+            REQUIRE( mp_apple_.write( &newVal, 1, index ) == seqNum );
+
+            // eFORCE skips isDataEqual_()
+            seqNum2 = mp_apple_.write( &newVal, 1, index, ChangeNotice_T::eFORCE );
+            REQUIRE( seqNum2 == seqNum + 1 );
+            seqNum = seqNum2;
+
+            // Nothing to read -->the destination is not updated
+            uint8_t dst = 0x5A;
+            REQUIRE( mp_apple_.read( &dst, 1, index ) );
+            REQUIRE( dst == 0x5A );
+
+            REQUIRE( mp_apple_.getNumElements() == MY_ARRAY_SIZE );
+            REQUIRE( mp_apple_.read( readValue, MY_ARRAY_SIZE ) );
+            REQUIRE( memcmp( otherValue_, readValue, sizeof( readValue ) ) == 0 );
+        }
     }
 
     SECTION( "observer" )

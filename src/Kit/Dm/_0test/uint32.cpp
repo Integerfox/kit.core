@@ -761,5 +761,27 @@ TEST_CASE( "Uint32" )
         REQUIRE( mp_apple_.isNotValid() == false );
     }
 
+    SECTION( "read-then-clear a locked MP" )
+    {
+        uint32_t readValue = 0;
+        uint32_t value     = 0;
+
+        // Locked -->NOT cleared
+        seqNum = mp_apple_.write( 0xFF, ChangeNotice_T::eNORMAL, LockRequest_T::eLOCK );
+        REQUIRE( mp_apple_.readThenClear( readValue, &seqNum2 ) == true );
+        REQUIRE( readValue == 0xFF );
+        REQUIRE( seqNum2 == seqNum );
+        REQUIRE( mp_apple_.read( value ) == true );
+        REQUIRE( value == 0xFF );
+
+        // Unlocked by the operation -->cleared
+        REQUIRE( mp_apple_.readThenClear( readValue, &seqNum2, ChangeNotice_T::eNORMAL, LockRequest_T::eUNLOCK ) == true );
+        REQUIRE( readValue == 0xFF );
+        REQUIRE( seqNum2 == seqNum + 1 );
+        REQUIRE( mp_apple_.read( value ) == true );
+        REQUIRE( value == 0 );
+        REQUIRE( mp_apple_.isLocked() == false );
+    }
+
     REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
 }

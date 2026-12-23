@@ -61,19 +61,23 @@ public:
     }
 };
 
-/// Application whose EVENT entries are never stored
-class EventNotStorableApp4Test : public StatefulApp4Test
+/// Application that never stores the entries of one classification
+class NotStorableApp4Test : public StatefulApp4Test
 {
 public:
-    EventNotStorableApp4Test( Kit::Logging::Framework::IApplication& delegate ) noexcept
+    NotStorableApp4Test( Kit::Logging::Framework::IApplication& delegate, uint8_t notStorableId ) noexcept
         : StatefulApp4Test( delegate )
+        , m_notStorableId( notStorableId )
     {
     }
 
     bool isClassificationIdStorable( uint8_t classificationId ) noexcept override
     {
-        return classificationId != MY_EVENT;
+        return classificationId != m_notStorableId;
     }
+
+protected:
+    uint8_t m_notStorableId;
 };
 
 }  // end anonymous namespace
@@ -183,7 +187,7 @@ TEST_CASE( "Logger" )
 
         // The application's not-storable classification is never added to the log - even when enabled
         KitLoggingClassificationMask_T eventMask = classificationIdToMask( MY_EVENT );
-        EventNotStorableApp4Test       app( logApp_ );
+        NotStorableApp4Test            app( logApp_, MY_EVENT );
         AppScope                       scopedApp( app );
         REQUIRE( ( getClassificationEnabledMask() & eventMask ) == eventMask );
         REQUIRE( logf( MY_EVENT, MY_PACKAGE_ID, SubSystemId::SYSTEM, SystemMsgId::SHUTDOWN, "not stored" ) == LogResult_T::FILTERED );
@@ -413,6 +417,34 @@ TEST_CASE( "Logger" )
         REQUIRE( logApp_.m_logFifo.remove( entry ) );
         REQUIRE( entry.m_messageId == OVERFLOW_MESSAGE_ID );
         REQUIRE( entry.m_applicationState == StatefulApp4Test::STATE_TAINTED );
+    }
+
+    SECTION( "not-storable-logging-error-classification" )
+    {
+        NotStorableApp4Test app( logApp_, OVERFLOW_CLASSIFICATION_ID );
+        AppScope            scopedApp( app );
+
+        // Invalid package ID
+        REQUIRE( logf( MY_INFO, 101, 0, 0, "bad package" ) == LogResult_T::FILTERED );
+        REQUIRE( logApp_.m_logFifo.isEmpty() );
+
+        // Overflow the queue, and then drain it
+        for ( unsigned i = 0; i < OPTION_KIT_LOGGING_FRAMEWORK_MOCKED4TEST_MAX_LOG_ENTRIES; ++i )
+        {
+            REQUIRE( logf( MY_INFO, MY_PACKAGE_ID, 0, 0, "Filling log queue message = %u", i ) == LogResult_T::ADDED );
+        }
+        REQUIRE( logf( MY_INFO, MY_PACKAGE_ID, 0, 0, "This message should cause overflow" ) == LogResult_T::QUEUE_FULL );
+        while ( logApp_.m_logFifo.remove( entry ) )
+        {
+        }
+
+        // The overflow state is cleared, but the overflow entry is not stored
+        REQUIRE( logf( MY_INFO, MY_PACKAGE_ID, 0, 0, "Post-overflow message" ) == LogResult_T::ADDED );
+        REQUIRE( logApp_.isLogQueOverflowed() == false );
+        REQUIRE( logApp_.getOverflowedLogEntryCount() == 0u );
+        REQUIRE( logApp_.getLogQueueCount() == 1u );
+        REQUIRE( logApp_.m_logFifo.remove( entry ) );
+        REQUIRE( entry.m_classificationId == MY_INFO );
     }
 
     SECTION( "overflow-hysteresis" )

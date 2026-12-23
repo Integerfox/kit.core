@@ -161,6 +161,10 @@ public:
                state AND 'dstData' is set to zero.
             2. When 'seqNumPtr' is not null, it is set to the sequence number
                AFTER the clear operation.
+            3. If the MP is locked (and 'lockRequest' does not unlock it), then
+               the MP is NOT cleared, i.e. its data, valid state, and sequence
+               number are unchanged.  'dstData' and the return value are still
+               set. Use isLocked() if the caller needs to detect this.
      */
     inline bool readThenClearBits( ELEMTYPE&      dstData,
                                    ELEMTYPE       maskToClear,

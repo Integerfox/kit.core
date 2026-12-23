@@ -261,7 +261,9 @@ inline bool waitThreadInactive( Kit::System::Thread* threadPtr, uint32_t maxWait
     Loop's entry() method has returned), and then destroys the thread.
 
     The method returns true if the thread stopped within 'maxWaitMs'; else
-    false is returned (the thread is destroyed in either case).
+    false is returned and the thread is NOT destroyed (there is no portable, safe
+    way to terminate a running thread).  The caller must fail the test, e.g.
+    REQUIRE( tearDownThread( ... ) ).
 
     NOTE: The thread MUST have started executing before this method is called
           (e.g. the test has completed at least one synchronous call to the
@@ -272,13 +274,13 @@ inline bool tearDownThread( Kit::System::Thread& thread, Kit::System::EventLoop&
 {
     eventLoop.pleaseStop();
 
-    const bool stopped = waitThreadInactive( &thread, static_cast<uint32_t>( maxWaitMs ) );
-    if ( !stopped )
+    if ( !waitThreadInactive( &thread, static_cast<uint32_t>( maxWaitMs ) ) )
     {
         KIT_SYSTEM_TRACE_MSG( OPTION_KIT_TESTING_HELPERS_TRACE_SECT, "tearDownThread(): thread '%s' did not stop within %lu ms", thread.getName(), maxWaitMs );
+        return false;
     }
     Kit::System::Thread::destroy( thread );
-    return stopped;
+    return true;
 }
 
 /** This class is a EventQueue Server that signals the provided semaphore when

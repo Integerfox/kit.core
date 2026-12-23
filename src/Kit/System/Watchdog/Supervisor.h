@@ -14,7 +14,6 @@
 #include "Kit/System/Watchdog/WatchedThread.h"
 #include "Kit/System/Mutex.h"
 #include "Kit/Container/SList.h"
-#include "Kit/Text/IString.h"
 
 /** Tick divider to reduce monitoring frequency. In this context a 'tick' means
     that the 'Supervisor' thread's executes a single iteration if its event loop.
@@ -38,6 +37,12 @@
 
 ///
 namespace Kit {
+
+///
+namespace Text {
+class IString;
+}
+
 ///
 namespace System {
 ///
