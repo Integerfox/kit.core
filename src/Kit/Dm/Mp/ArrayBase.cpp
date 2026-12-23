@@ -75,6 +75,11 @@ uint16_t ArrayBase::writeArrayElements( const void*    srcData,
                                         ChangeNotice_T chgNotice,
                                         LockRequest_T  lockRequest ) noexcept
 {
+    if ( clampNumElements( dstIndex, srcNumElements ) == 0 )
+    {
+        return getSequenceNumber();
+    }
+
     // The write path only reads through 'elemPtr' (MetaData_T is shared with the read path)
     MetaData_T src = { const_cast<uint8_t*>( static_cast<const uint8_t*>( srcData ) ), srcNumElements, dstIndex };
     return writeData( &src, sizeof( src ), chgNotice, lockRequest );

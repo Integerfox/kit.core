@@ -102,8 +102,12 @@ protected:
 
     /** The caller can write a subset of array starting from the specified index
         in the Model Point's array.  Note: if dstIndex + srcNumElements exceeds
-        the size of the MP's data then the write operation will be truncated,
-        i.e. no elements are written when dstIndex is past the end of the array.
+        the size of the MP's data then the write operation will be truncated.
+        When no element is inside the array (i.e. dstIndex is past the end of
+        the array, or srcNumElements is zero) the MP is NOT changed: its data,
+        valid state, locked state, and sequence number are unchanged, and no
+        change notification is generated ('chgNotice' and 'lockRequest' are
+        ignored).
 
         NOTE: The application/caller is responsible for what a 'partial write'
         means to the integrity of the MP's data.  WARNING: Think before

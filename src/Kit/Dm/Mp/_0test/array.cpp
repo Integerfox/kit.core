@@ -218,16 +218,20 @@ TEST_CASE( "Array" )
         KIT_SYSTEM_TRACE_MSG( SECT_, "errorMsg: %s", errorMsg.getString() );
         REQUIRE( result == false );
 
-        json   = "{name:\"ORANGE\", val:{start:-1,elems:[111]}}";
-        result = modelDb_.fromJSON( json );
-        REQUIRE( result == false );
-        errorMsg = "noerror";
-        result   = modelDb_.fromJSON( json, &errorMsg );
-        REQUIRE( result == false );
-        REQUIRE( errorMsg != "noerror" );
-        valid = mp_orange_.read( readValue, MY_ARRAY_SIZE );
-        REQUIRE( valid );
-        REQUIRE( memcmp( INITIAL_VALUE, readValue, sizeof( INITIAL_VALUE ) ) == 0 );
+        const char* badStarts[] = { "-1", "10", "3000000000", "4294967297", "18446744073709551615", "1.5", "\"abc\"", "true", "{}" };
+        for ( const char* badStart : badStarts )
+        {
+            CAPTURE( badStart );
+            Kit::Text::FString<MAX_STR_LENG> badJson;
+            badJson.format( "{name:\"ORANGE\", val:{start:%s,elems:[111]}}", badStart );
+            REQUIRE( modelDb_.fromJSON( badJson.getString() ) == false );
+            errorMsg = "noerror";
+            REQUIRE( modelDb_.fromJSON( badJson.getString(), &errorMsg ) == false );
+            REQUIRE( errorMsg != "noerror" );
+            valid = mp_orange_.read( readValue, MY_ARRAY_SIZE );
+            REQUIRE( valid );
+            REQUIRE( memcmp( INITIAL_VALUE, readValue, sizeof( INITIAL_VALUE ) ) == 0 );
+        }
 
         json   = "{name:\"ORANGE\", val:{elems:[\"abc\",222,255]}}";
         result = modelDb_.fromJSON( json );
@@ -277,6 +281,13 @@ TEST_CASE( "Array" )
 
     SECTION( "index past the end of the array" )
     {
+        // An invalid MP stays invalid
+        uint8_t newVal = 0xA5;
+        seqNum         = mp_apple_.getSequenceNumber();
+        REQUIRE( mp_apple_.write( &newVal, 1, MY_ARRAY_SIZE, ChangeNotice_T::eFORCE ) == seqNum );
+        REQUIRE( mp_apple_.isNotValid() );
+        REQUIRE( mp_apple_.getSequenceNumber() == seqNum );
+
         mp_apple_.write( otherValue_, MY_ARRAY_SIZE );
         seqNum = mp_apple_.getSequenceNumber();
 
@@ -285,14 +296,10 @@ TEST_CASE( "Array" )
         {
             CAPTURE( index );
 
-            // Nothing to write -->no change
-            uint8_t newVal = 0xA5;
+            // Nothing to write -->the MP is not changed (not even by eFORCE or a lock request)
             REQUIRE( mp_apple_.write( &newVal, 1, index ) == seqNum );
-
-            // eFORCE skips isDataEqual_()
-            seqNum2 = mp_apple_.write( &newVal, 1, index, ChangeNotice_T::eFORCE );
-            REQUIRE( seqNum2 == seqNum + 1 );
-            seqNum = seqNum2;
+            REQUIRE( mp_apple_.write( &newVal, 1, index, ChangeNotice_T::eFORCE, LockRequest_T::eLOCK ) == seqNum );
+            REQUIRE( mp_apple_.isLocked() == false );
 
             // Nothing to read -->the destination is not updated
             uint8_t dst = 0x5A;
@@ -303,6 +310,10 @@ TEST_CASE( "Array" )
             REQUIRE( mp_apple_.read( readValue, MY_ARRAY_SIZE ) );
             REQUIRE( memcmp( otherValue_, readValue, sizeof( readValue ) ) == 0 );
         }
+
+        // Zero elements -->nothing to write
+        REQUIRE( mp_apple_.write( &newVal, 0, 0, ChangeNotice_T::eFORCE ) == seqNum );
+        REQUIRE( mp_apple_.getSequenceNumber() == seqNum );
     }
 
     SECTION( "observer" )
