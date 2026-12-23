@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">66.7&nbsp;%</td>
@@ -128,7 +128,7 @@
 <span id="L66"><span class="lineNum">      66</span>                 :             : </span>
 <span id="L67"><span class="lineNum">      67</span>                 :             :     /// Constructor. Valid MP.  Requires an initial value</span>
 <span id="L68"><span class="lineNum">      68</span>                 :<span class="tlaGNC">           1 :     Void( Kit::Dm::IModelDatabase&amp; myModelBase, const char* symbolicName, void* initialValue )</span></span>
-<span id="L69"><span class="lineNum">      69</span>                 :<span class="tlaGNC">           1 :         : PrimitiveType&lt;uintptr_t, Void&gt;( myModelBase, symbolicName, (uintptr_t)initialValue )</span></span>
+<span id="L69"><span class="lineNum">      69</span>                 :<span class="tlaGNC">           1 :         : PrimitiveType&lt;uintptr_t, Void&gt;( myModelBase, symbolicName, reinterpret_cast&lt;uintptr_t&gt;( initialValue ) )</span></span>
 <span id="L70"><span class="lineNum">      70</span>                 :             :     {</span>
 <span id="L71"><span class="lineNum">      71</span>                 :<span class="tlaGNC">           1 :     }</span></span>
 <span id="L72"><span class="lineNum">      72</span>                 :             : </span>
@@ -168,7 +168,7 @@
 <span id="L106"><span class="lineNum">     106</span>                 :             :     {</span>
 <span id="L107"><span class="lineNum">     107</span>                 :<span class="tlaGNC">           1 :         Kit::Text::FString&lt;20&gt; hexString;</span></span>
 <span id="L108"><span class="lineNum">     108</span>                 :<span class="tlaGNC">           1 :         hexString.format( &quot;0x%&quot; PRIXPTR, this-&gt;m_data );</span></span>
-<span id="L109"><span class="lineNum">     109</span>                 :<span class="tlaGNC">           1 :         doc[&quot;val&quot;] = (char*)hexString.getString();</span></span>
+<span id="L109"><span class="lineNum">     109</span>                 :<span class="tlaGNC">           1 :         doc[&quot;val&quot;] = const_cast&lt;char*&gt;( hexString.getString() );</span></span>
 <span id="L110"><span class="lineNum">     110</span>                 :<span class="tlaGNC">           2 :         return true;</span></span>
 <span id="L111"><span class="lineNum">     111</span>                 :<span class="tlaGNC">           1 :     }</span></span>
 <span id="L112"><span class="lineNum">     112</span>                 :             : </span>

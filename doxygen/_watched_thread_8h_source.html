@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -80,37 +80,45 @@ $(function() {
 <div class="line"><a id="l00030" name="l00030"></a><span class="lineno">   30</span><span class="keyword">public</span>:<span class="comment"></span></div>
 <div class="line"><a id="l00031" name="l00031"></a><span class="lineno">   31</span><span class="comment">    /** Constructor</span></div>
 <div class="line"><a id="l00032" name="l00032"></a><span class="lineno">   32</span><span class="comment">        @param wdogTimeoutMs The watchdog timeout period for this thread in milliseconds</span></div>
-<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment">     */</span></div>
-<div class="line"><a id="l00034" name="l00034"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a1c382137dedfe048c6e7911bb6c4136f">   34</a></span>    <a class="code hl_function" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a1c382137dedfe048c6e7911bb6c4136f">WatchedThread</a>( uint32_t wdogTimeoutMs ) <span class="keyword">noexcept</span>;</div>
-<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span> </div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="keyword">public</span>:<span class="comment"></span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">    /** Current countdown timer in milliseconds. This value is decremented by the</span></div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span><span class="comment">        Supervisor during each monitoring cycle. When it reaches zero, the thread</span></div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="comment">        is considered to have failed. Only accessed by the Supervisor.</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="comment">     */</span></div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a6b5c038accd6cda07fede6fd65a2d119">   41</a></span>    uint32_t <a class="code hl_variable" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a6b5c038accd6cda07fede6fd65a2d119">m_currentCountMs</a>;</div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="comment"></span> </div>
-<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment">    /** Watchdog timeout period in milliseconds. This is the initial value that</span></div>
-<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">        m_currentCountMs is reset to when the thread checks in. Only accessed by the Supervisor.</span></div>
-<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">     */</span></div>
-<div class="line"><a id="l00046" name="l00046"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#aa439543ba84d8b87742f24310b7eaf92">   46</a></span>    uint32_t <a class="code hl_variable" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#aa439543ba84d8b87742f24310b7eaf92">m_wdogTimeoutMs</a>;</div>
-<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span>};</div>
-<div class="line"><a id="l00048" name="l00048"></a><span class="lineno">   48</span> </div>
-<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span>}  <span class="comment">// end namespace Watchdog</span></div>
-<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span>}  <span class="comment">// end namespace System</span></div>
-<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span>}  <span class="comment">// end namespace Kit</span></div>
-<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="preprocessor">#endif  </span><span class="comment">// end header latch</span></div>
+<div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment">        @param threadName The name reported when this thread trips the watchdog. When it is a</span></div>
+<div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment">                          nullptr, Supervisor::beginWatching() captures the calling thread&#39;s name</span></div>
+<div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">                          (until Supervisor::endWatching() is called).</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">                          The string must stay in scope for the life of the instance</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">     */</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a95abe2c88b272a18766c061fef6d43c3">   38</a></span>    <a class="code hl_function" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a95abe2c88b272a18766c061fef6d43c3">WatchedThread</a>( uint32_t wdogTimeoutMs, <span class="keyword">const</span> <span class="keywordtype">char</span>* threadName = <span class="keyword">nullptr</span> ) noexcept;</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>public:<span class="comment"></span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="comment">    /// Name of the watched thread (nullptr if unknown)</span></div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a60261a7e3fd15fcd20b1de51a2c129a9">   42</a></span><span class="comment"></span>    const <span class="keywordtype">char</span>* <a class="code hl_variable" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a60261a7e3fd15fcd20b1de51a2c129a9">m_threadName</a>;</div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="comment"></span> </div>
+<div class="line"><a id="l00044" name="l00044"></a><span class="lineno">   44</span><span class="comment">    /** Current countdown timer in milliseconds. This value is decremented by the</span></div>
+<div class="line"><a id="l00045" name="l00045"></a><span class="lineno">   45</span><span class="comment">        Supervisor during each monitoring cycle. When it reaches zero, the thread</span></div>
+<div class="line"><a id="l00046" name="l00046"></a><span class="lineno">   46</span><span class="comment">        is considered to have failed. Only accessed by the Supervisor.</span></div>
+<div class="line"><a id="l00047" name="l00047"></a><span class="lineno">   47</span><span class="comment">     */</span></div>
+<div class="line"><a id="l00048" name="l00048"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a6b5c038accd6cda07fede6fd65a2d119">   48</a></span>    uint32_t <a class="code hl_variable" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a6b5c038accd6cda07fede6fd65a2d119">m_currentCountMs</a>;</div>
+<div class="line"><a id="l00049" name="l00049"></a><span class="lineno">   49</span><span class="comment"></span> </div>
+<div class="line"><a id="l00050" name="l00050"></a><span class="lineno">   50</span><span class="comment">    /** Watchdog timeout period in milliseconds. This is the initial value that</span></div>
+<div class="line"><a id="l00051" name="l00051"></a><span class="lineno">   51</span><span class="comment">        m_currentCountMs is reset to when the thread checks in. Only accessed by the Supervisor.</span></div>
+<div class="line"><a id="l00052" name="l00052"></a><span class="lineno">   52</span><span class="comment">     */</span></div>
+<div class="line"><a id="l00053" name="l00053"></a><span class="lineno"><a class="line" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#aa439543ba84d8b87742f24310b7eaf92">   53</a></span>    uint32_t <a class="code hl_variable" href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#aa439543ba84d8b87742f24310b7eaf92">m_wdogTimeoutMs</a>;</div>
+<div class="line"><a id="l00054" name="l00054"></a><span class="lineno">   54</span>};</div>
+<div class="line"><a id="l00055" name="l00055"></a><span class="lineno">   55</span> </div>
+<div class="line"><a id="l00056" name="l00056"></a><span class="lineno">   56</span>}  <span class="comment">// end namespace Watchdog</span></div>
+<div class="line"><a id="l00057" name="l00057"></a><span class="lineno">   57</span>}  <span class="comment">// end namespace System</span></div>
+<div class="line"><a id="l00058" name="l00058"></a><span class="lineno">   58</span>}  <span class="comment">// end namespace Kit</span></div>
+<div class="line"><a id="l00059" name="l00059"></a><span class="lineno">   59</span><span class="preprocessor">#endif  </span><span class="comment">// end header latch</span></div>
 <div class="ttc" id="a_list_item_8h_html"><div class="ttname"><a href="_list_item_8h.html">ListItem.h</a></div></div>
 <div class="ttc" id="aclass_kit_1_1_container_1_1_list_item_html"><div class="ttname"><a href="class_kit_1_1_container_1_1_list_item.html">Kit::Container::ListItem</a></div><div class="ttdoc">This class is used by the Container classes to implement a various types of linked lists containers.</div><div class="ttdef"><b>Definition</b> ListItem.h:25</div></div>
 <div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html">Kit::System::Watchdog::WatchedThread</a></div><div class="ttdoc">This class represents a thread being monitored by the watchdog system.</div><div class="ttdef"><b>Definition</b> WatchedThread.h:29</div></div>
-<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_a1c382137dedfe048c6e7911bb6c4136f"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a1c382137dedfe048c6e7911bb6c4136f">Kit::System::Watchdog::WatchedThread::WatchedThread</a></div><div class="ttdeci">WatchedThread(uint32_t wdogTimeoutMs) noexcept</div><div class="ttdoc">Constructor.</div></div>
-<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_a6b5c038accd6cda07fede6fd65a2d119"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a6b5c038accd6cda07fede6fd65a2d119">Kit::System::Watchdog::WatchedThread::m_currentCountMs</a></div><div class="ttdeci">uint32_t m_currentCountMs</div><div class="ttdoc">Current countdown timer in milliseconds.</div><div class="ttdef"><b>Definition</b> WatchedThread.h:41</div></div>
-<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_aa439543ba84d8b87742f24310b7eaf92"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#aa439543ba84d8b87742f24310b7eaf92">Kit::System::Watchdog::WatchedThread::m_wdogTimeoutMs</a></div><div class="ttdeci">uint32_t m_wdogTimeoutMs</div><div class="ttdoc">Watchdog timeout period in milliseconds.</div><div class="ttdef"><b>Definition</b> WatchedThread.h:46</div></div>
+<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_a60261a7e3fd15fcd20b1de51a2c129a9"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a60261a7e3fd15fcd20b1de51a2c129a9">Kit::System::Watchdog::WatchedThread::m_threadName</a></div><div class="ttdeci">const char * m_threadName</div><div class="ttdoc">Name of the watched thread (nullptr if unknown)</div><div class="ttdef"><b>Definition</b> WatchedThread.h:42</div></div>
+<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_a6b5c038accd6cda07fede6fd65a2d119"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a6b5c038accd6cda07fede6fd65a2d119">Kit::System::Watchdog::WatchedThread::m_currentCountMs</a></div><div class="ttdeci">uint32_t m_currentCountMs</div><div class="ttdoc">Current countdown timer in milliseconds.</div><div class="ttdef"><b>Definition</b> WatchedThread.h:48</div></div>
+<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_a95abe2c88b272a18766c061fef6d43c3"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#a95abe2c88b272a18766c061fef6d43c3">Kit::System::Watchdog::WatchedThread::WatchedThread</a></div><div class="ttdeci">WatchedThread(uint32_t wdogTimeoutMs, const char *threadName=nullptr) noexcept</div><div class="ttdoc">Constructor.</div></div>
+<div class="ttc" id="aclass_kit_1_1_system_1_1_watchdog_1_1_watched_thread_html_aa439543ba84d8b87742f24310b7eaf92"><div class="ttname"><a href="class_kit_1_1_system_1_1_watchdog_1_1_watched_thread.html#aa439543ba84d8b87742f24310b7eaf92">Kit::System::Watchdog::WatchedThread::m_wdogTimeoutMs</a></div><div class="ttdeci">uint32_t m_wdogTimeoutMs</div><div class="ttdoc">Watchdog timeout period in milliseconds.</div><div class="ttdef"><b>Definition</b> WatchedThread.h:53</div></div>
 <div class="ttc" id="anamespace_kit_html"><div class="ttname"><a href="namespace_kit.html">Kit</a></div><div class="ttdoc">The Kit namespace is the root name space for the KIT C++ class library that is specifically target fo...</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

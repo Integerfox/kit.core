@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -92,12 +92,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a16319671ce2f2adf334e25ee5f265bc0" id="r_a16319671ce2f2adf334e25ee5f265bc0"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a16319671ce2f2adf334e25ee5f265bc0">flipBit</a> (uint8_t bitPosition, <a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490">ChangeNotice_T</a> chgNotice=<a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490a449f7aaa83696692ea01b47dde78d155">ChangeNotice_T::eNORMAL</a>, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
 <tr class="memdesc:a16319671ce2f2adf334e25ee5f265bc0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomic operation to toggle the zero indexed bit.  <br /></td></tr>
 <tr class="separator:a16319671ce2f2adf334e25ee5f265bc0"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa84fd9bbb17122bcce2e66f0f94e6661" id="r_aa84fd9bbb17122bcce2e66f0f94e6661"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa84fd9bbb17122bcce2e66f0f94e6661">readThenClear</a> (ELEMTYPE &amp;dstData, <a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490">ChangeNotice_T</a> chgNotice=<a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490a449f7aaa83696692ea01b47dde78d155">ChangeNotice_T::eNORMAL</a>, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
-<tr class="memdesc:aa84fd9bbb17122bcce2e66f0f94e6661"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomic Read and then clear (i.e. set to 0) operation.  <br /></td></tr>
-<tr class="separator:aa84fd9bbb17122bcce2e66f0f94e6661"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a48b9b856bb9972f3234f497808c6d314" id="r_a48b9b856bb9972f3234f497808c6d314"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a48b9b856bb9972f3234f497808c6d314">readThenClearBits</a> (ELEMTYPE &amp;dstData, ELEMTYPE maskToClear, <a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490">ChangeNotice_T</a> chgNotice=<a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490a449f7aaa83696692ea01b47dde78d155">ChangeNotice_T::eNORMAL</a>, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
-<tr class="memdesc:a48b9b856bb9972f3234f497808c6d314"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomic Read and then clear bits operation.  <br /></td></tr>
-<tr class="separator:a48b9b856bb9972f3234f497808c6d314"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa0c680b4a090e202f52cd19f245aa3b0" id="r_aa0c680b4a090e202f52cd19f245aa3b0"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0c680b4a090e202f52cd19f245aa3b0">readThenClear</a> (ELEMTYPE &amp;dstData, uint16_t *seqNumPtr=nullptr, <a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490">ChangeNotice_T</a> chgNotice=<a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490a449f7aaa83696692ea01b47dde78d155">ChangeNotice_T::eNORMAL</a>, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
+<tr class="memdesc:aa0c680b4a090e202f52cd19f245aa3b0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomic Read and then clear (i.e.  <br /></td></tr>
+<tr class="separator:aa0c680b4a090e202f52cd19f245aa3b0"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a15f021143566bac80e07eaa1e9e8f973" id="r_a15f021143566bac80e07eaa1e9e8f973"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a15f021143566bac80e07eaa1e9e8f973">readThenClearBits</a> (ELEMTYPE &amp;dstData, ELEMTYPE maskToClear, uint16_t *seqNumPtr=nullptr, <a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490">ChangeNotice_T</a> chgNotice=<a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490a449f7aaa83696692ea01b47dde78d155">ChangeNotice_T::eNORMAL</a>, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
+<tr class="memdesc:a15f021143566bac80e07eaa1e9e8f973"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomic Read and then clear bits operation.  <br /></td></tr>
+<tr class="separator:a15f021143566bac80e07eaa1e9e8f973"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad0ab9897422fb290543481a11714e323" id="r_ad0ab9897422fb290543481a11714e323"><td class="memItemLeft" align="right" valign="top">uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad0ab9897422fb290543481a11714e323">setBit</a> (uint8_t bitPosition, <a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490">ChangeNotice_T</a> chgNotice=<a class="el" href="namespace_kit_1_1_dm.html#a760f8adf5e44f6edd3bacbbcc5d71490a449f7aaa83696692ea01b47dde78d155">ChangeNotice_T::eNORMAL</a>, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
 <tr class="memdesc:ad0ab9897422fb290543481a11714e323"><td class="mdescLeft">&#160;</td><td class="mdescRight">Atomic operation to set the zero indexed bit to a 1.  <br /></td></tr>
 <tr class="separator:ad0ab9897422fb290543481a11714e323"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -763,8 +763,8 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
 
 </div>
 </div>
-<a id="aa84fd9bbb17122bcce2e66f0f94e6661" name="aa84fd9bbb17122bcce2e66f0f94e6661"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa84fd9bbb17122bcce2e66f0f94e6661">&#9670;&#160;</a></span>readThenClear()</h2>
+<a id="aa0c680b4a090e202f52cd19f245aa3b0" name="aa0c680b4a090e202f52cd19f245aa3b0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0c680b4a090e202f52cd19f245aa3b0">&#9670;&#160;</a></span>readThenClear()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -775,9 +775,14 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t <a class="el" href="class_kit_1_1_dm_1_1_mp_1_1_integer.html">Kit::Dm::Mp::Integer</a>&lt; ELEMTYPE, MPTYPE &gt;::readThenClear </td>
+          <td class="memname">bool <a class="el" href="class_kit_1_1_dm_1_1_mp_1_1_integer.html">Kit::Dm::Mp::Integer</a>&lt; ELEMTYPE, MPTYPE &gt;::readThenClear </td>
           <td>(</td>
           <td class="paramtype">ELEMTYPE &amp;</td>          <td class="paramname"><span class="paramname"><em>dstData</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>seqNumPtr</em><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </span></td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -797,12 +802,13 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Atomic Read and then clear (i.e. set to 0) operation. </p>
+<p>Atomic Read and then clear (i.e. </p>
+<p>set to 0) operation. See <a class="el" href="#a15f021143566bac80e07eaa1e9e8f973" title="Atomic Read and then clear bits operation.">readThenClearBits()</a> for the semantics. </p>
 
 </div>
 </div>
-<a id="a48b9b856bb9972f3234f497808c6d314" name="a48b9b856bb9972f3234f497808c6d314"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a48b9b856bb9972f3234f497808c6d314">&#9670;&#160;</a></span>readThenClearBits()</h2>
+<a id="a15f021143566bac80e07eaa1e9e8f973" name="a15f021143566bac80e07eaa1e9e8f973"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a15f021143566bac80e07eaa1e9e8f973">&#9670;&#160;</a></span>readThenClearBits()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -813,7 +819,7 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">uint16_t <a class="el" href="class_kit_1_1_dm_1_1_mp_1_1_integer.html">Kit::Dm::Mp::Integer</a>&lt; ELEMTYPE, MPTYPE &gt;::readThenClearBits </td>
+          <td class="memname">bool <a class="el" href="class_kit_1_1_dm_1_1_mp_1_1_integer.html">Kit::Dm::Mp::Integer</a>&lt; ELEMTYPE, MPTYPE &gt;::readThenClearBits </td>
           <td>(</td>
           <td class="paramtype">ELEMTYPE &amp;</td>          <td class="paramname"><span class="paramname"><em>dstData</em>, </span></td>
         </tr>
@@ -821,6 +827,11 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">ELEMTYPE</td>          <td class="paramname"><span class="paramname"><em>maskToClear</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">uint16_t *</td>          <td class="paramname"><span class="paramname"><em>seqNumPtr</em><span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </span></td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -841,10 +852,11 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
 </div><div class="memdoc">
 
 <p>Atomic Read and then clear bits operation. </p>
+<p>The method returns the MP's valid state BEFORE the clear operation.</p>
 <p>NOTES:</p><ol type="1">
-<li>The return data value is BEFORE the clear operation.</li>
 <li>If the MP is invalid then the model point is set to the valid state AND 'dstData' is set to zero.</li>
-<li>The returned sequence number is the AFTER the clear operation. </li>
+<li>When 'seqNumPtr' is not null, it is set to the sequence number AFTER the clear operation.</li>
+<li>If the MP is locked (and 'lockRequest' does not unlock it), then the MP is NOT cleared, i.e. its data, valid state, and sequence number are unchanged. 'dstData' and the return value are still set. Use <a class="el" href="class_kit_1_1_dm_1_1_model_point_base.html#ae91b335a40ff81b6597019e39b9d4fc6" title="See Kit::Dm::IModelPoint.">isLocked()</a> if the caller needs to detect this. </li>
 </ol>
 
 </div>
@@ -893,7 +905,7 @@ template&lt;class ELEMTYPE , class MPTYPE &gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

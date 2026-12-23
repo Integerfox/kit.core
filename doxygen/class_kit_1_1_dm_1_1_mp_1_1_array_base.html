@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -220,6 +220,9 @@ Protected Member Functions</h2></td></tr>
 <tr class="memitem:a6baf6f2989f0d90a0fcb06d22db29316" id="r_a6baf6f2989f0d90a0fcb06d22db29316"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a6baf6f2989f0d90a0fcb06d22db29316">ArrayBase</a> (<a class="el" href="class_kit_1_1_dm_1_1_i_model_database.html">Kit::Dm::IModelDatabase</a> &amp;myModelBase, const char *symbolicName, void *myDataPtr, size_t numElements, size_t elementSize, void *initialValueSrcPtr)</td></tr>
 <tr class="memdesc:a6baf6f2989f0d90a0fcb06d22db29316"><td class="mdescLeft">&#160;</td><td class="mdescRight">Constructor.  <br /></td></tr>
 <tr class="separator:a6baf6f2989f0d90a0fcb06d22db29316"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa6f82a260a9025ff529e97c5428141f7" id="r_aa6f82a260a9025ff529e97c5428141f7"><td class="memItemLeft" align="right" valign="top">size_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa6f82a260a9025ff529e97c5428141f7">clampNumElements</a> (size_t elemIndex, size_t numElements) const noexcept</td></tr>
+<tr class="memdesc:aa6f82a260a9025ff529e97c5428141f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns how many of the 'numElements' elements, starting at 'elemIndex', are inside the array.  <br /></td></tr>
+<tr class="separator:aa6f82a260a9025ff529e97c5428141f7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:adace982962b5f60561fd84e52f0d50ea" id="r_adace982962b5f60561fd84e52f0d50ea"><td class="memItemLeft" align="right" valign="top">virtual uint16_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adace982962b5f60561fd84e52f0d50ea">copyArrayFrom</a> (const <a class="el" href="class_kit_1_1_dm_1_1_mp_1_1_array_base.html">ArrayBase</a> &amp;src, <a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0">LockRequest_T</a> lockRequest=<a class="el" href="namespace_kit_1_1_dm.html#ab023cccb0af50aeab063d9d1637445b0ad77b03e68ed3589c8ec368996b9f4e10">LockRequest_T::eNO_REQUEST</a>) noexcept</td></tr>
 <tr class="memdesc:adace982962b5f60561fd84e52f0d50ea"><td class="mdescLeft">&#160;</td><td class="mdescRight">Updates the MP with the valid-state/data from 'src'. Note: the src.lock state is NOT copied.  <br /></td></tr>
 <tr class="separator:adace982962b5f60561fd84e52f0d50ea"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -551,6 +554,37 @@ Number of element to read/write. </td></tr>
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="aa6f82a260a9025ff529e97c5428141f7" name="aa6f82a260a9025ff529e97c5428141f7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa6f82a260a9025ff529e97c5428141f7">&#9670;&#160;</a></span>clampNumElements()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">size_t Kit::Dm::Mp::ArrayBase::clampNumElements </td>
+          <td>(</td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>elemIndex</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">size_t</td>          <td class="paramname"><span class="paramname"><em>numElements</em></span>&#160;) const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">protected</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns how many of the 'numElements' elements, starting at 'elemIndex', are inside the array. </p>
+
+</div>
+</div>
 <a id="adace982962b5f60561fd84e52f0d50ea" name="adace982962b5f60561fd84e52f0d50ea"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#adace982962b5f60561fd84e52f0d50ea">&#9670;&#160;</a></span>copyArrayFrom()</h2>
 
@@ -841,7 +875,7 @@ Number of element to read/write. </td></tr>
 </div><div class="memdoc">
 
 <p>The caller can read a subset of array starting from the specified index in the Model Point's array. </p>
-<p>Note: if srcIndex + dstNumElements exceeds the size of the MP's data then the read operation will be truncated. </p>
+<p>Note: if srcIndex + dstNumElements exceeds the size of the MP's data then the read operation will be truncated, i.e. no elements are read when srcIndex is past the end of the array. </p>
 
 </div>
 </div>
@@ -888,7 +922,7 @@ Number of element to read/write. </td></tr>
 </div><div class="memdoc">
 
 <p>The caller can write a subset of array starting from the specified index in the Model Point's array. </p>
-<p>Note: if dstIndex + srcNumElements exceeds the size of the MP's data then the write operation will be truncated</p>
+<p>Note: if dstIndex + srcNumElements exceeds the size of the MP's data then the write operation will be truncated. When no element is inside the array (i.e. dstIndex is past the end of the array, or srcNumElements is zero) the MP is NOT changed: its data, valid state, locked state, and sequence number are unchanged, and no change notification is generated ('chgNotice' and 'lockRequest' are ignored).</p>
 <p>NOTE: The application/caller is responsible for what a 'partial write' means to the integrity of the MP's data. WARNING: Think before doing a partial write! For example, if the MP is in the invalid state and a partial write is done - then the MP's data/array is only partially initialized AND then MP is now in the valid state!</p>
 <p>See <a class="el" href="class_kit_1_1_dm_1_1_i_model_point.html#a72f8a45536e47bc13e08710e712e60d8" title="This method writes the caller Point instance to the Model Point&#39;s internal data.">Kit::Dm::IModelPoint::writeData()</a> for the 'chgNotice' semantics. </p>
 
@@ -949,7 +983,7 @@ Number of element to read/write. </td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

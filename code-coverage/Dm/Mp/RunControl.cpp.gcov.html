@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -185,9 +185,9 @@
 <span id="L116"><span class="lineNum">     116</span>                 :<span class="tlaGNC">           1 : bool RunControl::setJSONVal( JsonDocument&amp; doc ) noexcept</span></span>
 <span id="L117"><span class="lineNum">     117</span>                 :             : {</span>
 <span id="L118"><span class="lineNum">     118</span>                 :<span class="tlaGNC">           1 :     JsonObject valObj   = doc.createNestedObject( &quot;val&quot; );</span></span>
-<span id="L119"><span class="lineNum">     119</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;requested&quot;] = (char*)m_data.requested._to_string();</span></span>
-<span id="L120"><span class="lineNum">     120</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;actual&quot;]    = (char*)m_data.actual._to_string();</span></span>
-<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;status&quot;]    = (char*)m_data.status._to_string();</span></span>
+<span id="L119"><span class="lineNum">     119</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;requested&quot;] = const_cast&lt;char*&gt;( m_data.requested._to_string() );</span></span>
+<span id="L120"><span class="lineNum">     120</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;actual&quot;]    = const_cast&lt;char*&gt;( m_data.actual._to_string() );</span></span>
+<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;status&quot;]    = const_cast&lt;char*&gt;( m_data.status._to_string() );</span></span>
 <span id="L122"><span class="lineNum">     122</span>                 :<span class="tlaGNC">           1 :     valObj[&quot;requestId&quot;] = m_data.requestId;</span></span>
 <span id="L123"><span class="lineNum">     123</span>                 :<span class="tlaGNC">           1 :     return true;</span></span>
 <span id="L124"><span class="lineNum">     124</span>                 :             : }</span>

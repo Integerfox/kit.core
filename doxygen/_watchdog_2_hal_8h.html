@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -71,9 +71,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a3dd58f5db2a75ea9c115bb7c2b2ad0f3" id="r_a3dd58f5db2a75ea9c115bb7c2b2ad0f3"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3dd58f5db2a75ea9c115bb7c2b2ad0f3">Kit_System_Watchdog_hal_kick_wdog</a> (void)</td></tr>
 <tr class="memdesc:a3dd58f5db2a75ea9c115bb7c2b2ad0f3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Kicks (resets/feeds) the watchdog to prevent it from timing out.  <br /></td></tr>
 <tr class="separator:a3dd58f5db2a75ea9c115bb7c2b2ad0f3"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab188c15f25931926a3473d541f509371" id="r_ab188c15f25931926a3473d541f509371"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab188c15f25931926a3473d541f509371">Kit_System_Watchdog_hal_trip_wdog</a> (void)</td></tr>
-<tr class="memdesc:ab188c15f25931926a3473d541f509371"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trips the watchdog to force a system reset.  <br /></td></tr>
-<tr class="separator:ab188c15f25931926a3473d541f509371"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a795cbd49b33aea7be1460d175d766a5a" id="r_a795cbd49b33aea7be1460d175d766a5a"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a795cbd49b33aea7be1460d175d766a5a">Kit_System_Watchdog_hal_trip_wdog</a> (const char *threadName)</td></tr>
+<tr class="memdesc:a795cbd49b33aea7be1460d175d766a5a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trips the watchdog to force a system reset.  <br /></td></tr>
+<tr class="separator:a795cbd49b33aea7be1460d175d766a5a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Hardware Abstraction Layer (HAL) for watchdog functionality. </p>
@@ -118,8 +118,8 @@ Functions</h2></td></tr>
 
 </div>
 </div>
-<a id="ab188c15f25931926a3473d541f509371" name="ab188c15f25931926a3473d541f509371"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab188c15f25931926a3473d541f509371">&#9670;&#160;</a></span>Kit_System_Watchdog_hal_trip_wdog()</h2>
+<a id="a795cbd49b33aea7be1460d175d766a5a" name="a795cbd49b33aea7be1460d175d766a5a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a795cbd49b33aea7be1460d175d766a5a">&#9670;&#160;</a></span>Kit_System_Watchdog_hal_trip_wdog()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -127,21 +127,26 @@ Functions</h2></td></tr>
         <tr>
           <td class="memname">void Kit_System_Watchdog_hal_trip_wdog </td>
           <td>(</td>
-          <td class="paramtype">void</td>          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td class="paramtype">const char *</td>          <td class="paramname"><span class="paramname"><em>threadName</em></span></td><td>)</td>
           <td></td>
         </tr>
       </table>
 </div><div class="memdoc">
 
 <p>Trips the watchdog to force a system reset. </p>
-<p>This is called when a monitored thread has failed. </p>
+<p>This is called when a monitored thread has failed. </p><dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">threadName</td><td>Name of the thread that caused the trip. The Supervisor never passes a null pointer </td></tr>
+  </table>
+  </dd>
+</dl>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

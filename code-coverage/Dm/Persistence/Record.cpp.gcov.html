@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">78.8&nbsp;%</td>
@@ -199,7 +199,7 @@
 <span id="L137"><span class="lineNum">     137</span>                 :             :     KIT_SYSTEM_ASSERT( maxDstLen &gt; DM_RECORD_METADATA_LEN );</span>
 <span id="L138"><span class="lineNum">     138</span>                 :             : </span>
 <span id="L139"><span class="lineNum">     139</span>                 :             :     // Write Schema identifiers</span>
-<span id="L140"><span class="lineNum">     140</span>                 :<span class="tlaGNC">          16 :     uint8_t* buffer  = (uint8_t*)dst;</span></span>
+<span id="L140"><span class="lineNum">     140</span>                 :<span class="tlaGNC">          16 :     uint8_t* buffer  = static_cast&lt;uint8_t*&gt;( dst );</span></span>
 <span id="L141"><span class="lineNum">     141</span>                 :<span class="tlaGNC">          16 :     *buffer++        = m_major;</span></span>
 <span id="L142"><span class="lineNum">     142</span>                 :<span class="tlaGNC">          16 :     *buffer++        = m_minor;</span></span>
 <span id="L143"><span class="lineNum">     143</span>                 :<span class="tlaGNC">          16 :     maxDstLen       -= DM_RECORD_METADATA_LEN;</span></span>
@@ -235,7 +235,7 @@
 <span id="L173"><span class="lineNum">     173</span>                 :             :     KIT_SYSTEM_ASSERT( srcLen &gt; DM_RECORD_METADATA_LEN );</span>
 <span id="L174"><span class="lineNum">     174</span>                 :             : </span>
 <span id="L175"><span class="lineNum">     175</span>                 :             :     // Get schema identifiers</span>
-<span id="L176"><span class="lineNum">     176</span>                 :<span class="tlaGNC">           8 :     const uint8_t* buffer  = (const uint8_t*)src;</span></span>
+<span id="L176"><span class="lineNum">     176</span>                 :<span class="tlaGNC">           8 :     const uint8_t* buffer  = static_cast&lt;const uint8_t*&gt;( src );</span></span>
 <span id="L177"><span class="lineNum">     177</span>                 :<span class="tlaGNC">           8 :     uint8_t        major   = *buffer++;</span></span>
 <span id="L178"><span class="lineNum">     178</span>                 :<span class="tlaGNC">           8 :     uint8_t        minor   = *buffer++;</span></span>
 <span id="L179"><span class="lineNum">     179</span>                 :<span class="tlaGNC">           8 :     srcLen                -= DM_RECORD_METADATA_LEN;</span></span>

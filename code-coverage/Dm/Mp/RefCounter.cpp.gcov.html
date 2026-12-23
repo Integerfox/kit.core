@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -182,7 +182,7 @@
 <span id="L118"><span class="lineNum">     118</span>                 :             :             }</span>
 <span id="L119"><span class="lineNum">     119</span>                 :<span class="tlaGNC">           2 :             return false;</span></span>
 <span id="L120"><span class="lineNum">     120</span>                 :             :         }</span>
-<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">           2 :         retSequenceNumber = increment( (uint32_t)numValue, ChangeNotice_T::eNORMAL, lockRequest );</span></span>
+<span id="L121"><span class="lineNum">     121</span>                 :<span class="tlaGNC">           2 :         retSequenceNumber = increment( numValue, ChangeNotice_T::eNORMAL, lockRequest );</span></span>
 <span id="L122"><span class="lineNum">     122</span>                 :<span class="tlaGNC">           2 :         return true;</span></span>
 <span id="L123"><span class="lineNum">     123</span>                 :             :     }</span>
 <span id="L124"><span class="lineNum">     124</span>                 :             : </span>
@@ -198,7 +198,7 @@
 <span id="L134"><span class="lineNum">     134</span>                 :             :             }</span>
 <span id="L135"><span class="lineNum">     135</span>                 :<span class="tlaGNC">           2 :             return false;</span></span>
 <span id="L136"><span class="lineNum">     136</span>                 :             :         }</span>
-<span id="L137"><span class="lineNum">     137</span>                 :<span class="tlaGNC">           1 :         retSequenceNumber = decrement( (uint32_t)numValue, ChangeNotice_T::eNORMAL, lockRequest );</span></span>
+<span id="L137"><span class="lineNum">     137</span>                 :<span class="tlaGNC">           1 :         retSequenceNumber = decrement( numValue, ChangeNotice_T::eNORMAL, lockRequest );</span></span>
 <span id="L138"><span class="lineNum">     138</span>                 :<span class="tlaGNC">           1 :         return true;</span></span>
 <span id="L139"><span class="lineNum">     139</span>                 :             :     }</span>
 <span id="L140"><span class="lineNum">     140</span>                 :             : </span>

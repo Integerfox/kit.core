@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -47,6 +47,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
+<a href="#define-members">Macros</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle"><div class="title">helpers.h File Reference</div></div>
 </div><!--header-->
@@ -59,7 +60,7 @@ $(function() {
 <div id="dynsection-0-summary" class="dynsummary" style="display:block;">
 </div>
 <div id="dynsection-0-content" class="dyncontent" style="display:none;">
-<div class="center"><iframe scrolling="no" frameborder="0" src="helpers_8h__incl.svg" width="3244" height="678"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
+<div class="center"><iframe scrolling="no" frameborder="0" src="helpers_8h__incl.svg" width="4063" height="678"><p><b>This browser is not able to show SVG: try Firefox, Chrome, Safari, or Opera instead.</b></p></iframe></div>
 </div>
 </div>
 <p><a href="helpers_8h_source.html">Go to the source code of this file.</a></p>
@@ -72,6 +73,12 @@ Classes</h2></td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="class_test_event_queue_server.html">TestEventQueueServer</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">This class is a EventQueue Server that signals the provided semaphore when it begins execution.  <a href="class_test_event_queue_server.html#details">More...</a><br /></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="define-members" name="define-members"></a>
+Macros</h2></td></tr>
+<tr class="memitem:ab35691cc39771bd58f0624a9e89fb257" id="r_ab35691cc39771bd58f0624a9e89fb257"><td class="memItemLeft" align="right" valign="top">#define&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab35691cc39771bd58f0624a9e89fb257">OPTION_KIT_TESTING_HELPERS_TRACE_SECT</a>&#160;&#160;&#160;&quot;_0test&quot;</td></tr>
+<tr class="memdesc:ab35691cc39771bd58f0624a9e89fb257"><td class="mdescLeft">&#160;</td><td class="mdescRight">Trace section used by the helper functions.  <br /></td></tr>
+<tr class="separator:ab35691cc39771bd58f0624a9e89fb257"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -94,6 +101,9 @@ Functions</h2></td></tr>
 <tr class="memitem:a89ddbd887d81a50448bd39b762b9de16" id="r_a89ddbd887d81a50448bd39b762b9de16"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a89ddbd887d81a50448bd39b762b9de16">minWaitOnStreamData</a> (<a class="el" href="class_kit_1_1_io_1_1_i_input.html">Kit::Io::IInput</a> &amp;stream, unsigned long minWait=10, unsigned long maxWaitMs=10000, unsigned long waitDelayMs=10)</td></tr>
 <tr class="memdesc:a89ddbd887d81a50448bd39b762b9de16"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function performs a blocking wait by monitoring an input stream for available data.  <br /></td></tr>
 <tr class="separator:a89ddbd887d81a50448bd39b762b9de16"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a22bdc3a533f1ab760cded49a0ccd6474" id="r_a22bdc3a533f1ab760cded49a0ccd6474"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a22bdc3a533f1ab760cded49a0ccd6474">tearDownThread</a> (<a class="el" href="class_kit_1_1_system_1_1_thread.html">Kit::System::Thread</a> &amp;thread, <a class="el" href="class_kit_1_1_system_1_1_event_loop.html">Kit::System::EventLoop</a> &amp;eventLoop, unsigned long maxWaitMs=5000)</td></tr>
+<tr class="memdesc:a22bdc3a533f1ab760cded49a0ccd6474"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function tears down a thread whose runnable object is an Event Loop (e.g.  <br /></td></tr>
+<tr class="separator:a22bdc3a533f1ab760cded49a0ccd6474"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1e8d23790923e9570afda1bc3e43a882" id="r_a1e8d23790923e9570afda1bc3e43a882"><td class="memTemplParams" colspan="2">template&lt;typename PREDICATE &gt; </td></tr>
 <tr class="memitem:a1e8d23790923e9570afda1bc3e43a882"><td class="memTemplItemLeft" align="right" valign="top">bool&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="#a1e8d23790923e9570afda1bc3e43a882">waitForCondition</a> (PREDICATE predicate, unsigned long minWait, unsigned long maxWaitMs=10000, unsigned long waitDelayMs=10)</td></tr>
 <tr class="memdesc:a1e8d23790923e9570afda1bc3e43a882"><td class="mdescLeft">&#160;</td><td class="mdescRight">This function performs a blocking wait by polling a caller-supplied predicate, i.e,.  <br /></td></tr>
@@ -107,7 +117,24 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>This file defines helper functions/interface for writing unit tests. </p>
-</div><h2 class="groupheader">Function Documentation</h2>
+</div><h2 class="groupheader">Macro Definition Documentation</h2>
+<a id="ab35691cc39771bd58f0624a9e89fb257" name="ab35691cc39771bd58f0624a9e89fb257"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab35691cc39771bd58f0624a9e89fb257">&#9670;&#160;</a></span>OPTION_KIT_TESTING_HELPERS_TRACE_SECT</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">#define OPTION_KIT_TESTING_HELPERS_TRACE_SECT&#160;&#160;&#160;&quot;_0test&quot;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Trace section used by the helper functions. </p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
 <a id="a8bbc9d8e5474b9a9db66c667824051a7" name="a8bbc9d8e5474b9a9db66c667824051a7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8bbc9d8e5474b9a9db66c667824051a7">&#9670;&#160;</a></span>minWaitOnEnumModelPoint()</h2>
 
@@ -331,6 +358,45 @@ template&lt;class MPTYPE &gt; </div>
 
 </div>
 </div>
+<a id="a22bdc3a533f1ab760cded49a0ccd6474" name="a22bdc3a533f1ab760cded49a0ccd6474"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a22bdc3a533f1ab760cded49a0ccd6474">&#9670;&#160;</a></span>tearDownThread()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool tearDownThread </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="class_kit_1_1_system_1_1_thread.html">Kit::System::Thread</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>thread</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="class_kit_1_1_system_1_1_event_loop.html">Kit::System::EventLoop</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>eventLoop</em>, </span></td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned long</td>          <td class="paramname"><span class="paramname"><em>maxWaitMs</em><span class="paramdefsep"> = </span><span class="paramdefval">5000</span></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>This function tears down a thread whose runnable object is an Event Loop (e.g. </p>
+<p>a <a class="el" href="class_kit_1_1_event_queue_1_1_server.html" title="This concrete class extends the Kit::System::EventLoop interface to include processing events from Ev...">Kit::EventQueue::Server</a>). It requests the Event Loop to stop, waits up to 'maxWaitMs' milliseconds for the thread to terminate (i.e. the Event Loop's entry() method has returned), and then destroys the thread.</p>
+<p>The method returns true if the thread stopped within 'maxWaitMs'; else false is returned and the thread is NOT destroyed (there is no portable, safe way to terminate a running thread). The caller must fail the test, e.g. REQUIRE( tearDownThread( ... ) ).</p>
+<p>NOTE: The thread MUST have started executing before this method is called (e.g. the test has completed at least one synchronous call to the Event Loop, or see <a class="el" href="#a087faea4131e8aa9783c7c00b51755d6" title="This method busy waits till the specified thread is active/running. Returns false if TIMED-OUT.">waitThreadActive()</a>), otherwise a not-yet-started thread is indistinguishable from a stopped one. </p>
+
+</div>
+</div>
 <a id="a1e8d23790923e9570afda1bc3e43a882" name="a1e8d23790923e9570afda1bc3e43a882"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1e8d23790923e9570afda1bc3e43a882">&#9670;&#160;</a></span>waitForCondition()</h2>
 
@@ -379,7 +445,7 @@ template&lt;typename PREDICATE &gt; </div>
 <div class="line"><span class="comment">// Capture-by-value works as well, e.g. polling a free function</span></div>
 <div class="line"><span class="keywordtype">bool</span> result = <a class="code hl_function" href="#a1e8d23790923e9570afda1bc3e43a882">waitForCondition</a>( [] { <span class="keywordflow">return</span> isSystemReady(); }, 0 );</div>
 <div class="line">REQUIRE( result );</div>
-<div class="ttc" id="ahelpers_8h_html_a1e8d23790923e9570afda1bc3e43a882"><div class="ttname"><a href="#a1e8d23790923e9570afda1bc3e43a882">waitForCondition</a></div><div class="ttdeci">bool waitForCondition(PREDICATE predicate, unsigned long minWait, unsigned long maxWaitMs=10000, unsigned long waitDelayMs=10)</div><div class="ttdoc">This function performs a blocking wait by polling a caller-supplied predicate, i.e,...</div><div class="ttdef"><b>Definition</b> helpers.h:48</div></div>
+<div class="ttc" id="ahelpers_8h_html_a1e8d23790923e9570afda1bc3e43a882"><div class="ttname"><a href="#a1e8d23790923e9570afda1bc3e43a882">waitForCondition</a></div><div class="ttdeci">bool waitForCondition(PREDICATE predicate, unsigned long minWait, unsigned long maxWaitMs=10000, unsigned long waitDelayMs=10)</div><div class="ttdoc">This function performs a blocking wait by polling a caller-supplied predicate, i.e,...</div><div class="ttdef"><b>Definition</b> helpers.h:56</div></div>
 </div><!-- fragment --> 
 </div>
 </div>
@@ -458,7 +524,7 @@ template&lt;typename PREDICATE &gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

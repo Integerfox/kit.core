@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -204,6 +204,15 @@ class Kit::Driver::NV::Flash::Api&lt; MAX_LOGICAL_PAGES &gt;</div><p>This class 
 <p>The implementation uses a log-structured approach where each write creates a new <a class="el" href="namespace_kit_1_1_driver_1_1_n_v.html" title="The NV namespace defines a platform independent interface for reading and writing from/to non-volatil...">NV</a> Record containing a record header and a full page of data. A read-modify-write pattern ensures that unmodified bytes within a page are preserved.</p>
 <p>An in-memory page map provides O(1) lookup from logical page index to physical flash address. On startup, the page map is rebuilt by scanning all <a class="el" href="namespace_kit_1_1_driver_1_1_n_v.html" title="The NV namespace defines a platform independent interface for reading and writing from/to non-volatil...">NV</a> Records in the flash region.</p>
 <p>Sector reclamation uses a two-phase approach: first scan for already-erased slots, and only erase a sector when no erased slots remain and the sector contains no VALID records. To guarantee that reclamation can never deadlock (a state where every sector holds a VALID record and none can be erased), the flash region MUST be over-provisioned such that the number of physical sectors is at least the number of logical pages (numLogicalPages &lt;= numSectors). <a class="el" href="#ae61f498f7cf58b428c3d15051078c170" title="This method is used to start/initialize the driver at run time.">start()</a> enforces this invariant and fails for any configuration that violates it.</p>
+<p>Write duration: <a class="el" href="#a8f1ad88cea3c23062033111aec0182b1" title="This method writes N bytes from &#39;srcData&#39; starting at the storage offset of &#39;dstOffset&#39;.">write()</a> is a blocking call, i.e. the calling thread - e.g. an event loop that services a <a class="el" href="namespace_kit_1_1_persistence_1_1_record.html" title="The &#39;Record&#39; namespace provides a basic records based paradigm for storing non-volatile data....">Kit::Persistence::Record</a> server through <a class="el" href="class_kit_1_1_persistence_1_1_record_1_1_media_1_1_n_v_adapter.html" title="This concrete class implements the IMedia interface using the NV driver API (aka EEPROM media)">Kit::Persistence::Record::Media::NVAdapter</a> - is blocked for the complete operation. The duration is dominated by the flash device. For EACH logical page that the write touches, <a class="el" href="#a8f1ad88cea3c23062033111aec0182b1" title="This method writes N bytes from &#39;srcData&#39; starting at the storage offset of &#39;dstOffset&#39;.">write()</a>:</p><ol type="1">
+<li>Reads the page's current data (nvPageSize bytes).</li>
+<li>Searches for an erased <a class="el" href="namespace_kit_1_1_driver_1_1_n_v.html" title="The NV namespace defines a platform independent interface for reading and writing from/to non-volatil...">NV</a> Record slot: a linear scan that reads up to ALL record headers of the region.</li>
+<li>When no erased slot remains (i.e. the region has been filled, after which it happens about once every 'records per sector' writes), searches - reading up to all record headers again - for a sector without a VALID record and ERASES it.</li>
+<li>Programs the record header and data, and marks the previous record of the page as INVALID.</li>
+</ol>
+<p>The approximate worst case per logical page is: 2 x numRecordSlots x tReadHeader + tSectorErase</p><ul>
+<li>(numFlashPages(HEADER_SIZE + nvPageSize) + 2) x tPageProgram and a write that spans N logical pages takes N times that. For example, with a W25Q (<a class="el" href="class_kit_1_1_driver_1_1_flash_1_1_w25_q_1_1_std_spi24.html" title="This class implements the Flash::IApi interface for the Winbond W25Q series SPI NOR flash devices usi...">Flash::W25Q::StdSpi24</a>) device - 4 KB sector erase 45 ms typical / 400 ms max, page program 0.4 ms typical / 3 ms max - the sector erase dominates: a write that erases a sector takes up to ~400 ms (the StdSpi24 driver times out an erase after 1 s), a write that does not erase takes a few ms plus the header scan (about 30 us per header at 10 MHz <a class="el" href="namespace_kit_1_1_driver_1_1_s_p_i.html" title="The SPI namespace defines a platform independent interface for SPI (Serial Peripheral Interface) comm...">SPI</a>, e.g. ~7 ms for 224 record slots). <a class="el" href="#ae61f498f7cf58b428c3d15051078c170" title="This method is used to start/initialize the driver at run time.">start()</a> also reads every record header (to rebuild the page map), and <a class="el" href="#ac66d3bbefa618ee272921735a58680d2" title="Erases all sectors and resets the page map, effectively formatting the NV storage.">format()</a> erases every sector of the region.</li>
+</ul>
 <p>Template parameter MAX_LOGICAL_PAGES defines the maximum number of logical pages supported (determines size of the in-memory page map array). </p>
 </div><h2 class="groupheader">Member Typedef Documentation</h2>
 <a id="afce3609be8df8c83c5de4ab10f805e78" name="afce3609be8df8c83c5de4ab10f805e78"></a>
@@ -1199,7 +1208,7 @@ template&lt;size_t MAX_LOGICAL_PAGES&gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

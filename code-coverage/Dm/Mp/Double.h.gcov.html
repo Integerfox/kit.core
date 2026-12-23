@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryMed">50.0&nbsp;%</td>
@@ -135,7 +135,7 @@
 <span id="L73"><span class="lineNum">      73</span>                 :             :     {</span>
 <span id="L74"><span class="lineNum">      74</span>         [<span class="tlaUNC" title="Branch 0 was not taken"> - </span><span class="tlaGBC" title="Branch 1 was taken 3 times"> + </span>]:<span class="tlaGNC">           3 :         if ( otherSize != sizeof( double ) )</span></span>
 <span id="L75"><span class="lineNum">      75</span>                 :             :         {</span>
-<span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaUNC">           0 :             Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL, &quot;Size mismatch in Double::isDataEqual_ (other=%u)&quot;, (unsigned)otherSize );</span></span>
+<span id="L76"><span class="lineNum">      76</span>                 :<span class="tlaUNC">           0 :             Kit::System::FatalError::logf( Kit::System::Shutdown::eDATA_MODEL, &quot;Size mismatch in Double::isDataEqual_ (other=%u)&quot;, static_cast&lt;unsigned&gt;( otherSize ) );</span></span>
 <span id="L77"><span class="lineNum">      77</span>                 :<span class="tlaUNC">           0 :             return false;  // Not needed since FatalError will terminate the program, but is useful for unit testing</span></span>
 <span id="L78"><span class="lineNum">      78</span>                 :             :         }</span>
 <span id="L79"><span class="lineNum">      79</span>                 :<span class="tlaGNC">           3 :         const double* other = static_cast&lt;const double*&gt;( otherData );</span></span>

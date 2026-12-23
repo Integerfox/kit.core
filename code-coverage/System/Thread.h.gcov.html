@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
           </tr>
                   <tr><td><img src="../glass.png" width=3 height=3 alt=""></td></tr>
@@ -166,7 +166,7 @@
 <span id="L108"><span class="lineNum">     108</span>              :     virtual IRunnable&amp; getRunnable() const noexcept;</span>
 <span id="L109"><span class="lineNum">     109</span>              : </span>
 <span id="L110"><span class="lineNum">     110</span>              :     /// Virtual destructor.</span>
-<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">          87 :     virtual ~Thread() noexcept = default;</span></span>
+<span id="L111"><span class="lineNum">     111</span> <span class="tlaGNC">          88 :     virtual ~Thread() noexcept = default;</span></span>
 <span id="L112"><span class="lineNum">     112</span>              : </span>
 <span id="L113"><span class="lineNum">     113</span>              : public:</span>
 <span id="L114"><span class="lineNum">     114</span>              :     /** This method returns a reference to the currently executing thread.</span>
@@ -210,9 +210,9 @@
 <span id="L152"><span class="lineNum">     152</span>              : </span>
 <span id="L153"><span class="lineNum">     153</span>              : public:</span>
 <span id="L154"><span class="lineNum">     154</span>              :     /// Returns the name for the current thread</span>
-<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">        6684 :     static inline const char* myName() noexcept</span></span>
+<span id="L155"><span class="lineNum">     155</span> <span class="tlaGNC">        6447 :     static inline const char* myName() noexcept</span></span>
 <span id="L156"><span class="lineNum">     156</span>              :     {</span>
-<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">        6684 :         return getCurrent().getName();</span></span>
+<span id="L157"><span class="lineNum">     157</span> <span class="tlaGNC">        6447 :         return getCurrent().getName();</span></span>
 <span id="L158"><span class="lineNum">     158</span>              :     }</span>
 <span id="L159"><span class="lineNum">     159</span>              : </span>
 <span id="L160"><span class="lineNum">     160</span>              :     /// Returns the ID for the current thread</span>
@@ -340,11 +340,11 @@
 <span id="L282"><span class="lineNum">     282</span>              : </span>
 <span id="L283"><span class="lineNum">     283</span>              : protected:</span>
 <span id="L284"><span class="lineNum">     284</span>              :     /// Constructor</span>
-<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">         145 :     Thread( IRunnable&amp; runnable ) noexcept</span></span>
-<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">         145 :         : m_runnable( &amp;runnable )</span></span>
+<span id="L285"><span class="lineNum">     285</span> <span class="tlaGNC">         146 :     Thread( IRunnable&amp; runnable ) noexcept</span></span>
+<span id="L286"><span class="lineNum">     286</span> <span class="tlaGNC">         146 :         : m_runnable( &amp;runnable )</span></span>
 <span id="L287"><span class="lineNum">     287</span>              :     {</span>
-<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">         145 :         memset( m_tlsArray, 0, sizeof( m_tlsArray ) );</span></span>
-<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">         145 :     }</span></span>
+<span id="L288"><span class="lineNum">     288</span> <span class="tlaGNC">         146 :         memset( m_tlsArray, 0, sizeof( m_tlsArray ) );</span></span>
+<span id="L289"><span class="lineNum">     289</span> <span class="tlaGNC">         146 :     }</span></span>
 <span id="L290"><span class="lineNum">     290</span>              : </span>
 <span id="L291"><span class="lineNum">     291</span>              : </span>
 <span id="L292"><span class="lineNum">     292</span>              :     /** Helper method that should be called from the native's entry function.</span>

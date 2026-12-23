@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
@@ -133,7 +133,7 @@
 <span id="L71"><span class="lineNum">      71</span>                 :             :     /** Return a pointer to the first item in the list. The returned item</span>
 <span id="L72"><span class="lineNum">      72</span>                 :             :         remains in the list.  Returns nullptr if the list is empty.</span>
 <span id="L73"><span class="lineNum">      73</span>                 :             :      */</span>
-<span id="L74"><span class="lineNum">      74</span>         [<span class="tlaGBC" title="Branch 0 was taken 509 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span>]:<span class="tlaGNC">         517 :     KEYED_ITEM* first() const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::first() ); }</span></span>
+<span id="L74"><span class="lineNum">      74</span>         [<span class="tlaGBC" title="Branch 0 was taken 527 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 8 times"> + </span>]:<span class="tlaGNC">         535 :     KEYED_ITEM* first() const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::first() ); }</span></span>
 <span id="L75"><span class="lineNum">      75</span>                 :             : </span>
 <span id="L76"><span class="lineNum">      76</span>                 :             :     /** Return a pointer to the last item in the list. The returned item remains</span>
 <span id="L77"><span class="lineNum">      77</span>                 :             :         in the list.  Returns nullptr if the list is empty.</span>
@@ -143,7 +143,7 @@
 <span id="L81"><span class="lineNum">      81</span>                 :             :     /** Return a pointer to the item after the &quot;item&quot;. Both items remain in</span>
 <span id="L82"><span class="lineNum">      82</span>                 :             :         the list.  Returns nullptr when the end-of-list is reached.</span>
 <span id="L83"><span class="lineNum">      83</span>                 :             :      */</span>
-<span id="L84"><span class="lineNum">      84</span>         [<span class="tlaGBC" title="Branch 0 was taken 1410 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 87 times"> + </span>]:<span class="tlaGNC">        1497 :     KEYED_ITEM* next( const KEYED_ITEM&amp; item ) const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::next( item ) ); }</span></span>
+<span id="L84"><span class="lineNum">      84</span>         [<span class="tlaGBC" title="Branch 0 was taken 1428 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 87 times"> + </span>]:<span class="tlaGNC">        1515 :     KEYED_ITEM* next( const KEYED_ITEM&amp; item ) const noexcept { return static_cast&lt;KEYED_ITEM*&gt;( OrderedListBase::next( item ) ); }</span></span>
 <span id="L85"><span class="lineNum">      85</span>                 :             : </span>
 <span id="L86"><span class="lineNum">      86</span>                 :             :     /** Return a pointer to the item before the &quot;item&quot;. Both items remain in</span>
 <span id="L87"><span class="lineNum">      87</span>                 :             :         the list.  Returns nullptr when the front-of-list is reached.</span>

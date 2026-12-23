@@ -32,12 +32,12 @@
             <td></td>
             <td class="headerItem">Lines:</td>
             <td class="headerCovTableEntryHi">100.0&nbsp;%</td>
-            <td class="headerCovTableEntry">4</td>
-            <td class="headerCovTableEntry">4</td>
+            <td class="headerCovTableEntry">5</td>
+            <td class="headerCovTableEntry">5</td>
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-20 18:08:50</td>
+            <td class="headerValue">2026-12-23 19:04:36</td>
             <td></td>
           </tr>
                   <tr><td><img src="../../glass.png" width=3 height=3 alt=""></td></tr>
@@ -71,11 +71,12 @@
 <span id="L13"><span class="lineNum">      13</span>              : using namespace Kit::System::Watchdog;</span>
 <span id="L14"><span class="lineNum">      14</span>              : </span>
 <span id="L15"><span class="lineNum">      15</span>              : /////////////////////////</span>
-<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">          24 : WatchedThread::WatchedThread( uint32_t wdogTimeoutMs ) noexcept</span></span>
-<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">          24 :     : m_currentCountMs( wdogTimeoutMs )</span></span>
-<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">          24 :     , m_wdogTimeoutMs( wdogTimeoutMs )</span></span>
-<span id="L19"><span class="lineNum">      19</span>              : {</span>
-<span id="L20"><span class="lineNum">      20</span> <span class="tlaGNC">          24 : }</span></span>
+<span id="L16"><span class="lineNum">      16</span> <span class="tlaGNC">          38 : WatchedThread::WatchedThread( uint32_t wdogTimeoutMs, const char* threadName ) noexcept</span></span>
+<span id="L17"><span class="lineNum">      17</span> <span class="tlaGNC">          38 :     : m_threadName( threadName )</span></span>
+<span id="L18"><span class="lineNum">      18</span> <span class="tlaGNC">          38 :     , m_currentCountMs( wdogTimeoutMs )</span></span>
+<span id="L19"><span class="lineNum">      19</span> <span class="tlaGNC">          38 :     , m_wdogTimeoutMs( wdogTimeoutMs )</span></span>
+<span id="L20"><span class="lineNum">      20</span>              : {</span>
+<span id="L21"><span class="lineNum">      21</span> <span class="tlaGNC">          38 : }</span></span>
         </pre>
               </td>
             </tr>

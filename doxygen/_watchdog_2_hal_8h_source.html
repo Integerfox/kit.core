@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -83,20 +83,21 @@ $(function() {
 <div class="line"><a id="l00033" name="l00033"></a><span class="lineno">   33</span><span class="comment"></span> </div>
 <div class="line"><a id="l00034" name="l00034"></a><span class="lineno">   34</span><span class="comment">    /** Trips the watchdog to force a system reset. This is called</span></div>
 <div class="line"><a id="l00035" name="l00035"></a><span class="lineno">   35</span><span class="comment">        when a monitored thread has failed.</span></div>
-<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">     */</span></div>
-<div class="line"><a id="l00037" name="l00037"></a><span class="lineno"><a class="line" href="_watchdog_2_hal_8h.html#ab188c15f25931926a3473d541f509371">   37</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="_watchdog_2_hal_8h.html#ab188c15f25931926a3473d541f509371">Kit_System_Watchdog_hal_trip_wdog</a>( <span class="keywordtype">void</span> );</div>
-<div class="line"><a id="l00038" name="l00038"></a><span class="lineno">   38</span> </div>
-<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span><span class="preprocessor">#ifdef __cplusplus</span></div>
-<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span>}</div>
-<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span><span class="preprocessor">#endif</span></div>
-<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#endif  </span><span class="comment">// end header latch</span></div>
+<div class="line"><a id="l00036" name="l00036"></a><span class="lineno">   36</span><span class="comment">        @param threadName Name of the thread that caused the trip. The Supervisor never passes a null pointer</span></div>
+<div class="line"><a id="l00037" name="l00037"></a><span class="lineno">   37</span><span class="comment">     */</span></div>
+<div class="line"><a id="l00038" name="l00038"></a><span class="lineno"><a class="line" href="_watchdog_2_hal_8h.html#a795cbd49b33aea7be1460d175d766a5a">   38</a></span>    <span class="keywordtype">void</span> <a class="code hl_function" href="_watchdog_2_hal_8h.html#a795cbd49b33aea7be1460d175d766a5a">Kit_System_Watchdog_hal_trip_wdog</a>( <span class="keyword">const</span> <span class="keywordtype">char</span>* threadName );</div>
+<div class="line"><a id="l00039" name="l00039"></a><span class="lineno">   39</span> </div>
+<div class="line"><a id="l00040" name="l00040"></a><span class="lineno">   40</span><span class="preprocessor">#ifdef __cplusplus</span></div>
+<div class="line"><a id="l00041" name="l00041"></a><span class="lineno">   41</span>}</div>
+<div class="line"><a id="l00042" name="l00042"></a><span class="lineno">   42</span><span class="preprocessor">#endif</span></div>
+<div class="line"><a id="l00043" name="l00043"></a><span class="lineno">   43</span><span class="preprocessor">#endif  </span><span class="comment">// end header latch</span></div>
 <div class="ttc" id="a_watchdog_2_hal_8h_html_a0983e35ccede4caaf99f1c56f2f52ef6"><div class="ttname"><a href="_watchdog_2_hal_8h.html#a0983e35ccede4caaf99f1c56f2f52ef6">Kit_System_Watchdog_hal_enable_wdog</a></div><div class="ttdeci">bool Kit_System_Watchdog_hal_enable_wdog(void)</div><div class="ttdoc">Enables the watchdog hardware.</div></div>
 <div class="ttc" id="a_watchdog_2_hal_8h_html_a3dd58f5db2a75ea9c115bb7c2b2ad0f3"><div class="ttname"><a href="_watchdog_2_hal_8h.html#a3dd58f5db2a75ea9c115bb7c2b2ad0f3">Kit_System_Watchdog_hal_kick_wdog</a></div><div class="ttdeci">void Kit_System_Watchdog_hal_kick_wdog(void)</div><div class="ttdoc">Kicks (resets/feeds) the watchdog to prevent it from timing out.</div></div>
-<div class="ttc" id="a_watchdog_2_hal_8h_html_ab188c15f25931926a3473d541f509371"><div class="ttname"><a href="_watchdog_2_hal_8h.html#ab188c15f25931926a3473d541f509371">Kit_System_Watchdog_hal_trip_wdog</a></div><div class="ttdeci">void Kit_System_Watchdog_hal_trip_wdog(void)</div><div class="ttdoc">Trips the watchdog to force a system reset.</div></div>
+<div class="ttc" id="a_watchdog_2_hal_8h_html_a795cbd49b33aea7be1460d175d766a5a"><div class="ttname"><a href="_watchdog_2_hal_8h.html#a795cbd49b33aea7be1460d175d766a5a">Kit_System_Watchdog_hal_trip_wdog</a></div><div class="ttdeci">void Kit_System_Watchdog_hal_trip_wdog(const char *threadName)</div><div class="ttdoc">Trips the watchdog to force a system reset.</div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:01 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>

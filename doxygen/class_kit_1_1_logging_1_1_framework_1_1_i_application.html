@@ -19,7 +19,7 @@
  <tr id="projectrow">
   <td id="projectlogo"><img alt="Logo" src="logo.gif"/></td>
   <td id="projectalign">
-   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 470-main</span>
+   <div id="projectname">Kit<span id="projectnumber">&#160;Build: 475-main</span>
    </div>
    <div id="projectbrief">KIT Embedded C++ Class Library</div>
   </td>
@@ -82,6 +82,9 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a40917f670995265bcf3a88dcc8917b31" id="r_a40917f670995265bcf3a88dcc8917b31"><td class="memItemLeft" align="right" valign="top">virtual <a class="el" href="class_kit_1_1_logging_1_1_framework_1_1_i_package.html">IPackage</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a40917f670995265bcf3a88dcc8917b31">getPackage</a> (uint8_t packageId) noexcept=0</td></tr>
 <tr class="memdesc:a40917f670995265bcf3a88dcc8917b31"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method return's the <a class="el" href="class_kit_1_1_logging_1_1_framework_1_1_i_package.html" title="This abstract class defines a set of functionality that a Package is responsible for providing.">IPackage</a> instance as for the specified 'packageId'.  <br /></td></tr>
 <tr class="separator:a40917f670995265bcf3a88dcc8917b31"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5ee3e03a816674ffdd51846606a850df" id="r_a5ee3e03a816674ffdd51846606a850df"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5ee3e03a816674ffdd51846606a850df">isClassificationIdStorable</a> (uint8_t) noexcept</td></tr>
+<tr class="memdesc:a5ee3e03a816674ffdd51846606a850df"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method returns false if the entries of the specified (valid) Classification ID are NEVER added to the log (i.e.  <br /></td></tr>
+<tr class="separator:a5ee3e03a816674ffdd51846606a850df"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5d3a20173c2e0692557918b20aa53ce7" id="r_a5d3a20173c2e0692557918b20aa53ce7"><td class="memItemLeft" align="right" valign="top">virtual bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a5d3a20173c2e0692557918b20aa53ce7">isClassificationIdValid</a> (uint8_t classificationId) noexcept=0</td></tr>
 <tr class="memdesc:a5d3a20173c2e0692557918b20aa53ce7"><td class="mdescLeft">&#160;</td><td class="mdescRight">This method returns true if specific Classification ID is supported by the application.  <br /></td></tr>
 <tr class="separator:a5d3a20173c2e0692557918b20aa53ce7"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -248,6 +251,35 @@ Static Public Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="a5ee3e03a816674ffdd51846606a850df" name="a5ee3e03a816674ffdd51846606a850df"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5ee3e03a816674ffdd51846606a850df">&#9670;&#160;</a></span>isClassificationIdStorable()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">virtual bool Kit::Logging::Framework::IApplication::isClassificationIdStorable </td>
+          <td>(</td>
+          <td class="paramtype">uint8_t</td>          <td class="paramname"><span class="paramname"></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">virtual</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>This method returns false if the entries of the specified (valid) Classification ID are NEVER added to the log (i.e. </p>
+<p>never stored), regardless of the classification filter. Such an entry is only echoed to the Trace engine.</p>
+<p>The default implementation returns true, i.e. all Classification IDs can be stored. </p>
+
+</div>
+</div>
 <a id="a5d3a20173c2e0692557918b20aa53ce7" name="a5d3a20173c2e0692557918b20aa53ce7"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a5d3a20173c2e0692557918b20aa53ce7">&#9670;&#160;</a></span>isClassificationIdValid()</h2>
 
@@ -332,7 +364,7 @@ Static Public Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sun Dec 20 2026 18:02:02 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
+Generated on Wed Dec 23 2026 18:57:46 for Kit by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.10.0
 </small></address>
 </body>
 </html>
