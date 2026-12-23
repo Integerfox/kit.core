@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-23 19:35:14</td>
+            <td class="headerValue">2026-12-23 20:51:15</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">75.0&nbsp;%</td>
@@ -91,9 +91,9 @@
 <span id="L29"><span class="lineNum">      29</span>                 :<span class="tlaGNC">         166 :     sem_destroy( &amp;m_sema );</span></span>
 <span id="L30"><span class="lineNum">      30</span>                 :<span class="tlaGNC">         166 : }</span></span>
 <span id="L31"><span class="lineNum">      31</span>                 :             : </span>
-<span id="L32"><span class="lineNum">      32</span>                 :<span class="tlaGNC">        6348 : int Semaphore::signal() noexcept</span></span>
+<span id="L32"><span class="lineNum">      32</span>                 :<span class="tlaGNC">        6347 : int Semaphore::signal() noexcept</span></span>
 <span id="L33"><span class="lineNum">      33</span>                 :             : {</span>
-<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">        6348 :     return sem_post( &amp;m_sema );</span></span>
+<span id="L34"><span class="lineNum">      34</span>                 :<span class="tlaGNC">        6347 :     return sem_post( &amp;m_sema );</span></span>
 <span id="L35"><span class="lineNum">      35</span>                 :             : }</span>
 <span id="L36"><span class="lineNum">      36</span>                 :             : </span>
 <span id="L37"><span class="lineNum">      37</span>                 :<span class="tlaGNC">           2 : int Semaphore::su_signal() noexcept</span></span>

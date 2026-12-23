@@ -37,7 +37,7 @@
           </tr>
           <tr>
             <td class="headerItem">Test Date:</td>
-            <td class="headerValue">2026-12-23 19:35:14</td>
+            <td class="headerValue">2026-12-23 20:51:15</td>
             <td></td>
             <td class="headerItem">Branches:</td>
             <td class="headerCovTableEntryHi">87.5&nbsp;%</td>
@@ -130,14 +130,14 @@
 <span id="L68"><span class="lineNum">      68</span>                 :             :         }</span>
 <span id="L69"><span class="lineNum">      69</span>                 :             : </span>
 <span id="L70"><span class="lineNum">      70</span>                 :             :         // Has the interval expired?</span>
-<span id="L71"><span class="lineNum">      71</span>         [<span class="tlaGBC" title="Branch 0 was taken 397 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 382 times"> + </span>]:<span class="tlaGNC">         779 :         if ( ElapsedTime::expiredMillisecondsEx( m_intervals[i].timeMarker, m_intervals[i].duration, currentTick ) )</span></span>
+<span id="L71"><span class="lineNum">      71</span>         [<span class="tlaGBC" title="Branch 0 was taken 399 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 380 times"> + </span>]:<span class="tlaGNC">         779 :         if ( ElapsedTime::expiredMillisecondsEx( m_intervals[i].timeMarker, m_intervals[i].duration, currentTick ) )</span></span>
 <span id="L72"><span class="lineNum">      72</span>                 :             :         {</span>
-<span id="L73"><span class="lineNum">      73</span>                 :<span class="tlaGNC">         397 :             atLeastOne                 = true;</span></span>
-<span id="L74"><span class="lineNum">      74</span>                 :<span class="tlaGNC">         397 :             m_intervals[i].timeMarker += m_intervals[i].duration;</span></span>
-<span id="L75"><span class="lineNum">      75</span>                 :<span class="tlaGNC">         397 :             ( m_intervals[i].callbackFunc )( currentTick, m_intervals[i].timeMarker, m_intervals[i].context );</span></span>
+<span id="L73"><span class="lineNum">      73</span>                 :<span class="tlaGNC">         399 :             atLeastOne                 = true;</span></span>
+<span id="L74"><span class="lineNum">      74</span>                 :<span class="tlaGNC">         399 :             m_intervals[i].timeMarker += m_intervals[i].duration;</span></span>
+<span id="L75"><span class="lineNum">      75</span>                 :<span class="tlaGNC">         399 :             ( m_intervals[i].callbackFunc )( currentTick, m_intervals[i].timeMarker, m_intervals[i].context );</span></span>
 <span id="L76"><span class="lineNum">      76</span>                 :             : </span>
 <span id="L77"><span class="lineNum">      77</span>                 :             :             // Check for slippage</span>
-<span id="L78"><span class="lineNum">      78</span>         [<span class="tlaGBC" title="Branch 0 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 393 times"> + </span>]:<span class="tlaGNC">         397 :             if ( ElapsedTime::expiredMillisecondsEx( m_intervals[i].timeMarker, m_intervals[i].duration, currentTick ) )</span></span>
+<span id="L78"><span class="lineNum">      78</span>         [<span class="tlaGBC" title="Branch 0 was taken 4 times"> + </span><span class="tlaGBC" title="Branch 1 was taken 395 times"> + </span>]:<span class="tlaGNC">         399 :             if ( ElapsedTime::expiredMillisecondsEx( m_intervals[i].timeMarker, m_intervals[i].duration, currentTick ) )</span></span>
 <span id="L79"><span class="lineNum">      79</span>                 :             :             {</span>
 <span id="L80"><span class="lineNum">      80</span>                 :             :                 // Report the slippage to the application</span>
 <span id="L81"><span class="lineNum">      81</span>         [<span class="tlaGBC" title="Branch 0 was taken 4 times"> + </span><span class="tlaUNC" title="Branch 1 was not taken"> - </span>]:<span class="tlaGNC">           4 :                 if ( m_reportSlippage )</span></span>
