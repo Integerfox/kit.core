@@ -9,6 +9,7 @@
 /** @file */
 
 #include "timercommon.h"
+#include "Kit/_support/testing/helpers.h"
 
 ////////////////////////////////////////////////////////////////////////////////
 TEST_CASE( "timer" )
@@ -107,18 +108,9 @@ TEST_CASE( "timer" )
 
 
         // Shutdown threads
-        fruits.pleaseStop();
-        trees.pleaseStop();
-        flowers.pleaseStop();
-
-        sleep( 300 );  // allow time for threads to stop
-        REQUIRE( t1->isActive() == false );
-        REQUIRE( t2->isActive() == false );
-        REQUIRE( t3->isActive() == false );
-
-        Thread::destroy( *t1 );
-        Thread::destroy( *t2 );
-        Thread::destroy( *t3 );
+        REQUIRE( tearDownThread( *t1, fruits ) );
+        REQUIRE( tearDownThread( *t2, trees ) );
+        REQUIRE( tearDownThread( *t3, flowers ) );
     }
 
     SECTION( "late-timing-source" )
@@ -223,18 +215,9 @@ TEST_CASE( "timer" )
 
 
         // Shutdown threads
-        fruits.pleaseStop();
-        trees.pleaseStop();
-        flowers.pleaseStop();
-
-        sleep( 300 );  // allow time for threads to stop
-        REQUIRE( t1->isActive() == false );
-        REQUIRE( t2->isActive() == false );
-        REQUIRE( t3->isActive() == false );
-
-        Thread::destroy( *t1 );
-        Thread::destroy( *t2 );
-        Thread::destroy( *t3 );
+        REQUIRE( tearDownThread( *t1, fruits ) );
+        REQUIRE( tearDownThread( *t2, trees ) );
+        REQUIRE( tearDownThread( *t3, flowers ) );
     }
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );

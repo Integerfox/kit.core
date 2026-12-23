@@ -113,12 +113,7 @@ TEST_CASE( "mvc" )
     writer_plum1.close();
 
     // Shutdown threads
-    t1Mbox_.pleaseStop();
-    t2Mbox_.pleaseStop();
-    REQUIRE( waitThreadInactive( t1, 5000 ) );
-    REQUIRE( waitThreadInactive( t2, 5000 ) );
-
-    Kit::System::Thread::destroy( *t1 );
-    Kit::System::Thread::destroy( *t2 );
+    REQUIRE( tearDownThread( *t1, t1Mbox_ ) );
+    REQUIRE( tearDownThread( *t2, t2Mbox_ ) );
     REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
 }

@@ -13,6 +13,7 @@
 #include "catch2/catch_test_macros.hpp"
 #include "Kit/EventQueue/Server.h"
 #include "Kit/System/Thread.h"
+#include "Kit/_support/testing/helpers.h"
 
 #define SECT_ "_0test"
 
@@ -135,8 +136,7 @@ TEST_CASE( "Server" )
         uut.close();
     }
 
-    uutEventLoop.pleaseStop();
-    Thread::destroy( *testThread );
+    REQUIRE( tearDownThread( *testThread, uutEventLoop ) );
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );
 }

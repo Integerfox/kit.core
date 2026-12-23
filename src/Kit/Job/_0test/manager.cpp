@@ -18,6 +18,7 @@
 #include "Kit/System/Timer.h"
 #include "Kit/System/Api.h"
 #include "Kit/_support/testing/ManualEventQueue.h"
+#include "Kit/_support/testing/helpers.h"
 
 ///
 using namespace Kit::Job;
@@ -425,8 +426,7 @@ TEST_CASE( "Manager" )
     }
 
     // Shutdown threads
-    uutEventLoop.pleaseStop();
-    Kit::System::Thread::destroy( *testThread );
+    REQUIRE( tearDownThread( *testThread, uutEventLoop ) );
 
     REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
 }

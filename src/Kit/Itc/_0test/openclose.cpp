@@ -16,6 +16,7 @@
 #include "Kit/EventQueue/Server.h"
 #include "Kit/System/Thread.h"
 #include "Kit/System/Api.h"
+#include "Kit/_support/testing/helpers.h"
 
 ///
 using namespace Kit::Itc;
@@ -139,8 +140,7 @@ TEST_CASE( "OpenClose" )
     }
 
     // Shutdown threads
-    uutEventLoop.pleaseStop();
-    Kit::System::Thread::destroy( *testThread );
+    REQUIRE( tearDownThread( *testThread, uutEventLoop ) );
 
     REQUIRE( ShutdownUnitTesting::getAndClearCounter() == 0u );
 }

@@ -235,7 +235,6 @@ TEST_CASE( "Server" )
         uut.close();
     }
 
-    persistentEventQueue.pleaseStop();
-    Kit::System::Thread::destroy( *t1 );
+    REQUIRE( tearDownThread( *t1, persistentEventQueue ) );
     REQUIRE( Kit::System::ShutdownUnitTesting::getAndClearCounter() == 0u );
 }
